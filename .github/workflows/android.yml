@@ -1,0 +1,29 @@
+# Runs the Android unit tests on every push. Nothing is signed and no secrets are needed.
+name: Android tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21 # the version in gradle/gradle-daemon-jvm.properties
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew testDebugUnitTest --console=plain
+      # Kept only when something fails, to see which test and why.
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: test-report
+          path: app/build/reports/tests/testDebugUnitTest
