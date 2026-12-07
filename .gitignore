@@ -63,3 +63,7 @@ CLAUDE.md
 # Local working notes and spare icon drafts
 docs/expressive_notes.md
 docs/brand/
+
+# Kept on this machine only: the unpublished privacy policy and the install script
+docs/privacy_policy.md
+deploy.ps1
