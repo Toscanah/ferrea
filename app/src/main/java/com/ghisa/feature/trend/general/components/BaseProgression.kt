@@ -1,0 +1,67 @@
+package com.ghisa.feature.trend.general.components
+
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import com.ghisa.core.designsystem.shapes.SegmentedShapes
+import com.ghisa.domain.model.progression.ProgressionCategory
+import com.ghisa.feature.trend.DashboardAction
+import com.ghisa.feature.trend.TrendCard
+
+@Composable
+fun ActiveOverloads(
+    count: Int,
+    onAction: (DashboardAction) -> Unit,
+    modifier: Modifier = Modifier,
+    shape: RoundedCornerShape = SegmentedShapes.segmentedShape(
+        exposedBottom = true,
+        exposedLeft = true,
+        exposedRight = true
+    )
+) {
+    BaseProgressionCard(
+        count = count,
+        title = "New targets",
+        modifier = modifier,
+        shape = shape,
+        onClick = { onAction(DashboardAction.OpenProgressionDetail(ProgressionCategory.READY_TO_OVERLOAD)) }
+    )
+}
+
+@Composable
+fun NeedVolume(
+    count: Int,
+    onAction: (DashboardAction) -> Unit,
+    modifier: Modifier = Modifier,
+    shape: RoundedCornerShape = SegmentedShapes.segmentedShape(
+        exposedBottom = true,
+        exposedLeft = true,
+        exposedRight = true
+    )
+) {
+    BaseProgressionCard(
+        count = count,
+        title = "Same target",
+        modifier = modifier,
+        shape = shape,
+        onClick = { onAction(DashboardAction.OpenProgressionDetail(ProgressionCategory.BUILD_VOLUME)) }
+    )
+}
+
+@Composable
+private fun BaseProgressionCard(
+    count: Int,
+    title: String,
+    modifier: Modifier,
+    shape: RoundedCornerShape,
+    onClick: () -> Unit
+) {
+    TrendCard(
+        title = title,
+        value = count.toString(),
+        modifier = modifier.fillMaxWidth(),
+        shape = shape,
+        onClick = onClick
+    )
+}

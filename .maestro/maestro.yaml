@@ -1,0 +1,177 @@
+appId: "com.liftinglog.tracker"
+---
+- launchApp
+
+# 1. Dismiss Welcome Sheet (if shown on fresh install)
+- runFlow:
+    when:
+      visible: "Hit the target, add weight"
+    commands:
+      - takeScreenshot: "01_Welcome_1"
+      - tapOn: "Next"
+      - takeScreenshot: "02_Welcome_2"
+      - tapOn: "Next"
+      - takeScreenshot: "03_Welcome_3"
+      - tapOn: "Get started"
+
+# 2. Main Tab: Log (Default route)
+- assertVisible: "Log a set"
+- takeScreenshot: "04_Main_Log_Tab"
+- tapOn: "Select an exercise"
+- takeScreenshot: "04a_Exercise_Selection_Modal"
+- tapOn: "Cable Bayesian Curl"
+- takeScreenshot: "04b_Cable_Bayesian_Curl_Selected"
+- tapOn: "Log set"
+- tapOn: "Log set"
+- takeScreenshot: "04c_Set_Logged"
+
+# 3. Sidebar -> Exercise Library -> Edit -> Archived Exercises
+- tapOn: "Menu"
+- takeScreenshot: "05_Sidebar_Menu"
+- tapOn: "Exercises library"
+- assertVisible: "Exercises library"
+- takeScreenshot: "06_Exercise_Library"
+
+# 3a. Exercise Library -> Add Exercise scaffold
+- tapOn: "Add exercise"
+- assertVisible: "Add exercise"
+- takeScreenshot: "07_Add_Exercise"
+- tapOn: "Reps only"
+- takeScreenshot: "07b_Reps_Only_Exercise"
+- tapOn: "Weight & reps"
+- tapOn: "Weight step tiers"
+- assertVisible: "Step changes"
+- takeScreenshot: "07a_Step_Editor_Sheet"
+- tapOn: "Done"
+- tapOn: "Navigate back"
+
+# 3b. Exercise Library -> Archived Exercises scaffold
+- tapOn: "More options"
+- tapOn: "Archived exercises"
+- assertVisible: "Archived exercises"
+- takeScreenshot: "08_Archived_Exercises"
+- tapOn: "Navigate back" # Back to Exercise Library
+
+# Return to Main Logging Tab
+- tapOn: "Navigate back"
+
+# 4. Sidebar -> Settings
+- tapOn: "Menu"
+- tapOn: "Settings"
+- assertVisible: "Settings"
+- takeScreenshot: "09_Settings"
+- scroll
+- takeScreenshot: "09_Settings_Scrolled"
+- tapOn: "Plateau threshold"
+- takeScreenshot: "09a_Plateau_Threshold"
+- back
+- tapOn: "Navigate back"
+
+# 5. Sidebar -> Tutorial / How it works
+- tapOn: "Menu"
+- tapOn: "How Ferrea works"
+- assertVisible: "Hit the target, add weight"
+- takeScreenshot: "10_Tutorial_Start"
+- tapOn: "Next"
+- tapOn: "Next"
+- tapOn: "Get started"
+
+# 6. Sidebar -> Support (only while AppFeatures.TIPS_ENABLED is on; v1 ships without it)
+- tapOn: "Menu"
+- runFlow:
+    when:
+      visible: "Support Ferrea"
+    commands:
+      - tapOn: "Support Ferrea"
+      - takeScreenshot: "11_Support_Screen"
+      - tapOn: "Navigate back"
+      - tapOn: "Menu"
+
+# 6a. Sidebar -> About (the menu is already open)
+- tapOn: "About"
+- assertVisible: "Open-source licenses"
+- takeScreenshot: "11a_About"
+- tapOn: "Navigate back"
+
+# 7. Sidebar -> Backup
+- tapOn: "Menu"
+- tapOn: "Backup"
+- assertVisible: "Import data"
+- assertVisible: "Export data"
+- takeScreenshot: "12_Backup_Options"
+- tapOn: "Navigate back"
+
+# 8. Main Tab: History
+- tapOn: "History"
+- assertVisible: "Pick a date"
+# Open the last day with data in ghisa_backup.json (update this date when the backup changes).
+# Older days sit to the left of today, so swipe the date strip right until the day shows up.
+- repeat:
+    while:
+      notVisible: "Thursday, November 5, 2026"
+    times: 15
+    commands:
+      - swipe:
+          start: "35%, 16%"
+          end: "65%, 16%"
+- tapOn: "Thursday, November 5, 2026"
+- takeScreenshot: "13a_History_Past_Day"
+- runFlow:
+    when:
+      visible: ".*(kg|lb).*× *[0-9]+.*"
+    commands:
+      - tapOn: ".*(kg|lb).*× *[0-9]+.*"
+      - takeScreenshot: "13b_Set_Details"
+      - back
+# The "+" chip at the end of a card opens the add sheet prefilled from that card
+- runFlow:
+    when:
+      visible: "Add set to .*"
+    commands:
+      - tapOn: "Add set to .*"
+      - assertVisible: "Time"
+      - takeScreenshot: "13c_Add_Set_Sheet"
+      - back
+# Back to today from the top bar icon
+- tapOn: "Jump to today"
+- takeScreenshot: "14_History_Today"
+
+# 9. Main Tab: Trend
+- tapOn: "Stats"
+- assertVisible: "Stats"
+- takeScreenshot: "15_Trend_General"
+
+# 10. Trend: Tabs verification
+- tapOn: "By exercise"
+- takeScreenshot: "16_Trend_Per_Exercise"
+- scroll
+- takeScreenshot: "16_Trend_Per_Exercise_Scrolled"
+- tapOn: "Overview"
+
+# 11. Trend: Dashboards to Fullscreen Scaffolds
+# Tonnage Detail Screen
+- tapOn:
+    text: "Lifetime tonnage"
+    optional: true
+- takeScreenshot: "17_Lifetime_Tonnage"
+- tapOn:
+    text: "Navigate back"
+    optional: true
+
+# Progression Detail Screen (Overload category)
+- tapOn:
+    text: "New targets"
+    optional: true
+- takeScreenshot: "18_Active_Overloads"
+- tapOn:
+    text: "Navigate back"
+    optional: true
+
+# Progression Detail Screen (Volume category)
+- tapOn:
+    text: "Same target"
+    optional: true
+- takeScreenshot: "19_Needs_Volume"
+- tapOn:
+    text: "Navigate back"
+    optional: true

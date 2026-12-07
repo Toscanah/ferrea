@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Android 11 and earlier: the same rules as data_extraction_rules.xml, for devices that ignore it.
+    Nothing is included or excluded on purpose, so the system backs up the whole app storage.
+-->
+<full-backup-content />

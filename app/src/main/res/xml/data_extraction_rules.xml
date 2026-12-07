@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Android 12 and later: what the system may copy to the user's Google account (cloud backup) and to
+    a new phone (device transfer). Nothing is included or excluded on purpose: the defaults back up the
+    whole app storage, so a reinstall brings back the sets, exercises and settings (tested on 2026-11-07).
+    The data is small, far under the 25 MB limit, and the privacy policy says Android may back it up.
+    A restored automatic-backup folder can no longer be written to on a new phone; the app then shows
+    its backup as failed and the user picks the folder again.
+-->
+<data-extraction-rules>
+    <cloud-backup />
+</data-extraction-rules>

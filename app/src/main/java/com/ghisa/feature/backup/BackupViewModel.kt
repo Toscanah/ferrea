@@ -1,0 +1,231 @@
+package com.ghisa.feature.backup
+
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import androidx.core.net.toUri
+import android.widget.Toast
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.ghisa.app.di.IoDispatcher
+import com.ghisa.app.di.MainDispatcher
+import com.ghisa.data.local.datastore.AppStateStore
+import com.ghisa.data.local.datastore.SettingsStore
+import com.ghisa.domain.formatter.GhisaGrammarFormatter
+import com.ghisa.domain.importer.StrongCsvParser
+import com.ghisa.domain.importer.StrongImportPlan
+import com.ghisa.domain.importer.StrongImportPlanner
+import com.ghisa.domain.importer.StrongParseResult
+import com.ghisa.domain.model.Exercise
+import com.ghisa.domain.model.ExerciseSet
+import com.ghisa.domain.repository.TransactionRunner
+import com.ghisa.domain.units.UnitSystem
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import com.ghisa.domain.repository.ExerciseRepository
+import com.ghisa.domain.repository.SetRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/** What the Backup screen shows about the automatic backup. */
+data class AutoBackupUiState(
+    val intervalDays: Int = 0,
+    val hasFolder: Boolean = false,
+    /** Null when a folder is set but can no longer be read. */
+    val folderName: String? = null,
+    val lastBackupAt: Long = 0L,
+    val failed: Boolean = false
+)
+
+/** What the Strong import sheet shows: the file's contents and what importing would change. */
+data class StrongImportUiState(
+    val unit: UnitSystem,
+    val plan: StrongImportPlan,
+    val setCountInFile: Int,
+    val workoutCount: Int,
+    val skippedCount: Int
+)
+
+@HiltViewModel
+class BackupViewModel @Inject constructor(
+    private val exerciseRepository: ExerciseRepository,
+    private val setRepository: SetRepository,
+    private val transactionRunner: TransactionRunner,
+    private val settingsStore: SettingsStore,
+    private val backupDataUseCase: BackupDataUseCase,
+    private val appStateStore: AppStateStore,
+    private val autoBackupManager: AutoBackupManager,
+    @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
+    @MainDispatcher private val mainDispatcher: CoroutineDispatcher
+) : ViewModel() {
+
+    private val _isProcessing = MutableStateFlow(false)
+    val isProcessing: StateFlow<Boolean> = _isProcessing.asStateFlow()
+
+    val autoBackup: StateFlow<AutoBackupUiState> = appStateStore.state
+        .filterNotNull()
+        .map { state ->
+            AutoBackupUiState(
+                intervalDays = state.autoBackupIntervalDays,
+                hasFolder = state.autoBackupFolderUri != null,
+                folderName = state.autoBackupFolderUri?.let(autoBackupManager::folderName),
+                lastBackupAt = state.lastAutoBackupAt,
+                failed = state.autoBackupFailed
+            )
+        }
+        .flowOn(ioDispatcher)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AutoBackupUiState())
+
+    fun setAutoBackupInterval(days: Int) {
+        viewModelScope.launch {
+            appStateStore.updateState { it.copy(autoBackupIntervalDays = days) }
+            if (days > 0) autoBackupManager.runIfDue()
+        }
+    }
+
+    /** Remembers the chosen folder across restarts, then makes the first backup into it. */
+    fun setAutoBackupFolder(context: Context, uri: Uri) {
+        viewModelScope.launch(ioDispatcher) {
+            val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+            val previous = appStateStore.state.first()?.autoBackupFolderUri
+            runCatching { context.contentResolver.takePersistableUriPermission(uri, flags) }
+            if (previous != null && previous != uri.toString()) {
+                runCatching { context.contentResolver.releasePersistableUriPermission(previous.toUri(), flags) }
+            }
+            appStateStore.updateState {
+                it.copy(autoBackupFolderUri = uri.toString(), autoBackupFailed = false)
+            }
+            if (appStateStore.state.first()?.autoBackupIntervalDays.orZero() > 0) autoBackupManager.runNow()
+        }
+    }
+
+    private fun Int?.orZero(): Int = this ?: 0
+
+    // --- Import from Strong ---
+
+    private val _strongImport = MutableStateFlow<StrongImportUiState?>(null)
+    val strongImport: StateFlow<StrongImportUiState?> = _strongImport.asStateFlow()
+
+    private var pendingParsed: StrongParseResult.Success? = null
+    private var pendingExercises: List<Exercise> = emptyList()
+    private var pendingSets: List<ExerciseSet> = emptyList()
+
+    /** Reads the file and shows what importing it would do. Nothing is written yet. */
+    fun startStrongImport(context: Context, uri: Uri) {
+        viewModelScope.launch(ioDispatcher) {
+            _isProcessing.value = true
+            try {
+                val text = runCatching {
+                    context.contentResolver.openInputStream(uri)?.use { it.bufferedReader().readText() }
+                }.getOrNull()
+                if (text == null) {
+                    showToast(context, "Import error: cannot open file")
+                    return@launch
+                }
+                when (val parsed = StrongCsvParser.parse(text)) {
+                    is StrongParseResult.Unsupported -> showToast(context, "This file is not a Strong export")
+                    is StrongParseResult.Success -> {
+                        if (parsed.sets.isEmpty()) {
+                            showToast(context, "No sets found in this file")
+                            return@launch
+                        }
+                        pendingParsed = parsed
+                        pendingExercises = exerciseRepository.allExercises.first()
+                        pendingSets = setRepository.allSets.first()
+                        val unit = settingsStore.settings.first().unitSystem
+                        _strongImport.value = buildStrongImportState(parsed, unit)
+                    }
+                }
+            } finally {
+                _isProcessing.value = false
+            }
+        }
+    }
+
+    fun setStrongImportUnit(unit: UnitSystem) {
+        val parsed = pendingParsed ?: return
+        _strongImport.value = buildStrongImportState(parsed, unit)
+    }
+
+    fun dismissStrongImport() {
+        _strongImport.value = null
+        pendingParsed = null
+        pendingExercises = emptyList()
+        pendingSets = emptyList()
+    }
+
+    fun confirmStrongImport(context: Context) {
+        val state = _strongImport.value ?: return
+        dismissStrongImport()
+        viewModelScope.launch(ioDispatcher) {
+            _isProcessing.value = true
+            try {
+                // One transaction: a failure leaves the log exactly as it was.
+                transactionRunner.run {
+                    state.plan.newExercises.forEach { exerciseRepository.insert(it) }
+                    setRepository.insertSets(state.plan.setsToInsert)
+                }
+                showToast(context, "Import completed: ${GhisaGrammarFormatter.formatCount(state.plan.setsToInsert.size, "set")}")
+            } catch (e: Exception) {
+                showToast(context, "Import error")
+            } finally {
+                _isProcessing.value = false
+            }
+        }
+    }
+
+    private fun buildStrongImportState(parsed: StrongParseResult.Success, unit: UnitSystem) = StrongImportUiState(
+        unit = unit,
+        plan = StrongImportPlanner.plan(parsed, pendingExercises, pendingSets, unit),
+        setCountInFile = parsed.sets.size,
+        workoutCount = parsed.workoutCount,
+        skippedCount = parsed.skippedCount
+    )
+
+    fun exportData(context: Context, uri: Uri) {
+        viewModelScope.launch(ioDispatcher) {
+            _isProcessing.value = true
+            try {
+                val exercises = exerciseRepository.allExercises.first()
+                val sets = setRepository.allSets.first()
+                val message = backupDataUseCase.exportData(
+                    context = context,
+                    uri = uri,
+                    exercises = exercises,
+                    sets = sets
+                )
+                showToast(context, message)
+            } finally {
+                _isProcessing.value = false
+            }
+        }
+    }
+
+    fun importData(context: Context, uri: Uri) {
+        viewModelScope.launch(ioDispatcher) {
+            _isProcessing.value = true
+            try {
+                val message = backupDataUseCase.importData(context, uri)
+                showToast(context, message)
+            } finally {
+                _isProcessing.value = false
+            }
+        }
+    }
+
+    private suspend fun showToast(context: Context, message: String) {
+        withContext(mainDispatcher) {
+            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+        }
+    }
+}

@@ -1,0 +1,255 @@
+package com.ghisa.feature.trend.general.components
+
+import com.ghisa.core.designsystem.AppSpacing
+import com.ghisa.core.ui.components.ListScrollbar
+import androidx.compose.foundation.layout.Box
+import com.ghisa.core.designsystem.ScreenPadding
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.ghisa.domain.progression.EngineDefaults
+import com.ghisa.core.ui.components.LoadingContent
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material.icons.outlined.FitnessCenter
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import com.ghisa.core.ui.components.EmptyStatePlaceholder
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.ghisa.domain.mappers.repsLeft
+import com.ghisa.domain.mappers.repsToTarget
+import com.ghisa.domain.mappers.toWeightBuildListText
+import com.ghisa.domain.mappers.toWeightReadyListText
+import com.ghisa.domain.mappers.toBuildListText
+import com.ghisa.domain.mappers.toReadyListText
+import com.ghisa.domain.model.progression.ProgressionSuggestion
+import com.ghisa.domain.model.progression.MetricReason
+import com.ghisa.domain.model.progression.MetricUnit
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.ghisa.core.ui.components.ExerciseListItem
+import com.ghisa.core.ui.components.ScreenIntro
+import com.ghisa.core.ui.utils.rememberFadeSwap
+import com.ghisa.domain.formatter.GhisaGrammarFormatter
+import com.ghisa.core.ui.components.FullscreenScaffold
+import com.ghisa.domain.model.progression.ProgressionCategory
+import com.ghisa.feature.trend.ExerciseProgression
+import com.ghisa.feature.trend.TrendViewModel
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ProgressionDetailScreen(
+    category: ProgressionCategory,
+    onBackClick: () -> Unit,
+    onExerciseClick: (String) -> Unit,
+    viewModel: TrendViewModel = hiltViewModel()
+) {
+    val byCategory by viewModel.progressionByCategory.collectAsStateWithLifecycle()
+    val settings by viewModel.settings.collectAsStateWithLifecycle()
+
+    var isAscending by remember { mutableStateOf(true) }
+    // The rows fade out and in while the order flips; the icon answers at once.
+    val fade = rememberFadeSwap(isAscending)
+
+    val isDataLoaded by viewModel.isDataLoaded.collectAsStateWithLifecycle()
+
+    val categoryExercises = remember(byCategory, fade.shown) {
+        val baseList = byCategory[category] ?: emptyList()
+
+        val sortedList = when (category) {
+            ProgressionCategory.READY_TO_OVERLOAD -> {
+                baseList.sortedBy { it.progression.nextWeight }.reversed()
+            }
+
+            ProgressionCategory.BUILD_VOLUME -> {
+                baseList.sortedBy {
+                    it.repsOnlyReason()?.repsLeft()
+                        ?: it.progression.repsToTarget(it.exercise.preferredTargetReps)
+                }
+            }
+
+            else -> baseList
+        }
+
+        if (fade.shown) sortedList else sortedList.reversed()
+    }
+
+    val title =
+        if (category == ProgressionCategory.READY_TO_OVERLOAD) "New targets"
+        else "Same target"
+
+    val introTitle = GhisaGrammarFormatter.formatCount(categoryExercises.size, "exercise")
+    val introDescription =
+        if (category == ProgressionCategory.READY_TO_OVERLOAD) "Ready for a new target."
+        else "More reps needed before the next target."
+
+    val listState = rememberLazyListState()
+
+    FullscreenScaffold(
+        title = title,
+        onBack = onBackClick,
+        scrollState = listState,
+        modifier = Modifier.fillMaxSize(),
+        actions = {
+            IconButton(onClick = { isAscending = !isAscending }) {
+                val rotationAngle = when (category) {
+                    ProgressionCategory.BUILD_VOLUME -> {
+                        if (isAscending) 180f else 0f
+                    }
+
+                    ProgressionCategory.READY_TO_OVERLOAD -> {
+                        if (isAscending) 0f else 180f
+                    }
+
+                    else -> 0f
+                }
+
+                Icon(
+                    imageVector = Icons.Default.FilterList,
+                    contentDescription = "Sort list",
+                    modifier = Modifier.rotate(rotationAngle)
+                )
+            }
+        }
+    ) { bottomInset ->
+        LoadingContent(isLoaded = isDataLoaded) {
+            Box(modifier = Modifier.fillMaxSize()) {
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = ScreenPadding.ListBottom + bottomInset),
+                    verticalArrangement = Arrangement.spacedBy(AppSpacing.RowGap)
+                ) {
+                    if (categoryExercises.isEmpty()) {
+                        item {
+                            EmptyStatePlaceholder(
+                                title = "No exercises",
+                                subtitle = if (category == ProgressionCategory.READY_TO_OVERLOAD) {
+                                    "Exercises logged in the last ${EngineDefaults.RECENT_WINDOW_DAYS} days " +
+                                        "that reached their target appear here."
+                                } else {
+                                    "Exercises logged in the last ${EngineDefaults.RECENT_WINDOW_DAYS} days " +
+                                        "that are working toward their target appear here."
+                                },
+                                icon = Icons.Outlined.FitnessCenter,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = ScreenPadding.PlaceholderVertical)
+                            )
+                        }
+                    } else {
+                        item {
+                            ScreenIntro(title = introTitle, description = introDescription)
+
+                            Spacer(modifier = Modifier.height(16.dp))
+                        }
+                    }
+
+                    itemsIndexed(categoryExercises) { index, item ->
+                        ExerciseListItem(
+                            modifier = Modifier.graphicsLayer { alpha = fade.alpha },
+                            exercise = item.exercise,
+                            unitSystem = settings.unitSystem,
+                            onClick = { onExerciseClick(item.exercise.id) },
+                            isFirst = index == 0,
+                            isLast = index == categoryExercises.lastIndex,
+                            trailingContent = {
+                                val repsReason = item.repsOnlyReason()
+                                when (category) {
+                                    ProgressionCategory.READY_TO_OVERLOAD -> {
+                                        val (from, to) = repsReason?.toReadyListText(item.metricUnit())
+                                            ?: item.progression.toWeightReadyListText(
+                                                item.exercise.preferredTargetReps, settings.unitSystem
+                                            )
+                                        JumpTrailing(from = from, to = to)
+                                    }
+
+                                    ProgressionCategory.BUILD_VOLUME -> {
+                                        val (left, detail) = repsReason?.toBuildListText(item.metricUnit())
+                                            ?: item.progression.toWeightBuildListText(
+                                                item.exercise.preferredTargetReps, settings.unitSystem
+                                            )
+                                        ProgressTrailing(left = left, detail = detail)
+                                    }
+
+                                    else -> {}
+                                }
+                            }
+                        )
+                    }
+                }
+                ListScrollbar(
+                    state = listState,
+                    contentPadding = PaddingValues(bottom = ScreenPadding.ListBottom + bottomInset)
+                )
+            }
+        }
+    }
+}
+
+private fun ExerciseProgression.repsOnlyReason(): MetricReason? =
+    (progression.progressionSuggestion as? ProgressionSuggestion.SingleMetric)?.reason
+
+private fun ExerciseProgression.metricUnit(): MetricUnit =
+    (progression.progressionSuggestion as? ProgressionSuggestion.SingleMetric)?.unit ?: MetricUnit.REPS
+
+@Composable
+private fun JumpTrailing(from: String, to: String) {
+    Column(horizontalAlignment = Alignment.End) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = from,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Text(
+            text = to,
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.primary,
+            fontWeight = FontWeight.Medium
+        )
+    }
+}
+
+@Composable
+private fun ProgressTrailing(left: String, detail: String) {
+    Column(horizontalAlignment = Alignment.End) {
+        Text(
+            text = left,
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.primary,
+            fontWeight = FontWeight.Medium
+        )
+        Text(
+            text = detail,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}

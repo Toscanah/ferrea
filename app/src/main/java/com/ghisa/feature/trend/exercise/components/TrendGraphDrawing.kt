@@ -1,0 +1,327 @@
+package com.ghisa.feature.trend.exercise.components
+
+import com.ghisa.core.designsystem.AppAlpha
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathMeasure
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.unit.dp
+import com.ghisa.core.ui.utils.GraphMathHelper
+import com.ghisa.domain.formatter.GhisaGrammarFormatter
+import com.ghisa.domain.model.progression.MetricUnit
+import com.ghisa.domain.model.progression.ProgressionCategory
+import com.ghisa.domain.model.progression.SessionTrend
+import com.ghisa.domain.progression.WorkoutMathEngine
+import com.ghisa.domain.progression.WorkoutMathEngine.formatEstimate
+import com.ghisa.domain.units.UnitSystem
+import kotlin.math.roundToInt
+
+internal data class AxisSpec(val bounds: GraphMathHelper.AxisBounds, val unit: String)
+
+internal data class GraphColors(
+    val line: Color,
+    val surface: Color,
+    val axis: Color,
+    val tooltipBackground: Color,
+)
+
+internal data class GraphTextStyles(
+    val label: TextStyle,
+    val tooltipTitle: TextStyle,
+    val tooltipBody: TextStyle,
+    /** The date line of the tooltip: on the inverse surface, so it needs an inverse color, not [label]'s. */
+    val tooltipDate: TextStyle,
+)
+
+/** Where the plot sits inside the canvas, leaving room for the axis labels. */
+internal data class GraphArea(val left: Float, val width: Float, val height: Float)
+
+internal data class TooltipText(val date: String, val title: String, val body: String)
+
+private fun formatAxisLabel(value: Float, step: Float, unit: String): String =
+    if (value >= 1000f) {
+        val kValue = value / 1000f
+        val dec = (kValue * 10).toInt() % 10
+        val suffix = if (unit.isEmpty()) "k" else "k $unit"
+        if (dec == 0) "${kValue.toInt()}$suffix" else "${kValue.toInt()}.$dec$suffix"
+    } else {
+        if (step >= 1f) "${value.toInt()}$unit"
+        else "${(value * 10).roundToInt() / 10f}$unit"
+    }
+
+internal fun graphPoints(
+    dataPoints: List<Float>,
+    bounds: GraphMathHelper.AxisBounds,
+    area: GraphArea,
+): List<Offset> {
+    val stepX = if (dataPoints.size > 1) area.width / (dataPoints.size - 1) else 0f
+
+    return dataPoints.mapIndexed { index, value ->
+        val y = if (bounds.max > bounds.min) {
+            area.height - ((value - bounds.min) / (bounds.max - bounds.min) * area.height)
+        } else {
+            area.height
+        }
+        Offset(area.left + index * stepX, y)
+    }
+}
+
+internal fun DrawScope.drawGraphAxis(
+    spec: AxisSpec,
+    alpha: Float,
+    slideY: Float,
+    area: GraphArea,
+    color: Color,
+    textMeasurer: TextMeasurer,
+    labelStyle: TextStyle,
+) {
+    val bounds = spec.bounds
+    val fadedStyle = labelStyle.copy(color = labelStyle.color.copy(alpha = labelStyle.color.alpha * alpha))
+
+    for (i in 0..bounds.stepsCount) {
+        val fraction = if (bounds.stepsCount > 0) i / bounds.stepsCount.toFloat() else 0f
+        val y = area.height * (1f - fraction)
+        val value = bounds.min + (i * bounds.step)
+
+        drawLine(
+            color = color,
+            start = Offset(area.left, y),
+            end = Offset(size.width, y),
+            strokeWidth = 1.dp.toPx(),
+            alpha = alpha
+        )
+
+        drawText(
+            textMeasurer = textMeasurer,
+            text = formatAxisLabel(value, bounds.step, spec.unit),
+            style = fadedStyle,
+            topLeft = Offset(0f, y - 10.dp.toPx() + slideY)
+        )
+    }
+}
+
+/** First and last session dates under the plot. */
+internal fun DrawScope.drawGraphDates(
+    first: String,
+    last: String,
+    area: GraphArea,
+    textMeasurer: TextMeasurer,
+    labelStyle: TextStyle,
+) {
+    val firstLayout = textMeasurer.measure(first, labelStyle)
+    val lastLayout = textMeasurer.measure(last, labelStyle)
+    val top = area.height + 6.dp.toPx()
+
+    drawText(textLayoutResult = firstLayout, topLeft = Offset(area.left, top))
+    drawText(textLayoutResult = lastLayout, topLeft = Offset(size.width - lastLayout.size.width, top))
+}
+
+internal fun DrawScope.drawGraphLine(
+    points: List<Offset>,
+    progress: Float,
+    color: Color,
+    pathMeasure: PathMeasure,
+) {
+    val path = Path()
+    points.forEachIndexed { index, point ->
+        if (index == 0) path.moveTo(point.x, point.y) else path.lineTo(point.x, point.y)
+    }
+
+    pathMeasure.setPath(path, false)
+    val animatedPath = Path()
+    pathMeasure.getSegment(0f, pathMeasure.length * progress, animatedPath)
+
+    drawPath(
+        animatedPath,
+        color,
+        style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+    )
+}
+
+internal fun DrawScope.drawGraphDots(
+    points: List<Offset>,
+    trends: List<SessionTrend>,
+    selectedIndex: Int?,
+    progress: Float,
+    colors: GraphColors,
+    metric: TrendMetric,
+) {
+    val count = points.size
+
+    points.forEachIndexed { index, center ->
+        val threshold = if (count > 1) (index / (count - 1).toFloat()) * 0.85f else 0f
+        val dotScale = ((progress - threshold) / 0.15f).coerceIn(0f, 1f)
+        if (dotScale <= 0f) return@forEachIndexed
+
+        val isSelected = selectedIndex == index
+        val radius = if (isSelected) 6.dp.toPx() else 4.dp.toPx()
+        val isCleared = trends[index].category == ProgressionCategory.GOAL_REACHED
+
+        // A point built from a low-rep set (a single, say) is a diamond, so it reads as a max attempt and
+        // not as a standard session. Filled means target cleared, as with the circles.
+        if (trends[index].isLowRepFor(metric)) {
+            val reach = radius * 1.2f * dotScale
+            val diamond = Path().apply {
+                moveTo(center.x, center.y - reach)
+                lineTo(center.x + reach, center.y)
+                lineTo(center.x, center.y + reach)
+                lineTo(center.x - reach, center.y)
+                close()
+            }
+            val ink = if (isSelected) colors.tooltipBackground else colors.line
+            if (isCleared) {
+                drawPath(diamond, ink)
+            } else {
+                drawPath(diamond, colors.surface)
+                drawPath(diamond, ink, style = Stroke(width = 2.dp.toPx() * dotScale, join = StrokeJoin.Round))
+            }
+            if (isSelected) drawCircle(color = colors.line, radius = 2.dp.toPx() * dotScale, center = center)
+            return@forEachIndexed
+        }
+
+        if (isCleared) {
+            drawCircle(
+                color = if (isSelected) colors.tooltipBackground else colors.line,
+                radius = radius * dotScale,
+                center = center
+            )
+            if (isSelected) {
+                drawCircle(color = colors.line, radius = 3.dp.toPx() * dotScale, center = center)
+            }
+        } else {
+            drawCircle(color = colors.surface, radius = radius * dotScale, center = center)
+            drawCircle(
+                color = if (isSelected) colors.tooltipBackground else colors.line,
+                radius = radius * dotScale,
+                center = center,
+                style = Stroke(width = 2.dp.toPx() * dotScale)
+            )
+            if (isSelected) {
+                drawCircle(color = colors.line, radius = 2.dp.toPx() * dotScale, center = center)
+            }
+        }
+    }
+}
+
+internal fun tooltipTextFor(
+    trend: SessionTrend,
+    date: String,
+    metric: TrendMetric,
+    unitSystem: UnitSystem,
+    unitLabel: String,
+    metricUnit: MetricUnit = MetricUnit.REPS,
+): TooltipText {
+    val statusSuffix = when (trend.category) {
+        ProgressionCategory.GOAL_REACHED -> " · Target cleared"
+        ProgressionCategory.BUILD_VOLUME -> " · Same target"
+        else -> ""
+    }
+
+    val (title, body) = when (metric) {
+        TrendMetric.ONE_RM -> {
+            val set = trend.max1RMSet
+            val title = "Est. 1RM: ${formatEstimate(trend.max1RMValue)}$unitLabel"
+            if (set != null && set.weight > 0f) {
+                val from = "From ${GhisaGrammarFormatter.formatSetCompact(set.weight, set.reps, unitSystem)}"
+                title to if (trend.max1RMLowRep) "$from · Low-rep set" else from
+            } else {
+                title to "No valid weighted set"
+            }
+        }
+
+        TrendMetric.MAX_WEIGHT -> {
+            val set = trend.maxWeightSet
+            if (set != null && set.weight > 0f) {
+                val low = trend.heaviestLowRepSet
+                "Max: ${GhisaGrammarFormatter.formatSetCompact(set.weight, set.reps, unitSystem)}" to when {
+                    low != null -> "Working sets only · Heaviest: ${GhisaGrammarFormatter.formatSetCompact(low.weight, low.reps, unitSystem)}"
+                    else -> "Heaviest set of the session"
+                }
+            } else {
+                "Max weight: 0$unitLabel" to "No valid weighted set"
+            }
+        }
+
+        TrendMetric.VOLUME ->
+            "Vol: ${WorkoutMathEngine.formatWeight(trend.totalVolume)}$unitLabel" to
+                "${GhisaGrammarFormatter.formatReps(trend.totalReps)} across ${GhisaGrammarFormatter.formatCount(trend.setCount, "set")}"
+
+        TrendMetric.BEST_REPS ->
+            "Best: ${GhisaGrammarFormatter.formatMetric(trend.bestReps, metricUnit)}" to
+                if (metricUnit == MetricUnit.SECONDS) "Longest hold of the session" else "Most reps in a single set"
+
+        TrendMetric.TOTAL_REPS ->
+            "Total: ${GhisaGrammarFormatter.formatMetric(trend.totalReps, metricUnit)}" to
+                "Across ${GhisaGrammarFormatter.formatCount(trend.setCount, "set")}"
+    }
+
+    return TooltipText(date = "$date$statusSuffix", title = title, body = body)
+}
+
+internal fun DrawScope.drawGraphTooltip(
+    point: Offset,
+    text: TooltipText,
+    area: GraphArea,
+    colors: GraphColors,
+    styles: GraphTextStyles,
+    textMeasurer: TextMeasurer,
+    sideToLeft: Float = 0f,
+) {
+    drawLine(
+        color = colors.axis,
+        start = Offset(point.x, 0f),
+        end = Offset(point.x, area.height),
+        strokeWidth = 1.dp.toPx()
+    )
+
+    val dateLayout = textMeasurer.measure(text.date, styles.tooltipDate)
+    val titleLayout = textMeasurer.measure(text.title, styles.tooltipTitle)
+    val bodyLayout = textMeasurer.measure(text.body, styles.tooltipBody)
+
+    val padding = 8.dp.toPx()
+    val tooltipWidth = maxOf(dateLayout.size.width, titleLayout.size.width, bodyLayout.size.width) + padding * 2
+    val tooltipHeight = dateLayout.size.height + titleLayout.size.height + bodyLayout.size.height + padding * 2 + 4.dp.toPx()
+
+    // Beside the point's guide line, never over it, so the thumb on the point does not hide the
+    // text: right of the line (sideToLeft = 0) or left of it (1), gliding in between. Kept inside
+    // the plot; above the point, or below it when there is no room above.
+    val gap = 14.dp.toPx()
+    val rightX = point.x + gap
+    val leftX = point.x - gap - tooltipWidth
+    var tooltipX = rightX + (leftX - rightX) * sideToLeft
+    val minX = area.left + padding
+    val maxX = size.width - padding
+    if (tooltipX < minX) tooltipX = minX
+    if (tooltipX + tooltipWidth > maxX) tooltipX = maxX - tooltipWidth
+
+    var tooltipY = point.y - tooltipHeight - 12.dp.toPx()
+    if (tooltipY < 0f) tooltipY = point.y + 12.dp.toPx()
+
+    drawRoundRect(
+        color = colors.tooltipBackground,
+        topLeft = Offset(tooltipX, tooltipY),
+        size = Size(tooltipWidth, tooltipHeight),
+        cornerRadius = CornerRadius(8.dp.toPx(), 8.dp.toPx()),
+        alpha = AppAlpha.Strong
+    )
+
+    val textX = tooltipX + padding
+    drawText(textLayoutResult = dateLayout, topLeft = Offset(textX, tooltipY + padding))
+    drawText(
+        textLayoutResult = titleLayout,
+        topLeft = Offset(textX, tooltipY + padding + dateLayout.size.height + 2.dp.toPx())
+    )
+    drawText(
+        textLayoutResult = bodyLayout,
+        topLeft = Offset(textX, tooltipY + padding + dateLayout.size.height + titleLayout.size.height + 4.dp.toPx())
+    )
+}

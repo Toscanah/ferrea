@@ -1,0 +1,190 @@
+package com.ghisa.feature.support
+
+import com.ghisa.core.ui.components.AppLoadingIndicator
+import com.ghisa.core.designsystem.AppSpacing
+import com.ghisa.core.designsystem.ScreenPadding
+import com.ghisa.core.ui.components.ScreenIntro
+import com.ghisa.core.ui.components.SectionHeader
+import com.ghisa.app.DevFlags
+import com.ghisa.core.ui.utils.AppMotion
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.activity.compose.LocalActivity
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.ghisa.core.ui.components.FullscreenScaffold
+import com.ghisa.core.ui.components.rows.SegmentedRowPosition
+import com.ghisa.core.ui.components.rows.SegmentedRowSurface
+import com.ghisa.core.ui.components.rows.segmentedRowPosition
+import com.ghisa.data.billing.TipOption
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SupportScreen(
+    onBack: () -> Unit,
+    viewModel: SupportViewModel = hiltViewModel()
+) {
+    val isSupporter by viewModel.isSupporter.collectAsStateWithLifecycle()
+    val ownedTipIds by viewModel.ownedTipIds.collectAsStateWithLifecycle()
+    val availableTips by viewModel.availableTips.collectAsStateWithLifecycle()
+    val tipsUnavailable by viewModel.tipsUnavailable.collectAsStateWithLifecycle()
+    val activity = LocalActivity.current
+    val scrollState = rememberScrollState()
+
+    FullscreenScaffold(
+        title = "Support Ferrea",
+        onBack = onBack,
+        scrollState = scrollState
+    ) { bottomInset ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(scrollState)
+                .padding(16.dp)
+                .padding(bottom = bottomInset),
+            verticalArrangement = Arrangement.spacedBy(AppSpacing.RowGap)
+        ) {
+            ScreenIntro(
+                title = if (isSupporter) "Thank you" else "Free, with no ads and no tracking",
+                description = if (isSupporter) {
+                    "You are a Ferrea supporter. Your support helps keep this app free and actively developed."
+                } else {
+                    "Everything in the app stays free. A tip is optional and adds a supporter badge, nothing else."
+                }
+            )
+
+            SectionHeader(title = "Tips")
+
+            AnimatedContent(
+                targetState = availableTips.isEmpty(),
+                transitionSpec = { AppMotion.FadeInMedium togetherWith AppMotion.FadeOutMedium },
+                label = "TipsContent"
+            ) { isEmpty ->
+                if (isEmpty) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(200.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (tipsUnavailable) {
+                            Text(
+                                text = "Tips aren't available right now.",
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        } else {
+                            AppLoadingIndicator()
+                        }
+                    }
+                } else {
+                    Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.RowGap)) {
+                        availableTips.forEachIndexed { index, tip ->
+                            TipRow(
+                                tip = tip,
+                                isOwned = tip.id in ownedTipIds,
+                                position = segmentedRowPosition(index, availableTips.size),
+                                onBuy = { activity?.let { viewModel.buyTip(it, tip.id) } }
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private data class TipTier(val icon: ImageVector, val title: String, val subtitle: String)
+
+private fun tierFor(tipId: String): TipTier {
+    val useDiscs = DevFlags.USE_DISC_TIP_ICONS
+
+    return when (tipId) {
+        "tip_warmup" -> TipTier(
+            if (useDiscs) TipIcons.DiscSmall else TipIcons.ChevronOne,
+            "Warm-up",
+            "Every program starts light."
+        )
+        "tip_working" -> TipTier(
+            if (useDiscs) TipIcons.DiscMedium else TipIcons.ChevronTwo,
+            "Working set",
+            "The set that does the work."
+        )
+        else -> TipTier(
+            if (useDiscs) TipIcons.DiscLarge else TipIcons.ChevronThree,
+            "Top set",
+            "The heaviest one of the day."
+        )
+    }
+}
+
+@Composable
+private fun TipRow(
+    tip: TipOption,
+    isOwned: Boolean,
+    position: SegmentedRowPosition,
+    onBuy: () -> Unit
+) {
+    val tier = tierFor(tip.id)
+
+    SegmentedRowSurface(position = position) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = tier.icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = tier.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = tier.subtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            if (isOwned) {
+                Text(
+                    text = "Tipped",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            } else {
+                Button(onClick = onBuy) {
+                    Text(tip.price, maxLines = 1, softWrap = false)
+                }
+            }
+        }
+    }
+}

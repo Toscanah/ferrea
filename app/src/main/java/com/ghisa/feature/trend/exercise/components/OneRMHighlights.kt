@@ -1,0 +1,104 @@
+package com.ghisa.feature.trend.exercise.components
+
+import com.ghisa.core.designsystem.AppSpacing
+import com.ghisa.domain.formatter.GhisaGrammarFormatter
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.ghisa.core.designsystem.shapes.SegmentedShapes
+import com.ghisa.core.datetime.DateUtils
+import com.ghisa.core.datetime.LocalAppDateFormatter
+import com.ghisa.core.ui.utils.rememberCurrentDay
+import com.ghisa.domain.units.UnitSystem
+import com.ghisa.domain.model.ExerciseSet
+import com.ghisa.domain.model.progression.ProgressionState
+import com.ghisa.domain.progression.WorkoutMathEngine.formatWeight
+import com.ghisa.domain.progression.WorkoutMathEngine.formatEstimate
+import com.ghisa.domain.units.fromKg
+import com.ghisa.domain.units.label
+import com.ghisa.feature.trend.TrendCard
+import java.time.ZoneId
+
+@Composable
+fun OneRMHighlights(
+    progressionState: ProgressionState,
+    allSets: List<ExerciseSet>,
+    selectedExerciseId: String,
+    modifier: Modifier = Modifier,
+    unitSystem: UnitSystem = UnitSystem.METRIC,
+    isRepsOnly: Boolean = false
+) {
+    val unitLabel = unitSystem.label()
+    val dateFormatter = LocalAppDateFormatter.current
+    val bestSessionMillis = progressionState.lastPrSet?.timestamp
+
+    // Counted from the current day, which moves on at midnight.
+    val today by rememberCurrentDay()
+    val daysSincePr = remember(bestSessionMillis, today) {
+        if (bestSessionMillis == null) "-"
+        else DateUtils.daysBetween(
+            bestSessionMillis,
+            today.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        ).coerceAtLeast(0).toString()
+    }
+    // A history without weight, or only very high reps, has nothing to estimate from.
+    val hasEstimate = !isRepsOnly && progressionState.allTimeBest1RM > 0f
+
+    val formattedPrDate = remember(bestSessionMillis, dateFormatter) {
+        if (bestSessionMillis == null) ""
+        else dateFormatter.dateLong(bestSessionMillis)
+    }
+
+    val peakSourceText = remember(progressionState.allTimeBestSet, unitSystem) {
+        val peakSet = progressionState.allTimeBestSet
+        if (peakSet != null && peakSet.weight > 0f) {
+            "From ${formatWeight(peakSet.weight)}$unitLabel × ${peakSet.reps}"
+        } else if (peakSet?.durationSeconds != null) {
+            "From ${GhisaGrammarFormatter.formatDuration(peakSet.durationSeconds ?: 0)}"
+        } else if (peakSet != null && peakSet.reps > 0) {
+            "From ${GhisaGrammarFormatter.formatReps(peakSet.reps)}"
+        } else null
+    }
+
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(AppSpacing.RowGap),
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(IntrinsicSize.Min)
+    ) {
+        if (hasEstimate) {
+            TrendCard(
+                title = "Est. 1RM",
+                value = "${formatEstimate(progressionState.allTimeBest1RM)}$unitLabel",
+                secondaryText = peakSourceText,
+                modifier = Modifier
+                    .weight(1f).fillMaxHeight(),
+                shape = SegmentedShapes.segmentedShape(
+                    exposedBottom = true,
+                    exposedLeft = true,
+                    exposedRight = false
+                )
+            )
+        }
+
+        TrendCard(
+            title = "Days since last PR",
+            value = daysSincePr,
+            modifier = Modifier.weight(1f),
+            secondaryText = formattedPrDate,
+            shape = SegmentedShapes.segmentedShape(
+                exposedBottom = true,
+                exposedRight = true,
+                exposedLeft = !hasEstimate
+            )
+        )
+    }
+}

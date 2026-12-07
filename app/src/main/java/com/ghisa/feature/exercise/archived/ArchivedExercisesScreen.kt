@@ -1,0 +1,152 @@
+package com.ghisa.feature.exercise.archived
+
+import com.ghisa.core.ui.components.ScreenIntro
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.ghisa.feature.exercise.components.DeleteExerciseDialog
+import com.ghisa.domain.model.displayLabel
+import android.widget.Toast
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Archive
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.ghisa.core.ui.components.EmptyStatePlaceholder
+import com.ghisa.core.ui.components.ExerciseLibraryContent
+import com.ghisa.core.ui.components.FullscreenScaffold
+import com.ghisa.core.ui.components.sheets.AppModalSheet
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ArchivedExercisesScreen(
+    onBack: () -> Unit,
+    viewModel: ArchivedExercisesViewModel = hiltViewModel()
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val exercises by viewModel.archivedExercises.collectAsStateWithLifecycle()
+    val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+
+    val selectedExercise = remember(state.selectedIdToUnarchive, exercises) {
+        exercises.find { it.id == state.selectedIdToUnarchive }
+    }
+
+    var exerciseToDelete by remember { mutableStateOf<String?>(null) }
+
+    if (selectedExercise != null) {
+        AppModalSheet(
+            title = selectedExercise.name,
+            titleCentered = true,
+            onDismissRequest = { viewModel.selectForUnarchive(null) },
+            actions = {
+                Button(
+                    onClick = {
+                        viewModel.unarchive(selectedExercise.id)
+                        viewModel.selectForUnarchive(null)
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Unarchive")
+                }
+
+                TextButton(
+                    onClick = {
+                        exerciseToDelete = selectedExercise.id
+                        viewModel.selectForUnarchive(null)
+                    },
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Delete permanently")
+                }
+
+                TextButton(
+                    onClick = { viewModel.selectForUnarchive(null) },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Cancel")
+                }
+            }
+        ) {
+            Text(
+                text = "${selectedExercise.category.displayLabel()} · ${selectedExercise.equipment.displayLabel()}",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            Text(
+                text = "Restoring makes it available for logging again. Your history was never removed.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+
+    if (exerciseToDelete != null) {
+        DeleteExerciseDialog(
+            onConfirm = {
+                val id = exerciseToDelete!!
+                exerciseToDelete = null
+                viewModel.deleteExercise(id) {
+                    Toast.makeText(context, "Exercise and history deleted", Toast.LENGTH_SHORT).show()
+                }
+            },
+            onDismiss = { exerciseToDelete = null }
+        )
+    }
+
+    val listState = rememberLazyListState()
+
+    FullscreenScaffold(
+        title = "Archived exercises",
+        onBack = onBack,
+        scrollState = listState,
+        raisedOnScroll = false
+    ) { bottomInset ->
+        ExerciseLibraryContent(
+            listState = listState,
+            bottomPadding = bottomInset,
+            exercises = exercises,
+            searchQuery = state.searchQuery,
+            onSearchQueryChange = viewModel::setSearchQuery,
+            selectedCategory = null,
+            unitSystem = settings.unitSystem,
+            collapsedCategories = state.collapsedCategories,
+            onCategoryHeaderClick = viewModel::toggleCategory,
+            onExerciseClick = { viewModel.selectForUnarchive(it.id) },
+            itemContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            headerContainerColor = MaterialTheme.colorScheme.background,
+            searchPlaceholder = "Search archived exercises",
+            header = {
+                ScreenIntro(
+                    title = "Hidden from logging and suggestions",
+                    description = "Your history is kept. Tap an exercise to restore or permanently delete it.",
+                    modifier = Modifier.padding(top = 8.dp, bottom = 8.dp)
+                )
+            },
+            emptyContent = {
+                EmptyStatePlaceholder(
+                    title = "No archived exercises",
+                    subtitle = "Archived exercises will appear here.",
+                    icon = Icons.Outlined.Archive,
+                    modifier = Modifier.fillMaxHeight()
+                )
+            }
+        )
+    }
+}
