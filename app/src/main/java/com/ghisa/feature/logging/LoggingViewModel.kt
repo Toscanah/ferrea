@@ -52,7 +52,7 @@ class LoggingViewModel @Inject constructor(
     private val notificationController: WorkoutNotificationController,
     private val savedStateHandle: SavedStateHandle,
     private val currentExercise: CurrentExerciseHolder,
-    @IoDispatcher private val ioDispatcher: CoroutineDispatcher
+    @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher
 ) : ViewModel() {
 
     val settings: StateFlow<AppSettings> = settingsStore.settings
@@ -270,9 +270,9 @@ class LoggingViewModel @Inject constructor(
                     is MetricReason.Remaining -> reason.target
                     is MetricReason.GoalReached -> reason.nextTarget
                     is MetricReason.AtCeiling -> reason.ceiling
-                    is MetricReason.FirstSession -> exercise?.preferredTargetReps ?: 10
+                    is MetricReason.FirstSession -> exercise.preferredTargetReps
                 }
-                else -> exercise?.preferredTargetReps
+                else -> exercise.preferredTargetReps
             }
         } else {
             exercise?.preferredTargetReps

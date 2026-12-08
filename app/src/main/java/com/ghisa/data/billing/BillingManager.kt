@@ -24,8 +24,8 @@ data class TipOption(val id: String, val price: String)
 
 @Singleton
 class BillingManager @Inject constructor(
-    @ApplicationContext private val context: Context,
-    @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
+    @param:ApplicationContext private val context: Context,
+    @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
     private val appStateStore: AppStateStore
 ) : PurchasesUpdatedListener {
 

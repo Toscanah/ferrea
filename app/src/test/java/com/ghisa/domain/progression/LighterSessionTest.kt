@@ -41,7 +41,7 @@ class LighterSessionTest {
         assertEquals(ProgressionCategory.READY_TO_OVERLOAD, state.category)
         assertEquals(100f, state.previousWeight, 0.001f)
         assertEquals(60f, state.lighterSession!!.weight, 0.001f)
-        assertEquals(8, state.lighterSession!!.reps)
+        assertEquals(8, state.lighterSession.reps)
         assertEquals(60f, state.previousSessionSets.single().weight, 0.001f)
     }
 

@@ -631,7 +631,7 @@ class WorkoutEngineTest {
         // 80 x 6 is about 96kg by Epley; the same effort for 8 reps is 75.8kg, 90% of it 68.2kg, which
         // rounds down to 67.5 on the 2.5kg ladder (the Epley option used to compute Brzycki, which gave 65).
         assertEquals(67.5f, stateAfter.backOff!!.weight, 0.001f)
-        assertEquals(8, stateAfter.backOff!!.reps)
+        assertEquals(8, stateAfter.backOff.reps)
 
         // Category, nextWeight and matrix are unchanged from before
         assertEquals(stateBefore.category, stateAfter.category)
@@ -669,7 +669,7 @@ class WorkoutEngineTest {
         assertEquals(82.5f, state.nextWeight, 0.001f)
         assertNotNull(state.backOff)
         assertEquals(70f, state.backOff!!.weight, 0.001f)
-        assertEquals(8, state.backOff!!.reps)
+        assertEquals(8, state.backOff.reps)
     }
 
     @Test
@@ -681,7 +681,7 @@ class WorkoutEngineTest {
 
         assertNotNull(state.backOff)
         assertEquals(65.0f, state.backOff!!.weight, 0.001f)
-        assertEquals(8, state.backOff!!.reps)
+        assertEquals(8, state.backOff.reps)
 
         assert(state.progressionSuggestion is ProgressionSuggestion.BuildVolume)
         val reason = (state.progressionSuggestion as ProgressionSuggestion.BuildVolume).reason

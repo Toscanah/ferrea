@@ -17,6 +17,8 @@ import org.junit.Test
  */
 class EngineTimingTest {
 
+    private val json = Json { ignoreUnknownKeys = true }
+
     private val zone = ZoneId.of("Europe/Rome")
 
     private fun micros(block: () -> Unit, runs: Int): Pair<Double, Double> {
@@ -35,7 +37,7 @@ class EngineTimingTest {
         assumeTrue(file.exists())
 
         val t0 = System.nanoTime()
-        val dto = Json { ignoreUnknownKeys = true }.decodeFromString(BackupExportDto.serializer(), file.readText())
+        val dto = json.decodeFromString(BackupExportDto.serializer(), file.readText())
         val parseMs = (System.nanoTime() - t0) / 1e6
         val sets = dto.sets.mapIndexed { i, s ->
             ExerciseSet(

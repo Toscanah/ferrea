@@ -43,7 +43,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.ghisa.core.ui.utils.rememberCurrentDay
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.ghisa.core.ui.components.ScrolledTopBarFadeEdge
 import com.ghisa.feature.trend.exercise.ExerciseDashboard
 import com.ghisa.feature.trend.general.GeneralDashboard

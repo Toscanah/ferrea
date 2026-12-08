@@ -52,7 +52,7 @@ class TrendViewModel @Inject constructor(
     billingManager: BillingManager,
     currentExercise: CurrentExerciseHolder,
     private val strengthRangeHolder: StrengthRangeHolder,
-    @DefaultDispatcher private val defaultDispatcher: CoroutineDispatcher
+    @param:DefaultDispatcher private val defaultDispatcher: CoroutineDispatcher
 ) : ViewModel() {
 
     /** True once the first real data has arrived, which tells it apart from the empty start values. */

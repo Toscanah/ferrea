@@ -11,7 +11,7 @@ import javax.inject.Singleton
 
 @Singleton
 open class WorkoutNotificationManager @Inject constructor(
-    @ApplicationContext private val context: Context
+    @param:ApplicationContext private val context: Context
 ) {
     open fun showActiveExerciseNotification(
         exerciseName: String,

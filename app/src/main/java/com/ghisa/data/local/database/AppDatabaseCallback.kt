@@ -20,7 +20,7 @@ import javax.inject.Provider
 const val BUNDLED_DEFAULT_EXERCISES_SEED_VERSION = 3
 
 class AppDatabaseCallback @Inject constructor(
-    @ApplicationContext private val context: Context,
+    @param:ApplicationContext private val context: Context,
     private val exerciseDaoProvider: Provider<ExerciseDao>,
     private val appStateStoreProvider: Provider<AppStateStore>
 ) : RoomDatabase.Callback() {

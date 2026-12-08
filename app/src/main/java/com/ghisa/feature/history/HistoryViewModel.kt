@@ -43,8 +43,8 @@ class HistoryViewModel @Inject constructor(
     exerciseRepository: ExerciseRepository,
     private val setRepository: SetRepository,
     settingsStore: SettingsStore,
-    @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
-    @DefaultDispatcher private val defaultDispatcher: CoroutineDispatcher
+    @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
+    @param:DefaultDispatcher private val defaultDispatcher: CoroutineDispatcher
 ) : ViewModel() {
 
     val settings: StateFlow<AppSettings> = settingsStore.settings

@@ -39,6 +39,8 @@ import org.junit.Test
  * the numbers compare exactly in JavaScript.
  */
 class GoldenFixtureTest {
+
+    private val prettyJson = Json { prettyPrint = true }
     init {
         useEnglishText()
     }
@@ -200,7 +202,7 @@ class GoldenFixtureTest {
             put("note", "Written by GoldenFixtureTest from the real engines. Regenerate with GOLDEN_WRITE=1.")
             put("cases", cases)
         }
-        return Json { prettyPrint = true }.encodeToString(JsonElement.serializer(), root) + "\n"
+        return prettyJson.encodeToString(JsonElement.serializer(), root) + "\n"
     }
 
     @Test
@@ -208,7 +210,7 @@ class GoldenFixtureTest {
         val file = File("../shared/golden/progression.json")
         val current = fixture()
         if (System.getenv("GOLDEN_WRITE") != null) {
-            file.parentFile.mkdirs()
+            file.parentFile?.mkdirs()
             file.writeText(current)
             return
         }

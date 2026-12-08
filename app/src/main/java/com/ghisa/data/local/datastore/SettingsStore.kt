@@ -66,8 +66,8 @@ fun AppSettings.constrained(): AppSettings = copy(
 // IMPORTANT: Settings keys must never be renamed or reused for another meaning. New keys always need a default.
 @Singleton
 class SettingsStore @Inject constructor(
-    @ApplicationContext private val context: Context,
-    @IoDispatcher private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
+    @param:ApplicationContext private val context: Context,
+    @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
 ) {
     private object Keys {
         val UNIT_SYSTEM = stringPreferencesKey("unit_system")

@@ -154,7 +154,7 @@ class StatsSummaryBuilderTest {
         val real4 = WorkoutMathEngine.calculateOneRepMax(122.5f, 8, OneRepMaxFormula.EPLEY) /
             WorkoutMathEngine.calculateOneRepMax(112.5f, 8, OneRepMaxFormula.EPLEY) - 1f
         assertEquals(real4 * 100f, s.est1RmChangePct4Weeks!!, 1.0f)
-        assertTrue(s.est1RmChangePct12Weeks!! > s.est1RmChangePct4Weeks!!)
+        assertTrue(s.est1RmChangePct12Weeks!! > s.est1RmChangePct4Weeks)
     }
 
     @Test

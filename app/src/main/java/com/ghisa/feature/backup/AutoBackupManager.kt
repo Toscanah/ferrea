@@ -36,7 +36,7 @@ class AutoBackupManager @Inject constructor(
     private val exerciseRepository: ExerciseRepository,
     private val setRepository: SetRepository,
     private val backupRepository: BackupRepository,
-    @param:IoDispatcher ioDispatcher: CoroutineDispatcher
+    @IoDispatcher ioDispatcher: CoroutineDispatcher
 ) {
     private val scope = CoroutineScope(SupervisorJob() + ioDispatcher)
     private val mutex = Mutex()

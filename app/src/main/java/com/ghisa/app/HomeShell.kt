@@ -3,7 +3,7 @@ package com.ghisa.app
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.material3.DrawerState
 import androidx.compose.runtime.remember
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.consumeWindowInsets

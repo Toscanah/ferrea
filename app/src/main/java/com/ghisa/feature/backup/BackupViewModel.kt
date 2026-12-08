@@ -67,8 +67,8 @@ class BackupViewModel @Inject constructor(
     private val backupDataUseCase: BackupDataUseCase,
     private val appStateStore: AppStateStore,
     private val autoBackupManager: AutoBackupManager,
-    @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
-    @MainDispatcher private val mainDispatcher: CoroutineDispatcher
+    @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
+    @param:MainDispatcher private val mainDispatcher: CoroutineDispatcher
 ) : ViewModel() {
 
     private val _isProcessing = MutableStateFlow(false)

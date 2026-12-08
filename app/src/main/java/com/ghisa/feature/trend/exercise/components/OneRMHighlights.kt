@@ -65,7 +65,7 @@ fun OneRMHighlights(
         if (peakSet != null && peakSet.weight > 0f) {
             appString(R.string.exstats_from, "${formatWeight(peakSet.weight)}$unitLabel × ${peakSet.reps}")
         } else if (peakSet?.durationSeconds != null) {
-            appString(R.string.exstats_from, GhisaGrammarFormatter.formatDuration(peakSet.durationSeconds ?: 0))
+            appString(R.string.exstats_from, GhisaGrammarFormatter.formatDuration(peakSet.durationSeconds))
         } else if (peakSet != null && peakSet.reps > 0) {
             appString(R.string.exstats_from, GhisaGrammarFormatter.formatReps(peakSet.reps))
         } else null

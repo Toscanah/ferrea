@@ -16,7 +16,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.ghisa.core.ui.components.FullscreenScaffold
 import com.ghisa.data.local.datastore.AppSettings
 import com.ghisa.feature.settings.components.SettingDetailSheet

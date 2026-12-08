@@ -89,6 +89,7 @@ fun SettingsList(
                     }
                     is Setting.ChoiceSetting<*> -> {
                         if (setting.id == SettingId.ONE_RM_FORMULA) {
+                            @Suppress("UNCHECKED_CAST")
                             SettingExplainedRow(
                                 title = title,
                                 description = description,
