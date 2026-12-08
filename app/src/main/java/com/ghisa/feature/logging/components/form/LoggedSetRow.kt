@@ -20,6 +20,8 @@ import com.ghisa.domain.formatter.GhisaGrammarFormatter
 import com.ghisa.domain.units.UnitSystem
 import com.ghisa.domain.model.ExerciseSet
 import com.ghisa.domain.units.fromKg
+import androidx.compose.ui.res.stringResource
+import com.ghisa.R
 
 @Composable
 fun LoggedSetRow(
@@ -70,7 +72,7 @@ fun LoggedSetRow(
                     val tagOnContainer = warmup.onContainer
 
                     PillSurface(
-                        text = "Warm-up",
+                        text = stringResource(R.string.log_warmup),
                         color = tagContainer,
                         contentColor = tagOnContainer
                     )

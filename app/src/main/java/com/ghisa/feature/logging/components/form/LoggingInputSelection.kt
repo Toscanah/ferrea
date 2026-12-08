@@ -60,6 +60,8 @@ import androidx.compose.ui.unit.dp
 import com.ghisa.core.designsystem.shapes.SegmentedShapes
 import com.ghisa.core.ui.components.form.DurationPickerRow
 import com.ghisa.domain.model.StepScale
+import androidx.compose.ui.res.stringResource
+import com.ghisa.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -194,7 +196,7 @@ fun LoggingInputSection(
                         Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
                             Icon(
                                 imageVector = Icons.Default.Close,
-                                contentDescription = "Clear exercise",
+                                contentDescription = stringResource(R.string.log_clear_exercise),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(AppSizes.IconMedium)
                             )
@@ -254,7 +256,7 @@ fun LoggingInputSection(
                             ),
                             tooltip = {
                                 RichTooltip {
-                                    Text("Tap to log a set as a warm-up")
+                                    Text(stringResource(R.string.log_warmup_hint))
                                 }
                             },
                             state = tooltipState
@@ -280,7 +282,7 @@ fun LoggingInputSection(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.LocalFireDepartment,
-                                        contentDescription = "Warm-up set",
+                                        contentDescription = stringResource(R.string.common_warmup_set),
                                         tint = iconTint,
                                         modifier = Modifier.size(AppSizes.IconMedium)
                                     )
@@ -362,7 +364,7 @@ fun LoggingInputSection(
                     shape = controlShape(left = true, right = true, bottom = true)
                 ) {
                     Text(
-                        if (isWarmup) "Log warm-up" else "Log set",
+                        stringResource(if (isWarmup) R.string.log_button_warmup else R.string.log_button_set),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )

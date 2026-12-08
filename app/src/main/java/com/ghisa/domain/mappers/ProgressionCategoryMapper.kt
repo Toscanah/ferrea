@@ -10,9 +10,11 @@ import com.ghisa.domain.progression.EngineDefaults
 import com.ghisa.domain.progression.WorkoutMathEngine
 import com.ghisa.domain.units.label
 import kotlin.math.abs
+import com.ghisa.domain.text.Words
+import com.ghisa.domain.text.Phrase
 
 /**
- * Status label and body line for a suggestion, shown on the Log card, the notification and Stats.
+ * Status label and body line for a suggestion, shown on the Log card and the notification.
  *
  * Convention: the label is uppercase, one per meaning. The body is short fragments joined by
  * " · " with no final period; every target carries a unit or "reps", and every count goes through
@@ -32,10 +34,10 @@ fun ProgressionSuggestion.toDisplayMessage(
 ): Pair<String, String> {
     return when (this) {
         is ProgressionSuggestion.StartTracking ->
-            "FIRST SESSION" to "Target: any weight × $targetReps"
+            Words(Phrase.LABEL_FIRST_SESSION) to Words(Phrase.PROG_FIRST_TARGET, targetReps)
 
         is ProgressionSuggestion.OverloadReady ->
-            "NEW TARGET" to withLighterSessionNote(
+            Words(Phrase.LABEL_NEW_TARGET) to withLighterSessionNote(
                 GhisaGrammarFormatter.formatTargetInstruction(targetReps, nextWeight, unitSystem),
                 lighterSessionSkipped && includeLighterNote
             )
@@ -44,24 +46,41 @@ fun ProgressionSuggestion.toDisplayMessage(
             val cleared = GhisaGrammarFormatter.formatMilestoneCleared(weight, targetReps, nextWeight, unitSystem)
             // Once sets at the next weight start, say what the notification's "3/8" counts.
             val remaining = targetReps - repsAtNextWeight
-            "GOAL REACHED" to if (repsAtNextWeight > 0 && remaining > 0) "$cleared ($remaining remaining)" else cleared
+            Words(Phrase.LABEL_GOAL_REACHED) to if (repsAtNextWeight > 0 && remaining > 0) {
+                Words(Phrase.PROG_WITH_REMAINING, cleared, "$remaining")
+            } else {
+                cleared
+            }
         }
 
         is ProgressionSuggestion.BuildVolume -> {
-            val title = "SAME TARGET"
+            val title = Words(Phrase.LABEL_SAME_TARGET)
 
             val message = when (val r = reason) {
                 // A heavier set that missed the reps: its weight becomes the new reference.
                 is ProgressionSuggestion.VolumeReason.Overshoot ->
-                    "Heavier weight kept · ${GhisaGrammarFormatter.formatTargetInstruction(r.targetReps, r.nextWeight, unitSystem)}"
+                    Words(
+                        Phrase.PROG_HEAVIER_KEPT,
+                        GhisaGrammarFormatter.formatTargetInstruction(r.targetReps, r.nextWeight, unitSystem)
+                    )
 
                 is ProgressionSuggestion.VolumeReason.RepsRemaining ->
-                    "Best: ${GhisaGrammarFormatter.formatSetCompact(r.weight, r.targetReps - r.repsLeft, unitSystem)} · " +
-                        "Target: ${GhisaGrammarFormatter.formatReps(r.targetReps)} (${r.repsLeft} remaining)"
+                    Words(
+                        Phrase.PROG_WITH_REMAINING,
+                        Words(
+                            Phrase.PROG_BEST_TARGET,
+                            GhisaGrammarFormatter.formatSetCompact(r.weight, r.targetReps - r.repsLeft, unitSystem),
+                            GhisaGrammarFormatter.formatReps(r.targetReps)
+                        ),
+                        "${r.repsLeft}"
+                    )
 
                 is ProgressionSuggestion.VolumeReason.ShortOnReps ->
-                    "${GhisaGrammarFormatter.formatReps(r.repsShort)} short of last session · " +
+                    Words(
+                        Phrase.PROG_SHORT_OF_LAST,
+                        GhisaGrammarFormatter.formatReps(r.repsShort),
                         GhisaGrammarFormatter.formatTargetInstruction(r.targetReps, r.nextWeight, unitSystem)
+                    )
 
                 is ProgressionSuggestion.VolumeReason.StandardTarget ->
                     GhisaGrammarFormatter.formatTargetInstruction(r.targetReps, r.nextWeight, unitSystem)
@@ -76,20 +95,99 @@ fun ProgressionSuggestion.toDisplayMessage(
 
             when (val r = reason) {
                 is MetricReason.FirstSession ->
-                    "FIRST SESSION" to if (unit == MetricUnit.SECONDS) "Target: as long as you can" else "Target: as many as you can"
+                    Words(Phrase.LABEL_FIRST_SESSION) to
+                        Words(if (unit == MetricUnit.SECONDS) Phrase.PROG_AS_LONG else Phrase.PROG_AS_MANY)
 
                 is MetricReason.Target ->
-                    (if (r.held) "SAME TARGET" else "NEW TARGET") to
-                        "Best: ${value(r.lastBest)} · Target: ${value(r.target)}"
+                    Words(if (r.held) Phrase.LABEL_SAME_TARGET else Phrase.LABEL_NEW_TARGET) to
+                        Words(Phrase.PROG_BEST_TARGET, value(r.lastBest), value(r.target))
 
                 is MetricReason.Remaining ->
-                    "SAME TARGET" to "Target: ${value(r.target)} (${amount(r.repsLeft)} remaining)"
+                    Words(Phrase.LABEL_SAME_TARGET) to
+                        Words(Phrase.PROG_WITH_REMAINING, Words(Phrase.PROG_TARGET, value(r.target)), amount(r.repsLeft))
 
                 is MetricReason.GoalReached ->
-                    "GOAL REACHED" to "Cleared ${value(r.cleared)} · Next ${value(r.nextTarget)}"
+                    Words(Phrase.LABEL_GOAL_REACHED) to
+                        Words(Phrase.PROG_CLEARED_NEXT, value(r.cleared), value(r.nextTarget))
 
                 is MetricReason.AtCeiling ->
-                    "AT CEILING" to "Target stays at ${value(r.ceiling)}"
+                    Words(Phrase.LABEL_AT_CEILING) to Words(Phrase.PROG_CEILING, value(r.ceiling))
+            }
+        }
+    }
+}
+
+/** The status card under By exercise: a small title, the target as the big value, at most one line. */
+data class StatusCardText(val title: String, val value: String, val note: String? = null)
+
+/**
+ * Shorter than [toDisplayMessage] on purpose: the card names the target and nothing else, plus a line
+ * only when the number would puzzle without it. Why a set fell short belongs to the Log card and the
+ * notification.
+ */
+fun ProgressionSuggestion.toStatusCard(unitSystem: UnitSystem): StatusCardText {
+    fun set(weight: Float, reps: Int) = GhisaGrammarFormatter.formatSetCompact(weight, reps, unitSystem)
+    fun lighter(skipped: Boolean) = if (skipped) Words(Phrase.STATUS_LIGHTER) else null
+
+    return when (this) {
+        is ProgressionSuggestion.StartTracking -> StatusCardText(
+            Words(Phrase.PROG_FIRST_SESSION),
+            GhisaGrammarFormatter.formatReps(targetReps),
+            Words(Phrase.STATUS_ANY_WEIGHT)
+        )
+
+        is ProgressionSuggestion.OverloadReady -> StatusCardText(
+            Words(Phrase.STATUS_NEW_TARGET), set(nextWeight, targetReps), lighter(lighterSessionSkipped)
+        )
+
+        is ProgressionSuggestion.GoalReached -> StatusCardText(
+            Words(Phrase.STATUS_NEXT_TARGET), set(nextWeight, targetReps), Words(Phrase.STATUS_CLEARED_TODAY)
+        )
+
+        is ProgressionSuggestion.BuildVolume -> {
+            val title = Words(Phrase.STATUS_SAME_TARGET)
+            val note = lighter(lighterSessionSkipped)
+            when (val r = reason) {
+                is ProgressionSuggestion.VolumeReason.Overshoot ->
+                    StatusCardText(title, set(r.nextWeight, r.targetReps), note)
+
+                is ProgressionSuggestion.VolumeReason.ShortOnReps ->
+                    StatusCardText(title, set(r.nextWeight, r.targetReps), note)
+
+                is ProgressionSuggestion.VolumeReason.StandardTarget ->
+                    StatusCardText(title, set(r.nextWeight, r.targetReps), note)
+
+                is ProgressionSuggestion.VolumeReason.RepsRemaining -> StatusCardText(
+                    title,
+                    set(r.weight, r.targetReps),
+                    Words(Phrase.CARD_TO_GO, GhisaGrammarFormatter.formatReps(r.repsLeft))
+                )
+            }
+        }
+
+        is ProgressionSuggestion.SingleMetric -> {
+            fun value(n: Int) = GhisaGrammarFormatter.formatMetric(n, unit)
+            when (val r = reason) {
+                is MetricReason.FirstSession -> StatusCardText(
+                    Words(Phrase.PROG_FIRST_SESSION),
+                    Words(if (unit == MetricUnit.SECONDS) Phrase.PROG_MAX_TIME else Phrase.PROG_MAX_REPS)
+                )
+
+                is MetricReason.Target -> StatusCardText(
+                    Words(if (r.held) Phrase.STATUS_SAME_TARGET else Phrase.STATUS_NEW_TARGET),
+                    value(r.target)
+                )
+
+                is MetricReason.Remaining -> StatusCardText(
+                    Words(Phrase.STATUS_SAME_TARGET), value(r.target), Words(Phrase.CARD_TO_GO, value(r.repsLeft))
+                )
+
+                is MetricReason.GoalReached -> StatusCardText(
+                    Words(Phrase.STATUS_NEXT_TARGET), value(r.nextTarget), Words(Phrase.STATUS_CLEARED_TODAY)
+                )
+
+                is MetricReason.AtCeiling ->
+                    StatusCardText(Words(Phrase.PROG_LIST_AT_CEILING), value(r.ceiling))
             }
         }
     }
@@ -121,7 +219,8 @@ fun ProgressionSuggestion.toChipText(unitSystem: UnitSystem, repsAtNextWeight: I
             is MetricReason.GoalReached -> GhisaGrammarFormatter.formatMetric(r.nextTarget, unit)
             is MetricReason.Target -> GhisaGrammarFormatter.formatMetric(r.target, unit)
             is MetricReason.AtCeiling -> GhisaGrammarFormatter.formatMetric(r.ceiling, unit)
-            is MetricReason.FirstSession -> if (unit == MetricUnit.SECONDS) "Max time" else "Max reps"
+            is MetricReason.FirstSession ->
+                Words(if (unit == MetricUnit.SECONDS) Phrase.PROG_MAX_TIME else Phrase.PROG_MAX_REPS)
         }
     }
 }
@@ -142,26 +241,26 @@ fun ProgressionState.repsToTarget(targetReps: Int): Int {
 /** List text for a weight exercise with a new target: small line, then highlighted line. */
 fun ProgressionState.toWeightReadyListText(targetReps: Int, unit: UnitSystem): Pair<String, String> {
     // Logged without weight: there is no jump to show, only the target.
-    if (nextWeight <= 0f) return "Target" to GhisaGrammarFormatter.formatReps(targetReps)
+    if (nextWeight <= 0f) return Words(Phrase.PROG_LIST_TARGET) to GhisaGrammarFormatter.formatReps(targetReps)
     fun written(weight: Float) = "${WorkoutMathEngine.formatWeight(weight)}${unit.label()}"
     // A target cleared today starts from the weight cleared today, not from last session's reference.
     val clearedToday = (progressionSuggestion as? ProgressionSuggestion.GoalReached)?.weight
     val from = clearedToday?.takeIf { it > 0f } ?: previousWeight.takeIf { it > 0f } ?: latestWeight
-    return "${written(from)} to" to written(nextWeight)
+    return Words(Phrase.PROG_LIST_FROM, written(from)) to written(nextWeight)
 }
 
 /** List text for a weight exercise on the same target: highlighted line, then small line. */
 fun ProgressionState.toWeightBuildListText(targetReps: Int, unit: UnitSystem): Pair<String, String> {
     val detail = if (nextWeight <= 0f) {
-        "to ${GhisaGrammarFormatter.formatReps(targetReps)}"
+        Words(Phrase.PROG_LIST_TO, GhisaGrammarFormatter.formatReps(targetReps))
     } else {
-        "at ${WorkoutMathEngine.formatWeight(nextWeight)}${unit.label()}"
+        Words(Phrase.PROG_LIST_AT, "${WorkoutMathEngine.formatWeight(nextWeight)}${unit.label()}")
     }
-    return "${repsToTarget(targetReps)} left" to detail
+    return Words(Phrase.PROG_LIST_LEFT, "${repsToTarget(targetReps)}") to detail
 }
 
 /** Appended when the last session was much lighter and is skipped as the reference. */
-const val LIGHTER_SESSION_NOTE = "Last session was lighter, target kept"
+val LIGHTER_SESSION_NOTE: String get() = Words(Phrase.PROG_LIGHTER_NOTE)
 
 private fun withLighterSessionNote(message: String, skipped: Boolean): String =
     if (skipped) "$message · $LIGHTER_SESSION_NOTE" else message
@@ -178,17 +277,20 @@ fun MetricReason.repsLeft(): Int? = when (this) {
 
 /** List text for a single-number exercise that is ready to progress: small line, then highlighted line. */
 fun MetricReason.toReadyListText(unit: MetricUnit = MetricUnit.REPS): Pair<String, String> = when (this) {
-    is MetricReason.Target -> "${repsText(lastBest, unit)} to" to repsText(target, unit)
-    is MetricReason.Remaining -> "${repsText(target - repsLeft, unit)} to" to repsText(target, unit)
-    is MetricReason.GoalReached -> "${repsText(cleared, unit)} to" to repsText(nextTarget, unit)
-    is MetricReason.AtCeiling -> "At ceiling" to repsText(ceiling, unit)
-    is MetricReason.FirstSession -> "First session" to ""
+    is MetricReason.Target -> Words(Phrase.PROG_LIST_FROM, repsText(lastBest, unit)) to repsText(target, unit)
+    is MetricReason.Remaining ->
+        Words(Phrase.PROG_LIST_FROM, repsText(target - repsLeft, unit)) to repsText(target, unit)
+    is MetricReason.GoalReached -> Words(Phrase.PROG_LIST_FROM, repsText(cleared, unit)) to repsText(nextTarget, unit)
+    is MetricReason.AtCeiling -> Words(Phrase.PROG_LIST_AT_CEILING) to repsText(ceiling, unit)
+    is MetricReason.FirstSession -> Words(Phrase.PROG_FIRST_SESSION) to ""
 }
 
 /** List text for a single-number exercise that is building volume: highlighted line, then small line. */
 fun MetricReason.toBuildListText(unit: MetricUnit = MetricUnit.REPS): Pair<String, String> = when (this) {
-    is MetricReason.Target -> "${amountLeft(repsLeft() ?: 0, unit)} left" to "to ${repsText(target, unit)}"
-    is MetricReason.Remaining -> "${amountLeft(repsLeft, unit)} left" to "to ${repsText(target, unit)}"
+    is MetricReason.Target -> Words(Phrase.PROG_LIST_LEFT, amountLeft(repsLeft() ?: 0, unit)) to
+        Words(Phrase.PROG_LIST_TO, repsText(target, unit))
+    is MetricReason.Remaining -> Words(Phrase.PROG_LIST_LEFT, amountLeft(repsLeft, unit)) to
+        Words(Phrase.PROG_LIST_TO, repsText(target, unit))
     else -> toReadyListText(unit).let { (small, highlighted) -> highlighted to small }
 }
 

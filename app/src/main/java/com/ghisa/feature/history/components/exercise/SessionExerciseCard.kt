@@ -48,6 +48,8 @@ import com.ghisa.feature.history.ExerciseStatus
 import com.ghisa.feature.history.SessionExercise
 import com.ghisa.feature.history.describeSet
 import com.ghisa.feature.history.formatSet
+import androidx.compose.ui.res.stringResource
+import com.ghisa.R
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -107,7 +109,7 @@ fun SessionExerciseCard(
                         ExerciseStatus.TARGET_CLEARED -> {
                             Icon(
                                 imageVector = Icons.Default.Star,
-                                contentDescription = "Target cleared",
+                                contentDescription = stringResource(R.string.history_target_cleared),
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(AppSizes.IconSmall)
                             )
@@ -116,7 +118,7 @@ fun SessionExerciseCard(
                         ExerciseStatus.SAME_TARGET -> {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.TrendingUp,
-                                contentDescription = "Same target",
+                                contentDescription = stringResource(R.string.history_same_target),
                                 tint = MaterialTheme.colorScheme.secondary,
                                 modifier = Modifier.size(AppSizes.IconSmall)
                             )
@@ -135,7 +137,7 @@ fun SessionExerciseCard(
                     ) {
                         Icon(
                             imageVector = Icons.Default.MoreVert,
-                            contentDescription = "More options for ${exercise.name}"
+                            contentDescription = stringResource(R.string.history_more_for, exercise.name)
                         )
                     }
 
@@ -144,7 +146,7 @@ fun SessionExerciseCard(
                         onDismissRequest = { menuExpanded = false },
                         items = listOf(
                             AppMenuItem(
-                                text = "Delete sets",
+                                text = stringResource(R.string.history_delete_sets),
                                 onClick = {
                                     menuExpanded = false
                                     onDeleteSets(exercise.sets)
@@ -166,7 +168,7 @@ fun SessionExerciseCard(
                     val warmupAccent = warmupColors().accent
 
                     val accessibilityDescription =
-                        "${describeSet(set, unit, setIndex)}, tap to edit"
+                        stringResource(R.string.history_tap_to_edit, describeSet(set, unit, setIndex))
 
                     Surface(
                         onClick = { onSetClick(set, setIndex) },
@@ -217,7 +219,7 @@ fun SessionExerciseCard(
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = Icons.Default.Add,
-                            contentDescription = "Add set to ${exercise.name}",
+                            contentDescription = stringResource(R.string.history_add_set_to, exercise.name),
                             modifier = Modifier.size(AppSizes.IconMedium)
                         )
                     }

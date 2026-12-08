@@ -1,5 +1,6 @@
 package com.ghisa.feature.settings.components
 
+import androidx.annotation.StringRes
 import com.ghisa.core.ui.components.AppSlider
 import com.ghisa.core.ui.utils.AppMotion
 import androidx.compose.foundation.selection.toggleable
@@ -52,20 +53,22 @@ import androidx.compose.ui.unit.dp
 import com.ghisa.core.ui.components.sheets.AppModalSheet
 import com.ghisa.data.local.datastore.AppSettings
 import com.ghisa.data.local.datastore.NEUTRAL_THEME_SEED
+import androidx.compose.ui.res.stringResource
+import com.ghisa.R
 
 data class ThemePreset(
     val color: Long,
-    val name: String
+    @get:StringRes val name: Int
 )
 
 // Six presets plus the custom swatch fill one row on a phone; Pink made room for Neutral.
 val THEME_PRESETS = listOf(
-    ThemePreset(NEUTRAL_THEME_SEED, "Neutral"),
-    ThemePreset(0xFF2196F3, "Blue"),
-    ThemePreset(0xFF4CAF50, "Green"),
-    ThemePreset(0xFF9C27B0, "Purple"),
-    ThemePreset(0xFFFF9800, "Orange"),
-    ThemePreset(0xFFF44336, "Red"),
+    ThemePreset(NEUTRAL_THEME_SEED, R.string.color_neutral),
+    ThemePreset(0xFF2196F3, R.string.color_blue),
+    ThemePreset(0xFF4CAF50, R.string.color_green),
+    ThemePreset(0xFF9C27B0, R.string.color_purple),
+    ThemePreset(0xFFFF9800, R.string.color_orange),
+    ThemePreset(0xFFF44336, R.string.color_red),
 )
 
 private fun colorToHsv(color: Color): FloatArray {
@@ -98,7 +101,7 @@ fun ThemeColorSheet(
     var isCustomPickerExpanded by rememberSaveable { mutableStateOf(!isPreset) }
 
     AppModalSheet(
-        title = "Theme colors",
+        title = stringResource(R.string.settings_theme_colors),
         onDismissRequest = onDismissRequest
     ) {
         // The whole row toggles, not just the switch; the switch itself is only the visual state.
@@ -118,15 +121,15 @@ fun ThemeColorSheet(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "System dynamic colors",
+                    text = stringResource(R.string.colors_dynamic),
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.Medium
                 )
                 Text(
                     text = if (supportsDynamicColor) {
-                        "Uses your wallpaper to generate colors (Android 12+)"
+                        stringResource(R.string.colors_dynamic_desc)
                     } else {
-                        "Dynamic colors are only available on Android 12 and above."
+                        stringResource(R.string.colors_dynamic_unavailable)
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -142,7 +145,7 @@ fun ThemeColorSheet(
         if (!supportsDynamicColor || !settings.useDynamicColors) {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Text(
-                    text = "Accent color",
+                    text = stringResource(R.string.colors_accent),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -174,7 +177,7 @@ fun ThemeColorSheet(
                             if (isSelected) {
                                 Icon(
                                     imageVector = Icons.Default.Check,
-                                    contentDescription = preset.name,
+                                    contentDescription = stringResource(preset.name),
                                     tint = checkTint
                                 )
                             }
@@ -202,7 +205,7 @@ fun ThemeColorSheet(
                     ) {
                         Icon(
                             imageVector = if (isCustomSelected) Icons.Default.Check else Icons.Default.Palette,
-                            contentDescription = "Custom color picker",
+                            contentDescription = stringResource(R.string.colors_custom_picker),
                             tint = if (isCustomSelected) customIconTint else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -247,7 +250,7 @@ fun ThemeColorSheet(
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(
-                                text = "Custom color picker",
+                                text = stringResource(R.string.colors_custom_picker),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold
                             )
@@ -262,7 +265,7 @@ fun ThemeColorSheet(
 
                         Column {
                             Text(
-                                "Hue",
+                                stringResource(R.string.colors_hue),
                                 style = MaterialTheme.typography.labelMedium,
                                 modifier = Modifier.padding(bottom = 8.dp)
                             )
@@ -305,7 +308,7 @@ fun ThemeColorSheet(
 
                         Column {
                             Text(
-                                "Saturation",
+                                stringResource(R.string.colors_saturation),
                                 style = MaterialTheme.typography.labelMedium,
                                 modifier = Modifier.padding(bottom = 8.dp)
                             )
@@ -343,7 +346,7 @@ fun ThemeColorSheet(
 
                         Column {
                             Text(
-                                "Brightness",
+                                stringResource(R.string.colors_brightness),
                                 style = MaterialTheme.typography.labelMedium,
                                 modifier = Modifier.padding(bottom = 8.dp)
                             )

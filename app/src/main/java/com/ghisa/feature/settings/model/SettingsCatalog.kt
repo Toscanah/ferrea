@@ -1,62 +1,90 @@
 package com.ghisa.feature.settings.model
 
-import com.ghisa.domain.formatter.GhisaGrammarFormatter
+import androidx.annotation.StringRes
+import com.ghisa.R
 import com.ghisa.core.datetime.AppDateTimeFormatter
-import com.ghisa.data.local.datastore.NEUTRAL_THEME_SEED
+import com.ghisa.core.locale.AppLanguage
 import com.ghisa.data.local.datastore.DateFormatOption
-import com.ghisa.domain.progression.OneRepMaxFormula
+import com.ghisa.data.local.datastore.NEUTRAL_THEME_SEED
 import com.ghisa.data.local.datastore.SettingsLimits
 import com.ghisa.data.local.datastore.ThemeMode
 import com.ghisa.data.local.datastore.TimeFormatOption
+import com.ghisa.domain.progression.OneRepMaxFormula
 import com.ghisa.domain.units.UnitSystem
 
 private fun blocks(
-    what: String,
-    why: String? = null,
-    example: String? = null,
-    whenToChange: String? = null,
+    @StringRes what: Int,
+    @StringRes why: Int? = null,
+    @StringRes whenToChange: Int? = null,
 ) = buildList {
-    add(ExplanationBlock.Collapsible("What it changes", what, initiallyExpanded = true))
-    why?.let { add(ExplanationBlock.Collapsible("Why it matters", it)) }
-    whenToChange?.let { add(ExplanationBlock.Collapsible("When to change it", it)) }
-    example?.let { add(ExplanationBlock.Collapsible("Example", it)) }
+    add(ExplanationBlock.Collapsible(R.string.explain_what, what, initiallyExpanded = true))
+    why?.let { add(ExplanationBlock.Collapsible(R.string.explain_why, it)) }
+    whenToChange?.let { add(ExplanationBlock.Collapsible(R.string.explain_when, it)) }
 }
 
 val settingsCatalog: List<SettingsSection> = listOf(
     SettingsSection(
-        title = "General",
+        title = R.string.settings_section_general,
         settings = listOf(
+            Setting.LanguageSetting(
+                id = SettingId.LANGUAGE,
+                title = R.string.settings_language,
+                options = AppLanguage.entries,
+                label = { language, ctx ->
+                    ctx.context.getString(
+                        when (language) {
+                            AppLanguage.SYSTEM -> R.string.option_system_default
+                            AppLanguage.ENGLISH -> R.string.language_english
+                            AppLanguage.ITALIAN -> R.string.language_italian
+                        }
+                    )
+                }
+            ),
             Setting.ChoiceSetting(
                 id = SettingId.THEME,
-                title = "Theme",
+                title = R.string.settings_theme,
                 options = ThemeMode.entries,
-                label = { mode, _ -> mode.name.lowercase().replaceFirstChar { it.uppercase() } },
+                label = { mode, ctx ->
+                    ctx.context.getString(
+                        when (mode) {
+                            ThemeMode.SYSTEM -> R.string.theme_system
+                            ThemeMode.LIGHT -> R.string.theme_light
+                            ThemeMode.DARK -> R.string.theme_dark
+                        }
+                    )
+                },
                 getValue = { it.themeMode },
                 transform = { s, v -> s.copy(themeMode = v) }
             ),
             Setting.ActionSetting(
                 id = SettingId.THEME_COLORS,
-                title = "Theme colors",
-                description = "System colors or a color you pick.",
-                label = { s ->
-                    when {
-                        s.useDynamicColors -> "System"
-                        s.themeSeedColor == NEUTRAL_THEME_SEED -> "Neutral"
-                        else -> "Custom"
-                    }
+                title = R.string.settings_theme_colors,
+                description = R.string.settings_theme_colors_desc,
+                label = { s, ctx ->
+                    ctx.context.getString(
+                        when {
+                            s.useDynamicColors -> R.string.theme_system
+                            s.themeSeedColor == NEUTRAL_THEME_SEED -> R.string.color_neutral
+                            else -> R.string.theme_colors_custom
+                        }
+                    )
                 }
             ),
             Setting.ChoiceSetting(
                 id = SettingId.UNITS,
-                title = "Weight unit",
+                title = R.string.settings_weight_unit,
                 options = UnitSystem.entries,
-                label = { unit, _ -> if (unit == UnitSystem.METRIC) "Kilograms (kg)" else "Pounds (lb)" },
+                label = { unit, ctx ->
+                    ctx.context.getString(
+                        if (unit == UnitSystem.METRIC) R.string.unit_option_kg else R.string.unit_option_lb
+                    )
+                },
                 getValue = { it.unitSystem },
                 transform = { s, v -> s.copy(unitSystem = v) }
             ),
             Setting.ChoiceSetting(
                 id = SettingId.DATE_FORMAT,
-                title = "Date format",
+                title = R.string.settings_date_format,
                 options = DateFormatOption.entries,
                 label = { option, ctx ->
                     AppDateTimeFormatter.formatDateFormatOptionLabel(
@@ -70,7 +98,7 @@ val settingsCatalog: List<SettingsSection> = listOf(
             ),
             Setting.ChoiceSetting(
                 id = SettingId.TIME_FORMAT,
-                title = "Time format",
+                title = R.string.settings_time_format,
                 options = TimeFormatOption.entries,
                 label = { option, ctx ->
                     AppDateTimeFormatter.formatTimeFormatOptionLabel(
@@ -84,11 +112,11 @@ val settingsCatalog: List<SettingsSection> = listOf(
             ),
             Setting.ToggleSetting(
                 id = SettingId.ACTIVE_SESSION_NOTIFICATION,
-                title = "Active session notification",
-                description = "Shows a persistent notification with the target for the current exercise.",
+                title = R.string.settings_notification,
+                description = R.string.settings_notification_desc,
                 explanationBlocks = blocks(
-                    "Creates an ongoing notification that tracks your currently selected exercise in the Log tab.",
-                    "This allows you to see your next target weight and reps directly from your lock screen without opening the app."
+                    R.string.settings_notification_what,
+                    R.string.settings_notification_why
                 ),
                 getValue = { it.activeSessionNotification },
                 transform = { s, v -> s.copy(activeSessionNotification = v) }
@@ -96,73 +124,73 @@ val settingsCatalog: List<SettingsSection> = listOf(
         )
     ),
     SettingsSection(
-        title = "Advanced",
+        title = R.string.settings_section_advanced,
         settings = listOf(
             Setting.ChoiceSetting(
                 id = SettingId.ONE_RM_FORMULA,
-                title = "1RM formula",
-                description = "Formula used for estimated 1RM and back-off weights.",
+                title = R.string.settings_formula,
+                description = R.string.settings_formula_desc,
                 options = OneRepMaxFormula.entries,
                 label = { formula, _ -> formula.displayName },
                 getValue = { it.formulaModel },
                 transform = { s, v -> s.copy(formulaModel = v) },
                 explanationBlocks = blocks(
-                    "Selects the mathematical formula used to estimate your 1RM, personal records, and strength progression trends across the app.",
-                    "The formula does not alter your calculated next target weight or reps; it only controls how historical 1RM estimations are computed.",
-                    whenToChange = "Epley is the default and recommended for general lifting. Brzycki is ideal for low-rep powerlifting. Lander provides a linear scaling curve."
+                    R.string.settings_formula_what,
+                    R.string.settings_formula_why,
+                    whenToChange = R.string.settings_formula_when
                 )
             ),
             Setting.IntSliderSetting(
                 id = SettingId.PLATEAU_THRESHOLD,
-                title = "Plateau threshold",
-                description = "Sessions without progress before an exercise is marked stale.",
+                title = R.string.settings_plateau,
+                description = R.string.settings_plateau_desc,
                 range = SettingsLimits.plateauThreshold,
-                label = { GhisaGrammarFormatter.formatCount(it, "session") },
+                label = { value, ctx -> ctx.context.resources.getQuantityString(R.plurals.sessions, value, value) },
                 getValue = { it.plateauThreshold },
                 transform = { s, v -> s.copy(plateauThreshold = v) },
                 explanationBlocks = blocks(
-                    "Sets how many sessions without progress are needed before an exercise is marked stale.",
-                    "Lower values react sooner; higher values avoid flagging short-term stagnation.",
-                    whenToChange = "Increase it if stale status is flagged too quickly. Decrease it if stalled progress is detected too late."
+                    R.string.settings_plateau_what,
+                    R.string.settings_plateau_why,
+                    whenToChange = R.string.settings_plateau_when
                 )
             ),
             Setting.IntSliderSetting(
                 id = SettingId.MATRIX_SPREAD,
-                title = "Lighter and heavier options",
-                description = "Weight steps shown around the target before your first set.",
+                title = R.string.settings_spread,
+                description = R.string.settings_spread_desc,
                 range = SettingsLimits.matrixSpread,
-                label = { "± ${GhisaGrammarFormatter.formatCount(it, "step")}" },
+                label = { value, ctx -> "± " + ctx.context.resources.getQuantityString(R.plurals.steps, value, value) },
                 getValue = { it.matrixSpread },
                 transform = { s, v -> s.copy(matrixSpread = v) },
                 explanationBlocks = blocks(
-                    "Controls how many lighter and heavier weight steps are generated around the target weight on the exercise card.",
-                    "After your first set of a session, the card shows a back-off option instead.",
-                    whenToChange = "Keep the default unless you want more or fewer weight step options."
+                    R.string.settings_spread_what,
+                    R.string.settings_spread_why,
+                    whenToChange = R.string.settings_spread_when
                 )
             ),
             Setting.IntSliderSetting(
                 id = SettingId.GRAPH_DEPTH,
-                title = "Graph depth",
-                description = "How much workout history appears in Stats.",
+                title = R.string.settings_graph_depth,
+                description = R.string.settings_graph_depth_desc,
                 range = SettingsLimits.graphDepth,
-                label = { GhisaGrammarFormatter.formatCount(it, "session") },
+                label = { value, ctx -> ctx.context.resources.getQuantityString(R.plurals.sessions, value, value) },
                 getValue = { it.graphDepth },
                 transform = { s, v -> s.copy(graphDepth = v) }
             ),
             Setting.IntSliderSetting(
                 id = SettingId.SUGGESTED_LIMIT,
-                title = "Suggested exercise limit",
-                description = "Maximum exercises shown in recommendations.",
+                title = R.string.settings_suggested_limit,
+                description = R.string.settings_suggested_limit_desc,
                 range = SettingsLimits.suggestedLimit,
-                label = { GhisaGrammarFormatter.formatCount(it, "exercise") },
+                label = { value, ctx -> ctx.context.resources.getQuantityString(R.plurals.exercises, value, value) },
                 getValue = { it.suggestedLimit },
                 transform = { s, v -> s.copy(suggestedLimit = v) }
             ),
             Setting.ActionSetting(
                 id = SettingId.RESET_ADVANCED,
-                title = "Reset advanced settings",
-                description = "Resets all advanced settings to their defaults.",
-                label = { "Reset" }
+                title = R.string.settings_reset,
+                description = R.string.settings_reset_desc,
+                label = { _, ctx -> ctx.context.getString(R.string.settings_reset_action) }
             )
         )
     )

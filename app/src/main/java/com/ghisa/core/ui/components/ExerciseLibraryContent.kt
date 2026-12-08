@@ -34,6 +34,8 @@ import com.ghisa.domain.units.UnitSystem
 import com.ghisa.domain.model.Category
 import com.ghisa.domain.model.Exercise
 import com.ghisa.domain.search.ExerciseSearch
+import androidx.compose.ui.res.stringResource
+import com.ghisa.R
 
 @Composable
 fun ExerciseLibraryContent(
@@ -49,7 +51,7 @@ fun ExerciseLibraryContent(
     headerContainerColor: Color,
     modifier: Modifier = Modifier,
     listState: LazyListState = rememberLazyListState(),
-    searchPlaceholder: String = "Search exercises",
+    searchPlaceholder: String = stringResource(R.string.list_search),
     onCategorySelected: ((Category?) -> Unit)? = null,
     header: (@Composable () -> Unit)? = null,
     emptyContent: (@Composable () -> Unit)? = null,
@@ -104,8 +106,8 @@ fun ExerciseLibraryContent(
             if (filtered.isEmpty() && (searchQuery.isNotEmpty() || selectedCategory != null)) {
                 item {
                     EmptyStatePlaceholder(
-                        title = "No matching exercises",
-                        subtitle = "Try adjusting your search or category filter.",
+                        title = stringResource(R.string.list_no_match_title),
+                        subtitle = stringResource(R.string.list_no_match_body),
                         icon = Icons.Outlined.SearchOff,
                         modifier = Modifier
                             .fillMaxWidth()

@@ -27,6 +27,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import com.ghisa.R
+import com.ghisa.core.locale.appString
 
 data class ExerciseLibraryState(
     val searchQuery: String = "",
@@ -189,15 +191,15 @@ class ExerciseLibraryViewModel @Inject constructor(
 
         val plannedSetsVal = state.plannedSets.toIntOrNull()
         val plannedSetsErr = if (state.plannedSets.isNotEmpty() && (plannedSetsVal == null || plannedSetsVal !in 1..10)) {
-            "Range 1 to 10"
+            appString(R.string.error_range, 1, 10)
         } else null
 
         if (state.isTimed) {
             val ceilingVal = state.durationCeiling.toIntOrNull()
             val ceilingErr = if (ceilingVal == null || ceilingVal !in MIN_DURATION_CEILING_SECONDS..MAX_DURATION_CEILING_SECONDS) {
-                "Range $MIN_DURATION_CEILING_SECONDS to $MAX_DURATION_CEILING_SECONDS seconds"
+                appString(R.string.error_range_seconds, MIN_DURATION_CEILING_SECONDS, MAX_DURATION_CEILING_SECONDS)
             } else null
-            val nameErr = if (name.isEmpty()) "Enter an exercise name" else null
+            val nameErr = if (name.isEmpty()) appString(R.string.error_name) else null
 
             _formState.value = state.copy(
                 nameError = nameErr,
@@ -236,10 +238,10 @@ class ExerciseLibraryViewModel @Inject constructor(
         if (state.isRepsOnly) {
             val ceilingVal = state.repsCeiling.toIntOrNull()
             val ceilingErr = if (state.repsCeiling.isNotEmpty() && (ceilingVal == null || ceilingVal !in 5..100)) {
-                "Range 5 to 100"
+                appString(R.string.error_range, 5, 100)
             } else null
 
-            val nameErr = if (name.isEmpty()) "Enter an exercise name" else null
+            val nameErr = if (name.isEmpty()) appString(R.string.error_name) else null
 
             _formState.value = state.copy(
                 nameError = nameErr,
@@ -279,9 +281,9 @@ class ExerciseLibraryViewModel @Inject constructor(
         val reps = state.targetReps.toIntOrNull()
         val step = parseDecimalInput(state.weightStep)
 
-        val nameErr = if (name.isEmpty()) "Enter an exercise name" else null
-        val repsErr = if (reps == null || reps <= 0) "Enter a positive number of reps" else null
-        val stepErr = if (step == null || step <= 0f) "Enter a positive weight step" else null
+        val nameErr = if (name.isEmpty()) appString(R.string.error_name) else null
+        val repsErr = if (reps == null || reps <= 0) appString(R.string.error_reps) else null
+        val stepErr = if (step == null || step <= 0f) appString(R.string.error_weight_step) else null
 
         val validatedTiers = state.tiers.mapIndexed { idx, tierForm ->
             val fromVal = parseDecimalInput(tierForm.from)
@@ -291,10 +293,10 @@ class ExerciseLibraryViewModel @Inject constructor(
             var sErr: String? = null
 
             if (fromVal == null || fromVal <= 0f) {
-                fErr = "Enter a positive weight"
+                fErr = appString(R.string.error_weight)
             }
             if (stepVal == null || stepVal <= 0f) {
-                sErr = "Enter a positive step"
+                sErr = appString(R.string.error_step)
             }
 
             if (fromVal != null && fromVal > 0f) {
@@ -302,7 +304,7 @@ class ExerciseLibraryViewModel @Inject constructor(
                     i != idx && parseDecimalInput(other.from) == fromVal
                 }
                 if (duplicates.isNotEmpty()) {
-                    fErr = "Duplicate weight threshold"
+                    fErr = appString(R.string.error_duplicate_threshold)
                 }
             }
 

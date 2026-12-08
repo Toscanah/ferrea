@@ -61,6 +61,10 @@ import com.ghisa.domain.model.progression.ProgressionSuggestion
 import com.ghisa.domain.model.progression.MetricReason
 import com.ghisa.domain.model.progression.MetricUnit
 import com.ghisa.domain.units.label
+import androidx.compose.ui.res.stringResource
+import com.ghisa.R
+import com.ghisa.core.locale.appString
+import com.ghisa.domain.text.Count
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -145,7 +149,7 @@ private fun FirstSessionCard(
     ExerciseSuggestionCard(
         modifier = modifier,
         headerLeft = {
-            StatusLabel(text = "FIRST SESSION", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            StatusLabel(text = stringResource(R.string.label_first_session), color = MaterialTheme.colorScheme.onSurfaceVariant)
         },
         headerRight = {
             Surface(
@@ -153,7 +157,7 @@ private fun FirstSessionCard(
                 shape = MaterialTheme.shapes.extraSmall
             ) {
                 Text(
-                    text = "NEW EXERCISE",
+                    text = stringResource(R.string.card_new_exercise),
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -172,14 +176,18 @@ private fun FirstSessionCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 LabeledValue(
-                    label = "TARGET",
-                    value = if (isTimed) "As long as you can" else if (isRepsOnly) "As many as you can" else GhisaGrammarFormatter.formatFirstSessionPlaceholder(targetReps),
+                    label = stringResource(R.string.card_target),
+                    value = if (isTimed) stringResource(R.string.card_as_long) else if (isRepsOnly) stringResource(R.string.card_as_many) else GhisaGrammarFormatter.formatFirstSessionPlaceholder(targetReps),
                     valueColor = MaterialTheme.colorScheme.secondary
                 )
             }
 
             Text(
-                text = if (isTimed) "Your longest hold today sets the target." else if (isRepsOnly) "Your best set today sets the target." else "Your heaviest set today sets the target.",
+                text = stringResource(
+                    if (isTimed) R.string.card_first_timed
+                    else if (isRepsOnly) R.string.card_first_reps
+                    else R.string.card_first_weight
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -285,12 +293,16 @@ private fun headerStatusText(
     val hasGoalDetails = isGoalReachedState && (weightGoal != null || repsGoal != null)
 
     return when {
-        isUserDone && hasGoalDetails -> "SESSION DONE · GOAL REACHED"
+        isUserDone && hasGoalDetails -> appString(R.string.card_done_goal)
         isGoalReachedState && weightGoal != null -> {
-            "GOAL REACHED · ${GhisaGrammarFormatter.formatSetCompact(weightGoal.weight, weightGoal.targetReps, unitSystem)}"
+            appString(
+                R.string.card_goal_value,
+                GhisaGrammarFormatter.formatSetCompact(weightGoal.weight, weightGoal.targetReps, unitSystem)
+            )
         }
-        isGoalReachedState && repsGoal != null -> "GOAL REACHED · ${GhisaGrammarFormatter.formatMetric(repsGoal.cleared, metricUnit)}"
-        isUserDone -> "SESSION DONE"
+        isGoalReachedState && repsGoal != null ->
+            appString(R.string.card_goal_value, GhisaGrammarFormatter.formatMetric(repsGoal.cleared, metricUnit))
+        isUserDone -> appString(R.string.card_done)
         else -> statusText
     }
 }
@@ -337,7 +349,7 @@ private fun LastSessionHeader(
             .then(
                 if (isInteractive) {
                     Modifier.clickable(
-                        onClickLabel = "Show recent sessions",
+                        onClickLabel = stringResource(R.string.card_show_recent),
                         role = Role.Button,
                         onClick = onClick
                     )
@@ -370,7 +382,7 @@ private fun MatrixCardContent(
     statusColor: Color,
     unitSystem: UnitSystem,
 ) {
-    val unitWord = if (unitSystem == UnitSystem.METRIC) "kilograms" else "pounds"
+    val unitWord = GhisaGrammarFormatter.spokenUnit(unitSystem)
     val isPostSet = progressionState.setsToday >= 1
 
     val dashboardState = when {
@@ -404,12 +416,14 @@ private fun MatrixCardContent(
         val next = goal?.nextWeight?.let { WorkoutMathEngine.formatWeight(it) } ?: ""
         val reps = GhisaGrammarFormatter.formatReps(goal?.targetReps ?: 0)
 
+        val spoken = stringResource(R.string.card_spoken_cleared_weight, cleared, unitWord, reps, next)
+
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .semantics {
                     liveRegion = LiveRegionMode.Polite
-                    contentDescription = "Cleared $cleared $unitWord for $reps. Next $next $unitWord for $reps."
+                    contentDescription = spoken
                 }
         ) {
             matrix()
@@ -427,11 +441,11 @@ private fun RepsGoalContent(
     statusColor: Color,
 ) {
     val message = if (isUserDone) {
-        "Progression unlocked for next session."
+        stringResource(R.string.card_unlocked)
     } else {
-        "Target cleared. Advance, repeat, or back-off."
+        stringResource(R.string.caption_cleared_now)
     }
-    val chipLabel = if (isUserDone) "NEXT SESSION" else "NEXT"
+    val chipLabel = stringResource(if (isUserDone) R.string.card_next_session else R.string.card_next)
 
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -446,12 +460,17 @@ private fun RepsGoalContent(
             modifier = Modifier.fillMaxWidth()
         )
 
+        val spokenResult = stringResource(
+            R.string.card_spoken_cleared,
+            spokenMetric(reason.cleared, unit),
+            spokenMetric(reason.nextTarget, unit)
+        )
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .semantics {
                     liveRegion = LiveRegionMode.Polite
-                    contentDescription = "Cleared ${spokenMetric(reason.cleared, unit)}. Next ${spokenMetric(reason.nextTarget, unit)}."
+                    contentDescription = spokenResult
                 },
             contentAlignment = Alignment.Center
         ) {
@@ -481,11 +500,11 @@ private fun RepsGoalContent(
 private fun RepsTargetContent(reason: MetricReason, unit: MetricUnit, statusColor: Color) {
     val (target, caption) = when (reason) {
         is MetricReason.Target ->
-            reason.target to "Last session best: ${GhisaGrammarFormatter.formatMetric(reason.lastBest, unit)}."
+            reason.target to stringResource(R.string.card_last_best, GhisaGrammarFormatter.formatMetric(reason.lastBest, unit))
         is MetricReason.Remaining ->
-            reason.target to "${GhisaGrammarFormatter.formatMetric(reason.repsLeft, unit)} to go."
+            reason.target to stringResource(R.string.card_to_go, GhisaGrammarFormatter.formatMetric(reason.repsLeft, unit))
         is MetricReason.AtCeiling ->
-            reason.ceiling to "The target stays at the ceiling."
+            reason.ceiling to stringResource(R.string.card_stays_ceiling)
         else -> return
     }
 
@@ -495,7 +514,7 @@ private fun RepsTargetContent(reason: MetricReason, unit: MetricUnit, statusColo
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         LabeledValue(
-            label = "TARGET",
+            label = stringResource(R.string.card_target),
             value = GhisaGrammarFormatter.formatMetric(target, unit),
             valueColor = statusColor
         )
@@ -511,7 +530,7 @@ private fun RepsTargetContent(reason: MetricReason, unit: MetricUnit, statusColo
 
 /** A single-number value spelled out for screen readers: "8 reps" or "45 seconds". */
 private fun spokenMetric(value: Int, unit: MetricUnit): String = when (unit) {
-    MetricUnit.REPS -> GhisaGrammarFormatter.formatReps(value)
+    MetricUnit.REPS -> GhisaGrammarFormatter.formatCount(value, Count.REPS_SPOKEN)
     MetricUnit.SECONDS -> GhisaGrammarFormatter.describeDuration(value)
 }
 

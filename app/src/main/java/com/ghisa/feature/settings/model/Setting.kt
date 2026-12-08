@@ -1,9 +1,12 @@
 package com.ghisa.feature.settings.model
 
 import android.content.Context
+import androidx.annotation.StringRes
+import com.ghisa.core.locale.AppLanguage
 import com.ghisa.data.local.datastore.AppSettings
 
 enum class SettingId {
+    LANGUAGE,
     THEME,
     THEME_COLORS,
     UNITS,
@@ -19,12 +22,12 @@ enum class SettingId {
 }
 
 sealed interface ExplanationBlock {
-    val title: String
-    val body: String
+    @get:StringRes val title: Int
+    @get:StringRes val body: Int
 
     data class Collapsible(
-        override val title: String,
-        override val body: String,
+        override val title: Int,
+        override val body: Int,
         val initiallyExpanded: Boolean = false,
     ) : ExplanationBlock
 }
@@ -33,14 +36,14 @@ class LabelContext(val context: Context, val now: Long)
 
 sealed interface Setting {
     val id: SettingId
-    val title: String
-    val description: String?
+    @get:StringRes val title: Int
+    @get:StringRes val description: Int?
     val explanationBlocks: List<ExplanationBlock>
 
     data class ToggleSetting(
         override val id: SettingId,
-        override val title: String,
-        override val description: String? = null,
+        override val title: Int,
+        override val description: Int? = null,
         override val explanationBlocks: List<ExplanationBlock> = emptyList(),
         val getValue: (AppSettings) -> Boolean,
         val transform: (AppSettings, Boolean) -> AppSettings
@@ -48,8 +51,8 @@ sealed interface Setting {
 
     data class ChoiceSetting<T>(
         override val id: SettingId,
-        override val title: String,
-        override val description: String? = null,
+        override val title: Int,
+        override val description: Int? = null,
         override val explanationBlocks: List<ExplanationBlock> = emptyList(),
         val options: List<T>,
         val label: (T, LabelContext) -> String,
@@ -59,11 +62,11 @@ sealed interface Setting {
 
     data class IntSliderSetting(
         override val id: SettingId,
-        override val title: String,
-        override val description: String? = null,
+        override val title: Int,
+        override val description: Int? = null,
         override val explanationBlocks: List<ExplanationBlock> = emptyList(),
         val range: IntRange,
-        val label: (Int) -> String,
+        val label: (Int, LabelContext) -> String,
         val getValue: (AppSettings) -> Int,
         val transform: (AppSettings, Int) -> AppSettings
     ) : Setting {
@@ -72,14 +75,24 @@ sealed interface Setting {
 
     data class ActionSetting(
         override val id: SettingId,
-        override val title: String,
-        override val description: String? = null,
+        override val title: Int,
+        override val description: Int? = null,
         override val explanationBlocks: List<ExplanationBlock> = emptyList(),
-        val label: (AppSettings) -> String
+        val label: (AppSettings, LabelContext) -> String
+    ) : Setting
+
+    /** The one choice that is not part of AppSettings: AppCompat and Android store the language. */
+    data class LanguageSetting(
+        override val id: SettingId,
+        override val title: Int,
+        override val description: Int? = null,
+        override val explanationBlocks: List<ExplanationBlock> = emptyList(),
+        val options: List<AppLanguage>,
+        val label: (AppLanguage, LabelContext) -> String
     ) : Setting
 }
 
 data class SettingsSection(
-    val title: String,
+    @get:StringRes val title: Int,
     val settings: List<Setting>
 )

@@ -9,6 +9,8 @@ import com.ghisa.feature.history.WorkoutSession
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import androidx.compose.ui.res.stringResource
+import com.ghisa.R
 
 /** History's export for one day: the shared JSON export sheet with the day report. */
 @Composable
@@ -25,7 +27,7 @@ fun ExportOptionsSheet(
         .format(DateTimeFormatter.ISO_LOCAL_DATE)
 
     JsonExportSheet(
-        title = "Export workout session",
+        title = stringResource(R.string.history_export_title),
         report = report,
         fileName = "ferrea_export_$date.json",
         onDismiss = onDismiss

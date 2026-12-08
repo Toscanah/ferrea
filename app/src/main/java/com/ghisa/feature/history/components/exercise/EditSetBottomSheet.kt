@@ -74,6 +74,9 @@ import com.ghisa.domain.model.stepScaleFor
 import com.ghisa.domain.progression.WorkoutMathEngine
 import com.ghisa.domain.units.fromKg
 import com.ghisa.domain.units.label
+import androidx.compose.ui.res.stringResource
+import com.ghisa.R
+import com.ghisa.core.locale.appString
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -136,7 +139,7 @@ fun EditSetBottomSheet(
     val flameColor = warmupColors().accent
 
     AppModalSheet(
-        title = if (isNew) "Add set" else "Edit set $index",
+        title = if (isNew) stringResource(R.string.history_add_set) else stringResource(R.string.history_edit_set_number, index),
         onDismissRequest = onDismissRequest,
         actions = {
             Column(
@@ -146,9 +149,9 @@ fun EditSetBottomSheet(
                 if (!isValid) {
                     Text(
                         text = when {
-                            !isRepsValid && isTimed -> "Time must be at least 1 second"
-                            !isRepsValid -> "Reps must be at least 1"
-                            else -> "Enter a valid weight"
+                            !isRepsValid && isTimed -> appString(R.string.history_time_too_short)
+                            !isRepsValid -> appString(R.string.history_reps_too_few)
+                            else -> appString(R.string.common_enter_valid_weight)
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
@@ -157,7 +160,7 @@ fun EditSetBottomSheet(
                 }
 
                 AppPrimaryButton(
-                    text = "Save",
+                    text = stringResource(R.string.common_save),
                     onClick = {
                         if (isValid && parsedWeight != null) {
                             if (isNew) {
@@ -180,7 +183,7 @@ fun EditSetBottomSheet(
                         colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Delete set")
+                        Text(stringResource(R.string.history_delete_set))
                     }
                 }
             }
@@ -308,7 +311,7 @@ fun EditSetBottomSheet(
                                 modifier = Modifier.size(AppSizes.IconMedium)
                             )
                             Text(
-                                text = "Warm-up set",
+                                text = stringResource(R.string.common_warmup_set),
                                 style = MaterialTheme.typography.bodyLarge
                             )
                         }
@@ -332,9 +335,9 @@ fun EditSetBottomSheet(
                 if (dayHasSets) SetPlacement.sessionEffect(otherSetTimes, timestamp) else null
             }
             val timeDescription = when (sessionEffect) {
-                SetPlacement.SessionEffect.STARTS_NEW -> "More than 4 hours from other sets, so this starts a new session."
-                SetPlacement.SessionEffect.JOINS_TWO -> "Within 4 hours of sets on both sides, so this joins two sessions."
-                null -> "Sets within 4 hours of each other form one session."
+                SetPlacement.SessionEffect.STARTS_NEW -> stringResource(R.string.history_starts_new_session)
+                SetPlacement.SessionEffect.JOINS_TWO -> stringResource(R.string.history_joins_sessions)
+                null -> stringResource(R.string.history_session_rule)
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.RowGap)) {
@@ -361,7 +364,7 @@ fun EditSetBottomSheet(
                     onClick = { showTimePicker = true }
                 ) {
                     SegmentedRowContent(
-                        title = "Time",
+                        title = stringResource(R.string.history_time),
                         description = timeDescription,
                         trailingContent = {
                             Text(
@@ -374,7 +377,7 @@ fun EditSetBottomSheet(
             }
         } else {
             Text(
-                text = "Logged at ${dateFormatter.time(set.timestamp)}",
+                text = stringResource(R.string.history_logged_at, dateFormatter.time(set.timestamp)),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -406,9 +409,9 @@ private fun SetPositionRow(
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Column(modifier = Modifier.padding(horizontal = 16.dp)) {
-                Text(text = "Position", style = MaterialTheme.typography.bodyLarge)
+                Text(text = stringResource(R.string.history_position), style = MaterialTheme.typography.bodyLarge)
                 Text(
-                    text = "Tap a plus to place the set among the day's sets.",
+                    text = stringResource(R.string.history_position_hint),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -424,8 +427,8 @@ private fun SetPositionRow(
                 for (slot in 0..times.size) {
                     val selected = slot == selectedSlot
                     val description = when {
-                        slot == 0 -> "Place before ${formatTime(times.first())}"
-                        else -> "Place after ${formatTime(times[slot - 1])}"
+                        slot == 0 -> appString(R.string.history_place_before, formatTime(times.first()))
+                        else -> appString(R.string.history_place_after, formatTime(times[slot - 1]))
                     }
                     // A 40dp target around a smaller mark.
                     Box(
@@ -505,10 +508,10 @@ private fun SetTimePickerDialog(
             TextButton(onClick = {
                 val picked = dateTime.withHour(state.hour).withMinute(state.minute).withSecond(0).withNano(0)
                 onConfirm(picked.toInstant().toEpochMilli())
-            }) { Text("OK") }
+            }) { Text(stringResource(R.string.common_ok)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
         },
         text = { TimePicker(state = state) }
     )

@@ -59,19 +59,24 @@ import com.ghisa.domain.model.progression.ProgressionCategory
 import com.ghisa.domain.model.progression.SessionTrend
 import com.ghisa.domain.progression.WorkoutMathEngine.formatEstimate
 import com.ghisa.domain.units.label
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+import com.ghisa.R
+import com.ghisa.core.locale.appString
 
-enum class TrendMetric(val label: String) {
-    ONE_RM("1RM"),
-    MAX_WEIGHT("Max weight"),
-    VOLUME("Volume"),
-    BEST_REPS("Best reps"),
-    TOTAL_REPS("Total reps");
+enum class TrendMetric(@get:StringRes val label: Int) {
+    ONE_RM(R.string.metric_1rm),
+    MAX_WEIGHT(R.string.metric_max_weight),
+    VOLUME(R.string.metric_volume),
+    BEST_REPS(R.string.metric_best_reps),
+    TOTAL_REPS(R.string.metric_total_reps);
 
     /** The chip text; a timed exercise counts seconds, so its two rep metrics read as time. */
     fun labelFor(unit: MetricUnit): String = when {
-        unit == MetricUnit.SECONDS && this == BEST_REPS -> "Best time"
-        unit == MetricUnit.SECONDS && this == TOTAL_REPS -> "Total time"
-        else -> label
+        unit == MetricUnit.SECONDS && this == BEST_REPS -> appString(R.string.metric_best_time)
+        unit == MetricUnit.SECONDS && this == TOTAL_REPS -> appString(R.string.metric_total_time)
+        else -> appString(label)
     }
 }
 
@@ -94,7 +99,7 @@ private val DATE_LABEL_AREA = 25.dp
 fun ExerciseTrendGraph(
     allSessionTrends: List<SessionTrend>,
     isRepsOnly: Boolean,
-    title: String = "Progression trend",
+    title: String = stringResource(R.string.graph_title),
     unitSystem: UnitSystem = UnitSystem.METRIC,
     metricUnit: MetricUnit = MetricUnit.REPS
 ) {
@@ -197,18 +202,24 @@ fun ExerciseTrendGraph(
     val minPoint = dataPoints.minOrNull() ?: 0f
     val maxPoint = dataPoints.maxOrNull() ?: 0f
     val unitSpelledOut =
-        if (metricUnit == MetricUnit.SECONDS) "seconds" else if (isRepsOnly || selectedMetric == TrendMetric.TOTAL_REPS || selectedMetric == TrendMetric.BEST_REPS) "reps" else if (unitSystem == UnitSystem.METRIC) "kilograms" else "pounds"
+        if (metricUnit == MetricUnit.SECONDS) {
+            appString(R.string.graph_unit_seconds)
+        } else if (isIntegerMode) {
+            appString(R.string.graph_unit_reps)
+        } else {
+            GhisaGrammarFormatter.spokenUnit(unitSystem)
+        }
     val clearedCount = sessionTrends.count { it.category == ProgressionCategory.GOAL_REACHED }
-    val contentDesc = "${selectedMetric.labelFor(metricUnit)} trend, ${
-        GhisaGrammarFormatter.formatCount(
-            dataPoints.size,
-            "session"
-        )
-    }, $clearedCount cleared the target, from ${formatEstimate(minPoint)} to ${
-        formatEstimate(
-            maxPoint
-        )
-    } $unitSpelledOut, latest ${formatEstimate(dataPoints.lastOrNull() ?: 0f)} $unitSpelledOut"
+    val contentDesc = stringResource(
+        R.string.graph_spoken,
+        selectedMetric.labelFor(metricUnit),
+        pluralStringResource(R.plurals.sessions, dataPoints.size, dataPoints.size),
+        clearedCount,
+        formatEstimate(minPoint),
+        formatEstimate(maxPoint),
+        unitSpelledOut,
+        formatEstimate(dataPoints.lastOrNull() ?: 0f)
+    )
 
     val pathMeasure = remember { PathMeasure() }
 
@@ -245,12 +256,12 @@ fun ExerciseTrendGraph(
 
             if (dataPoints.isEmpty()) {
                 EmptyStatePlaceholder(
-                    title = "No data to display",
+                    title = stringResource(R.string.graph_empty_title),
                     // Max weight leaves out sessions without a working set, which can be all of them.
                     subtitle = if (allSessionTrends.isEmpty()) {
-                        "Log working sets to track progression over time."
+                        stringResource(R.string.graph_empty_none)
                     } else {
-                        "These sessions have only low-rep sets."
+                        stringResource(R.string.graph_empty_low_rep)
                     },
                     icon = Icons.AutoMirrored.Outlined.ShowChart,
                     modifier = Modifier
@@ -402,7 +413,7 @@ private fun Modifier.selectGraphPoints(dataSize: Int, onSelected: (Int?) -> Unit
 private fun GraphLegend(color: Color, showLowRep: Boolean) {
     ChartLegend(
         items = listOfNotNull(
-            ChartLegendItem("Target cleared") {
+            ChartLegendItem(stringResource(R.string.graph_cleared)) {
                 Canvas(modifier = Modifier.size(8.dp)) {
                     drawCircle(
                         color = color,
@@ -410,7 +421,7 @@ private fun GraphLegend(color: Color, showLowRep: Boolean) {
                     )
                 }
             },
-            ChartLegendItem("Same target") {
+            ChartLegendItem(stringResource(R.string.graph_same)) {
                 Canvas(modifier = Modifier.size(8.dp)) {
                     drawCircle(
                         color = color,
@@ -420,7 +431,7 @@ private fun GraphLegend(color: Color, showLowRep: Boolean) {
                 }
             },
             if (showLowRep) {
-                ChartLegendItem("Low-rep set") {
+                ChartLegendItem(stringResource(R.string.graph_low_rep)) {
                     Canvas(modifier = Modifier.size(8.dp)) {
                         val reach = 4.dp.toPx()
                         val diamond = Path().apply {

@@ -16,9 +16,11 @@ import com.ghisa.core.ui.components.rows.SegmentedRowContent
 import com.ghisa.core.ui.components.rows.SegmentedRowSurface
 import com.ghisa.core.ui.components.rows.segmentedRowPosition
 import com.ghisa.core.ui.components.sheets.AppModalSheet
-import com.ghisa.domain.formatter.GhisaGrammarFormatter
 import com.ghisa.domain.units.UnitSystem
 import com.ghisa.domain.units.label
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+import com.ghisa.R
 
 /**
  * Shows what a Strong export holds and what importing it would change, before anything is written.
@@ -35,28 +37,35 @@ fun StrongImportSheet(
 
     AppModalSheet(
         onDismissRequest = onDismiss,
-        title = "Import from Strong",
+        title = stringResource(R.string.strong_title),
         actions = {
             AppPrimaryButton(
-                text = if (newSets > 0) "Import ${GhisaGrammarFormatter.formatCount(newSets, "set")}" else "Nothing new to import",
+                text = if (newSets > 0) {
+                    stringResource(R.string.strong_import_action, pluralStringResource(R.plurals.sets, newSets, newSets))
+                } else {
+                    stringResource(R.string.strong_nothing_new)
+                },
                 onClick = onConfirm,
                 enabled = newSets > 0
             )
             TextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) {
-                Text("Cancel")
+                Text(stringResource(R.string.common_cancel))
             }
         }
     ) {
         Text(
-            text = "${GhisaGrammarFormatter.formatCount(state.setCountInFile, "set")} in " +
-                "${GhisaGrammarFormatter.formatCount(state.workoutCount, "workout")}.",
+            text = stringResource(
+                R.string.strong_summary,
+                pluralStringResource(R.plurals.sets, state.setCountInFile, state.setCountInFile),
+                pluralStringResource(R.plurals.workouts, state.workoutCount, state.workoutCount)
+            ),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurface
         )
 
         Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.Sm)) {
             Text(
-                text = "Weight unit in the file",
+                text = stringResource(R.string.strong_unit),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.primary
             )
@@ -67,7 +76,7 @@ fun StrongImportSheet(
                 labelFor = { it.label() }
             )
             Text(
-                text = "Strong's export does not say which unit it used. Weights are saved in kg.",
+                text = stringResource(R.string.strong_unit_help),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -75,20 +84,20 @@ fun StrongImportSheet(
 
         Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.RowGap)) {
             Text(
-                text = "Exercises",
+                text = stringResource(R.string.strong_exercises),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.padding(bottom = AppSpacing.Sm)
             )
             state.plan.exercises.forEachIndexed { index, exercisePlan ->
                 SegmentedRowSurface(position = segmentedRowPosition(index, state.plan.exercises.size)) {
-                    val sets = GhisaGrammarFormatter.formatCount(exercisePlan.setCount, "set")
+                    val sets = pluralStringResource(R.plurals.sets, exercisePlan.setCount, exercisePlan.setCount)
                     SegmentedRowContent(
                         title = exercisePlan.importedName,
                         description = if (exercisePlan.isNew) {
-                            "Added as ${exercisePlan.target.name}. $sets."
+                            stringResource(R.string.strong_added_as, exercisePlan.target.name, sets)
                         } else {
-                            "Matches ${exercisePlan.target.name}. $sets."
+                            stringResource(R.string.strong_matches, exercisePlan.target.name, sets)
                         }
                     )
                 }
@@ -97,14 +106,20 @@ fun StrongImportSheet(
 
         if (state.skippedCount > 0) {
             Text(
-                text = "${GhisaGrammarFormatter.formatCount(state.skippedCount, "row")} skipped: timed, assisted or empty sets.",
+                text = stringResource(
+                    R.string.strong_skipped,
+                    pluralStringResource(R.plurals.rows, state.skippedCount, state.skippedCount)
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
         if (state.plan.duplicateCount > 0) {
             Text(
-                text = "${GhisaGrammarFormatter.formatCount(state.plan.duplicateCount, "set")} already in Ferrea, not added again.",
+                text = stringResource(
+                    R.string.strong_duplicates,
+                    pluralStringResource(R.plurals.sets, state.plan.duplicateCount, state.plan.duplicateCount)
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

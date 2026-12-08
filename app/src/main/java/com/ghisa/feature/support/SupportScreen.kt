@@ -39,6 +39,9 @@ import com.ghisa.core.ui.components.rows.SegmentedRowPosition
 import com.ghisa.core.ui.components.rows.SegmentedRowSurface
 import com.ghisa.core.ui.components.rows.segmentedRowPosition
 import com.ghisa.data.billing.TipOption
+import androidx.compose.ui.res.stringResource
+import com.ghisa.R
+import com.ghisa.core.locale.appString
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -54,7 +57,7 @@ fun SupportScreen(
     val scrollState = rememberScrollState()
 
     FullscreenScaffold(
-        title = "Support Ferrea",
+        title = stringResource(R.string.sidebar_support),
         onBack = onBack,
         scrollState = scrollState
     ) { bottomInset ->
@@ -67,15 +70,15 @@ fun SupportScreen(
             verticalArrangement = Arrangement.spacedBy(AppSpacing.RowGap)
         ) {
             ScreenIntro(
-                title = if (isSupporter) "Thank you" else "Free, with no ads and no tracking",
+                title = stringResource(if (isSupporter) R.string.support_thanks else R.string.support_free),
                 description = if (isSupporter) {
-                    "You are a Ferrea supporter. Your support helps keep this app free and actively developed."
+                    stringResource(R.string.support_thanks_body)
                 } else {
-                    "Everything in the app stays free. A tip is optional and adds a supporter badge, nothing else."
+                    stringResource(R.string.support_free_body)
                 }
             )
 
-            SectionHeader(title = "Tips")
+            SectionHeader(title = stringResource(R.string.support_tips))
 
             AnimatedContent(
                 targetState = availableTips.isEmpty(),
@@ -91,7 +94,7 @@ fun SupportScreen(
                     ) {
                         if (tipsUnavailable) {
                             Text(
-                                text = "Tips aren't available right now.",
+                                text = stringResource(R.string.support_unavailable),
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -124,18 +127,18 @@ private fun tierFor(tipId: String): TipTier {
     return when (tipId) {
         "tip_warmup" -> TipTier(
             if (useDiscs) TipIcons.DiscSmall else TipIcons.ChevronOne,
-            "Warm-up",
-            "Every program starts light."
+            appString(R.string.tip_warmup_title),
+            appString(R.string.tip_warmup_desc)
         )
         "tip_working" -> TipTier(
             if (useDiscs) TipIcons.DiscMedium else TipIcons.ChevronTwo,
-            "Working set",
-            "The set that does the work."
+            appString(R.string.tip_working_title),
+            appString(R.string.tip_working_desc)
         )
         else -> TipTier(
             if (useDiscs) TipIcons.DiscLarge else TipIcons.ChevronThree,
-            "Top set",
-            "The heaviest one of the day."
+            appString(R.string.tip_top_title),
+            appString(R.string.tip_top_desc)
         )
     }
 }
@@ -176,7 +179,7 @@ private fun TipRow(
             }
             if (isOwned) {
                 Text(
-                    text = "Tipped",
+                    text = stringResource(R.string.support_tipped),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

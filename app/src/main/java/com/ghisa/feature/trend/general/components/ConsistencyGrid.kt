@@ -63,10 +63,16 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ghisa.core.datetime.LocalAppDateFormatter
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
 import java.time.format.TextStyle
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+import com.ghisa.R
+import com.ghisa.core.locale.appString
+import com.ghisa.domain.text.Words
 
 /** Square colors: one meaning each. */
 private enum class DayState { FUTURE, REST, TRAINED, SOME_CLEARED, MOST_CLEARED }
@@ -114,19 +120,23 @@ fun ConsistencyGrid(
 
     // Only spoken now: the card shows months instead of a date range.
     val rangeLabel =
-        "${dateFormatter.dateShort(startMillis)} to ${dateFormatter.dateShort(endMillis)}"
+        stringResource(R.string.consistency_range, dateFormatter.dateShort(startMillis), dateFormatter.dateShort(endMillis))
     val isCurrentWindow = windowStartWeek == currentStartWeek
 
     val daysInWindow = trainingDays.filterKeys { it in windowStartWeek..windowEndWeek }
     val trainedDays = daysInWindow.size
     val progressDays = daysInWindow.count { it.value.cleared > 0 }
     val perWeek = String.format(
-        LocalLocale.current.platformLocale, "%.1f", ConsistencyWindow.perWeek(windowStartWeek, days, today)
+        Words.numberLocale(), "%.1f", ConsistencyWindow.perWeek(windowStartWeek, days, today)
     )
     // "Workouts", not "days": a count of days reads like a streak.
-    val trainedText = GhisaGrammarFormatter.formatCount(trainedDays, "workout")
-    val gridDescription = "${GhisaGrammarFormatter.formatCount(trainedDays, "training day")} from $rangeLabel, " +
-        "$progressDays with a target cleared"
+    val trainedText = pluralStringResource(R.plurals.workouts, trainedDays, trainedDays)
+    val gridDescription = stringResource(
+        R.string.consistency_spoken,
+        pluralStringResource(R.plurals.training_days, trainedDays, trainedDays),
+        rangeLabel,
+        progressDays
+    )
 
     Surface(
         shape = MaterialTheme.shapes.large,
@@ -169,7 +179,7 @@ fun ConsistencyGrid(
                             append(trainedText)
                         }
                         withStyle(SpanStyle(color = MaterialTheme.colorScheme.onSurfaceVariant)) {
-                            append(" · $perWeek a week")
+                            append(appString(R.string.consistency_per_week, perWeek))
                         }
                     }
                     AnimatedContent(
@@ -194,7 +204,7 @@ fun ConsistencyGrid(
                         ) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                                contentDescription = "Earlier weeks"
+                                contentDescription = stringResource(R.string.consistency_earlier)
                             )
                         }
 
@@ -204,7 +214,7 @@ fun ConsistencyGrid(
                             },
                             enabled = !isCurrentWindow
                         ) {
-                            Text("Now")
+                            Text(stringResource(R.string.consistency_now))
                         }
 
                         IconButton(
@@ -214,7 +224,7 @@ fun ConsistencyGrid(
                         ) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                                contentDescription = "Later weeks"
+                                contentDescription = stringResource(R.string.consistency_later)
                             )
                         }
                     }
@@ -301,13 +311,13 @@ private fun monthStartFlags(startWeek: LocalDate, weeks: Int): List<Boolean> =
  * A label above the first column of each month. A label too close to the next one is dropped,
  * so the row never crowds.
  */
-private fun monthLabels(startWeek: LocalDate, weeks: Int): List<MonthLabel> {
+private fun monthLabels(startWeek: LocalDate, weeks: Int, locale: Locale): List<MonthLabel> {
     val months = (0 until weeks).map { weekMonth(startWeek, it) }
     val starts = months.indices.filter { it == 0 || months[it] != months[it - 1] }
     val kept = starts.filterIndexed { n, index -> n == starts.lastIndex || starts[n + 1] - index >= 3 }
     return kept.map { index ->
         val month = months[index]
-        val name = month.month.getDisplayName(TextStyle.SHORT, Locale.getDefault())
+        val name = month.month.getDisplayName(TextStyle.SHORT, locale)
         // The year marks each new year; the last column has no room for it.
         val withYear = month.monthValue == 1 && index <= weeks - 2
         MonthLabel(index, if (withYear) "$name ${month.year}" else name)
@@ -316,7 +326,8 @@ private fun monthLabels(startWeek: LocalDate, weeks: Int): List<MonthLabel> {
 
 @Composable
 private fun MonthLabels(startWeek: LocalDate, cellSize: Dp, weekGap: Dp) {
-    val labels = remember(startWeek) { monthLabels(startWeek, ConsistencyWindow.WEEKS) }
+    val locale = LocalAppDateFormatter.current.locale
+    val labels = remember(startWeek, locale) { monthLabels(startWeek, ConsistencyWindow.WEEKS, locale) }
     val monthStarts = remember(startWeek) { monthStartFlags(startWeek, ConsistencyWindow.WEEKS) }
     Box(
         modifier = Modifier
@@ -347,7 +358,9 @@ private fun WeekdayLabels(
     modifier: Modifier = Modifier
 ) {
     // Monday, Wednesday and Friday are enough to read the rows; blanks keep them aligned.
-    val labels = listOf("M", "", "W", "", "F", "", "")
+    val locale = LocalAppDateFormatter.current.locale
+    fun letter(day: DayOfWeek) = day.getDisplayName(TextStyle.NARROW, locale)
+    val labels = listOf(letter(DayOfWeek.MONDAY), "", letter(DayOfWeek.WEDNESDAY), "", letter(DayOfWeek.FRIDAY), "", "")
 
     Column(
         modifier = modifier,
@@ -427,9 +440,9 @@ private fun DaySquare(state: DayState, size: Dp, onClick: (() -> Unit)? = null) 
 private fun Legend() {
     ChartLegend(
         items = listOf(
-            ChartLegendItem("No targets") { DaySquare(DayState.TRAINED, 10.dp) },
-            ChartLegendItem("Some targets") { DaySquare(DayState.SOME_CLEARED, 10.dp) },
-            ChartLegendItem("Half or more") { DaySquare(DayState.MOST_CLEARED, 10.dp) },
+            ChartLegendItem(stringResource(R.string.consistency_none)) { DaySquare(DayState.TRAINED, 10.dp) },
+            ChartLegendItem(stringResource(R.string.consistency_some)) { DaySquare(DayState.SOME_CLEARED, 10.dp) },
+            ChartLegendItem(stringResource(R.string.consistency_most)) { DaySquare(DayState.MOST_CLEARED, 10.dp) },
         ),
         modifier = Modifier.clearAndSetSemantics { }
     )

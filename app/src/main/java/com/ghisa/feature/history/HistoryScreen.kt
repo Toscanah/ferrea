@@ -68,6 +68,9 @@ import com.ghisa.feature.history.components.date.HistoryDatePickerDialog
 import com.ghisa.feature.history.components.exercise.EditSetBottomSheet
 import kotlinx.coroutines.launch
 import com.ghisa.feature.history.SetPlacement
+import androidx.compose.ui.res.stringResource
+import com.ghisa.R
+import com.ghisa.core.locale.appString
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -137,7 +140,7 @@ fun HistoryScreen(
             coroutineScope.launch {
                 val result = snackbarHostState.showSnackbar(
                     message = message,
-                    actionLabel = "Undo",
+                    actionLabel = appString(R.string.common_undo),
                     duration = SnackbarDuration.Long
                 )
                 if (result == SnackbarResult.ActionPerformed) {
@@ -183,7 +186,7 @@ fun HistoryScreen(
             // Past days only: today's sets are logged from the Log tab.
             AnimatedVisibility(visible = isPastDay && sessions.isNotEmpty(), enter = AppMotion.FadeInMedium, exit = AppMotion.FadeOutMedium) {
                 FloatingActionButton(onClick = { showAddPicker = true }) {
-                    Icon(Icons.Default.Add, contentDescription = "Add set")
+                    Icon(Icons.Default.Add, contentDescription = stringResource(R.string.history_add_set))
                 }
             }
         },
@@ -220,8 +223,8 @@ fun HistoryScreen(
             ) { isEmpty ->
                 if (isEmpty) {
                     EmptyStatePlaceholder(
-                        title = "No sets recorded",
-                        subtitle = "No workout sets logged for this date.",
+                        title = stringResource(R.string.history_empty_title),
+                        subtitle = stringResource(R.string.history_empty_body),
                         icon = Icons.Outlined.EventBusy,
                         modifier = Modifier.fillMaxSize(),
                         action = if (isPastDay) {
@@ -229,7 +232,7 @@ fun HistoryScreen(
                                 Button(onClick = { showAddPicker = true }) {
                                     Icon(Icons.Default.Add, contentDescription = null)
                                     Spacer(Modifier.width(8.dp))
-                                    Text("Add set")
+                                    Text(stringResource(R.string.history_add_set))
                                 }
                             }
                         } else null

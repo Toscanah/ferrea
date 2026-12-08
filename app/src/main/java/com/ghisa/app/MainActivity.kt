@@ -2,7 +2,7 @@ package com.ghisa.app
 
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.os.Bundle
-import androidx.activity.ComponentActivity
+import androidx.appcompat.app.AppCompatActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -14,7 +14,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLocale
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.ghisa.core.datetime.AppDateFormatter
 import com.ghisa.core.datetime.LocalAppDateFormatter
@@ -24,9 +23,12 @@ import com.ghisa.ui.theme.AppTheme
 import com.ghisa.feature.backup.AutoBackupManager
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import com.ghisa.core.locale.AppLocale
+import com.ghisa.core.locale.LanguageFade
 
 @AndroidEntryPoint
-class MainActivity : ComponentActivity() {
+// AppCompatActivity is what applies the language chosen in Settings below Android 13.
+class MainActivity : AppCompatActivity() {
     private val mainViewModel: MainViewModel by viewModels()
 
     @Inject
@@ -42,6 +44,8 @@ class MainActivity : ComponentActivity() {
         val splashScreen = installSplashScreen()
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        AppLocale.onActivityCreated(this)
+        LanguageFade.paintWindow(this)
 
         splashScreen.setKeepOnScreenCondition {
             !mainViewModel.isSettingsLoaded.value
@@ -63,45 +67,49 @@ class MainActivity : ComponentActivity() {
             ) {
                 val appState by mainViewModel.appState.collectAsStateWithLifecycle()
                 val context = LocalContext.current
-                val locale = LocalLocale.current.platformLocale
-                val is24Hour = android.text.format.DateFormat.is24HourFormat(context)
+                val locale = AppLocale.text
+                val region = AppLocale.phone
+                val is24Hour = AppLocale.phoneUses24Hour(context)
 
-                val appDateFormatter = remember(settings.dateFormat, settings.timeFormat, locale, is24Hour) {
+                val appDateFormatter = remember(settings.dateFormat, settings.timeFormat, locale, region, is24Hour) {
                     AppDateFormatter(
                         dateFormat = settings.dateFormat,
                         timeFormat = settings.timeFormat,
                         locale = locale,
+                        regionLocale = region,
                         is24HourSystem = is24Hour
                     )
                 }
 
-                CompositionLocalProvider(
-                    LocalAppDateFormatter provides appDateFormatter
-                ) {
-                    var showManualGuideSheet by rememberSaveable { mutableStateOf(false) }
-                    var devOnboardingDismissed by rememberSaveable { mutableStateOf(false) }
+                LanguageFade.Content {
+                    CompositionLocalProvider(
+                        LocalAppDateFormatter provides appDateFormatter
+                    ) {
+                        var showManualGuideSheet by rememberSaveable { mutableStateOf(false) }
+                        var devOnboardingDismissed by rememberSaveable { mutableStateOf(false) }
 
-                    if (appState != null) {
-                        val forceOnboarding = DevFlags.FORCE_ONBOARDING && !devOnboardingDismissed
-                        val showSheet = !appState!!.hasCompletedOnboarding || showManualGuideSheet || forceOnboarding
+                        if (appState != null) {
+                            val forceOnboarding = DevFlags.FORCE_ONBOARDING && !devOnboardingDismissed
+                            val showSheet = !appState!!.hasCompletedOnboarding || showManualGuideSheet || forceOnboarding
 
-                        if (showSheet) {
-                            WelcomeSheet(
-                                unitSystem = settings.unitSystem,
-                                onDismiss = {
-                                    if (!appState!!.hasCompletedOnboarding) {
-                                        mainViewModel.updateAppState { it.copy(hasCompletedOnboarding = true) }
+                            if (showSheet) {
+                                WelcomeSheet(
+                                    unitSystem = settings.unitSystem,
+                                    onDismiss = {
+                                        if (!appState!!.hasCompletedOnboarding) {
+                                            mainViewModel.updateAppState { it.copy(hasCompletedOnboarding = true) }
+                                        }
+                                        showManualGuideSheet = false
+                                        devOnboardingDismissed = true
                                     }
-                                    showManualGuideSheet = false
-                                    devOnboardingDismissed = true
-                                }
-                            )
+                                )
+                            }
                         }
-                    }
 
-                    AppNavHost(
-                        onTutorialClick = { showManualGuideSheet = true }
-                    )
+                        AppNavHost(
+                            onTutorialClick = { showManualGuideSheet = true }
+                        )
+                    }
                 }
             }
         }

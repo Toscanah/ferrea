@@ -1,5 +1,6 @@
 package com.ghisa.domain.progression
 
+import com.ghisa.useEnglishText
 import com.ghisa.data.local.datastore.AppSettings
 import com.ghisa.domain.mappers.toDisplayMessage
 import com.ghisa.domain.model.ExerciseSet
@@ -12,6 +13,10 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class LighterSessionTest {
+    init {
+        useEnglishText()
+    }
+
     private val day = 24L * 60 * 60 * 1000
     private val now = 2_000_000_000_000L
     private var nextId = 1L

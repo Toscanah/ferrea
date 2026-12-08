@@ -23,6 +23,8 @@ import androidx.compose.ui.Modifier
 import com.ghisa.core.ui.components.rows.SegmentedRowContent
 import com.ghisa.core.ui.components.rows.SegmentedRowPosition
 import com.ghisa.core.ui.components.rows.SegmentedRowSurface
+import androidx.compose.ui.res.stringResource
+import com.ghisa.R
 
 // Leaves room for the title at large font sizes.
 private val MAX_DROPDOWN_VALUE_WIDTH = 160.dp
@@ -109,7 +111,7 @@ fun SettingExplainedRow(
             trailingContent = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(value, style = MaterialTheme.typography.labelLarge)
-                    Icon(Icons.Default.ChevronRight, contentDescription = "Open $title")
+                    Icon(Icons.Default.ChevronRight, contentDescription = stringResource(R.string.settings_open_row, title))
                 }
             }
         )

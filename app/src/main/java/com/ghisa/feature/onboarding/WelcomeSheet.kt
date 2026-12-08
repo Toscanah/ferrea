@@ -67,6 +67,8 @@ import com.ghisa.feature.onboarding.components.WelcomePageIntro
 import com.ghisa.feature.onboarding.components.WelcomePageSettings
 import com.ghisa.feature.onboarding.components.WelcomePageTarget
 import kotlinx.coroutines.launch
+import androidx.compose.ui.res.stringResource
+import com.ghisa.R
 
 private const val PAGE_COUNT = 3
 
@@ -143,7 +145,7 @@ fun WelcomeSheet(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            val pageDescription = "Page ${currentPage + 1} of $PAGE_COUNT"
+            val pageDescription = stringResource(R.string.welcome_page, currentPage + 1, PAGE_COUNT)
             Row(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
@@ -249,7 +251,7 @@ fun WelcomeSheet(
                 ) {
                     Icon(Icons.Default.ChevronLeft, contentDescription = null)
                     Spacer(Modifier.width(4.dp))
-                    WelcomeButtonText("Back")
+                    WelcomeButtonText(stringResource(R.string.welcome_back))
                 }
 
                 Spacer(Modifier.width(2.dp * backFraction))
@@ -271,7 +273,7 @@ fun WelcomeSheet(
                         },
                         label = "nextButtonText"
                     ) { lastPage ->
-                        WelcomeButtonText(if (lastPage) "Get started" else "Next")
+                        WelcomeButtonText(stringResource(if (lastPage) R.string.welcome_start else R.string.welcome_next))
                     }
                 }
             }

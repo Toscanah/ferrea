@@ -35,6 +35,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.ghisa.core.ui.components.FullscreenScaffold
 import com.ghisa.domain.units.label
 import com.ghisa.feature.exercise.components.ExerciseFormContent
+import androidx.compose.ui.res.stringResource
+import com.ghisa.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -76,7 +78,7 @@ fun ExerciseEditScreen(
     }
 
     FullscreenScaffold(
-        title = if (exerciseId == null) "Add exercise" else "Edit exercise",
+        title = stringResource(if (exerciseId == null) R.string.exercise_add else R.string.exercise_edit),
         onBack = onBack,
         scrollState = scrollState,
         actions = {
@@ -86,7 +88,7 @@ fun ExerciseEditScreen(
                         exerciseId,
                         unitSystem
                     ) {
-                        val msg = if (exerciseId == null) "Exercise created" else "Exercise saved"
+                        val msg = if (exerciseId == null) R.string.exercise_created else R.string.exercise_saved
                         Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
                         onBack()
                     }
@@ -94,20 +96,20 @@ fun ExerciseEditScreen(
             ) {
                 Icon(
                     imageVector = Icons.Default.Check,
-                    contentDescription = "Save exercise",
+                    contentDescription = stringResource(R.string.exercise_save),
                     tint = MaterialTheme.colorScheme.primary
                 )
             }
             if (exerciseId != null) {
                 IconButton(onClick = { showMenu = true }) {
-                    Icon(Icons.Default.MoreVert, contentDescription = "More options")
+                    Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.common_more_options))
                 }
                 AppDropdownMenu(
                     expanded = showMenu,
                     onDismissRequest = { showMenu = false },
                     items = listOf(
                         AppMenuItem(
-                            text = "Archive exercise",
+                            text = stringResource(R.string.exercise_archive),
                             icon = Icons.Outlined.Archive,
                             onClick = {
                                 showMenu = false
@@ -115,7 +117,7 @@ fun ExerciseEditScreen(
                             }
                         ),
                         AppMenuItem(
-                            text = "Delete exercise and history",
+                            text = stringResource(R.string.exercise_delete_with_history),
                             icon = Icons.Outlined.DeleteForever,
                             isDestructive = true,
                             onClick = {
@@ -146,7 +148,7 @@ fun ExerciseEditScreen(
             onConfirm = {
                 showDeleteDialog = false
                 viewModel.deleteExercise(exerciseId!!) {
-                    Toast.makeText(context, "Exercise and history deleted", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, R.string.exercise_deleted, Toast.LENGTH_SHORT).show()
                     onBack()
                 }
             },

@@ -3,6 +3,8 @@ package com.ghisa.domain.backup
 import java.time.Instant
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
+import com.ghisa.domain.text.Words
+import com.ghisa.domain.text.Phrase
 
 /**
  * When an automatic backup is due. Pure, so it is unit tested.
@@ -45,9 +47,9 @@ object AutoBackupSchedule {
             .drop(KeepCount)
 
     fun intervalLabel(days: Int): String = when (days) {
-        0 -> "Off"
-        1 -> "Every day"
-        7 -> "Every week"
-        else -> "Every $days days"
+        0 -> Words(Phrase.BACKUP_OFF)
+        1 -> Words(Phrase.BACKUP_DAILY)
+        7 -> Words(Phrase.BACKUP_WEEKLY)
+        else -> Words(Phrase.BACKUP_EVERY_DAYS, days)
     }
 }

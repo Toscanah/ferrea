@@ -28,6 +28,8 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.ghisa.R
 
 /**
  * The search field of the exercise library and the exercise picker: a slim pill on a quiet fill,
@@ -38,7 +40,7 @@ fun ExerciseSearchField(
     query: String,
     onQueryChange: (String) -> Unit,
     modifier: Modifier = Modifier,
-    placeholder: String = "Search exercises",
+    placeholder: String = stringResource(R.string.list_search),
 ) {
     val focusManager = LocalFocusManager.current
 
@@ -87,7 +89,7 @@ fun ExerciseSearchField(
                         IconButton(onClick = { onQueryChange("") }) {
                             Icon(
                                 imageVector = Icons.Default.Clear,
-                                contentDescription = "Clear search",
+                                contentDescription = stringResource(R.string.list_clear_search),
                                 modifier = Modifier.size(AppSizes.IconSmall)
                             )
                         }

@@ -12,6 +12,8 @@ import com.ghisa.domain.progression.WorkoutEngine
 import com.ghisa.domain.progression.groupIntoSessions
 import java.time.Instant
 import java.time.ZoneId
+import com.ghisa.domain.text.Words
+import com.ghisa.domain.text.Phrase
 
 fun buildHistoryDay(
     allSets: List<ExerciseSet>,
@@ -61,7 +63,7 @@ fun buildHistoryDay(
                 }
 
                 val exercise = exercisesById[exerciseId]
-                val name = exercise?.name ?: "Unknown exercise"
+                val name = exercise?.name ?: Words(Phrase.UNKNOWN_EXERCISE)
                 val equipment = exercise?.equipment ?: Equipment.OTHER
                 val progressionMode = exercise?.progressionMode ?: ProgressionMode.WEIGHT_REPS
                 val targetReps = exercise?.preferredTargetReps ?: 10

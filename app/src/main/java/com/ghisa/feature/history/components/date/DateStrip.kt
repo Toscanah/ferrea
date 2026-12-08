@@ -44,7 +44,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
-import java.util.Locale
+import com.ghisa.core.datetime.LocalAppDateFormatter
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -158,6 +158,7 @@ fun DateStrip(
                 }
 
                 val isSelected = isSameLocalDay(dateMillis, visualSelectedDateMillis)
+                val locale = LocalAppDateFormatter.current.locale
 
                 val distanceFromCenter = remember(dateMillis, visualSelectedDateMillis, zone) {
                     abs(DateUtils.daysBetween(visualSelectedDateMillis, dateMillis, zone))
@@ -180,7 +181,10 @@ fun DateStrip(
                         .semantics {
                             selected = isSelected
                             contentDescription = dateLocalDate.format(
-                                DateTimeFormatter.ofPattern("EEEE, MMMM d, yyyy", Locale.getDefault())
+                                DateTimeFormatter.ofPattern(
+                                    android.text.format.DateFormat.getBestDateTimePattern(locale, "EEEEMMMMdy"),
+                                    locale
+                                )
                             )
                         }
                         .clickable(
@@ -208,7 +212,8 @@ private fun DateStripItem(
     modifier: Modifier = Modifier,
 ) {
     val zonedDateTime = remember(dateMillis) { Instant.ofEpochMilli(dateMillis).atZone(ZoneId.systemDefault()) }
-    val dayOfWeekLetter = remember(zonedDateTime) { zonedDateTime.dayOfWeek.getDisplayName(TextStyle.NARROW, Locale.getDefault()) }
+    val locale = LocalAppDateFormatter.current.locale
+    val dayOfWeekLetter = remember(zonedDateTime, locale) { zonedDateTime.dayOfWeek.getDisplayName(TextStyle.NARROW, locale) }
     val dayOfMonthStr = remember(zonedDateTime) { zonedDateTime.dayOfMonth.toString() }
 
     Column(

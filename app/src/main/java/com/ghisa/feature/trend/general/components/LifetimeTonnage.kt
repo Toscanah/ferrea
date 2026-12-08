@@ -12,6 +12,8 @@ import com.ghisa.domain.units.label
 import com.ghisa.feature.trend.DashboardAction
 import com.ghisa.feature.trend.TrendCard
 import kotlin.math.roundToInt
+import androidx.compose.ui.res.stringResource
+import com.ghisa.R
 
 @Composable
 fun LifetimeTonnage(
@@ -31,7 +33,7 @@ fun LifetimeTonnage(
     val formattedTonnage = GhisaGrammarFormatter.formatTonnage(displayTonnage)
 
     TrendCard(
-        title = "Lifetime tonnage",
+        title = stringResource(R.string.stats_tonnage),
         value = "$formattedTonnage${unitSystem.label()}",
         modifier = modifier,
         shape = shape,

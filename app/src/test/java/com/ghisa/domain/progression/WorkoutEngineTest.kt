@@ -1,5 +1,6 @@
 package com.ghisa.domain.progression
 
+import com.ghisa.useEnglishText
 import com.ghisa.data.local.datastore.AppSettings
 import com.ghisa.domain.mappers.toChipText
 import com.ghisa.domain.mappers.toDisplayMessage
@@ -14,6 +15,9 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class WorkoutEngineTest {
+    init {
+        useEnglishText()
+    }
 
     private val settings = AppSettings()
     private val thresholdMs = EngineDefaults.SESSION_THRESHOLD_MS

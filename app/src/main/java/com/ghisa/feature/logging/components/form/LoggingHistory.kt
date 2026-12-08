@@ -58,6 +58,10 @@ import com.ghisa.domain.model.ExerciseSet
 import com.ghisa.domain.model.StepScale
 import com.ghisa.domain.progression.WorkoutEngine
 import kotlinx.coroutines.launch
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+import com.ghisa.R
+import com.ghisa.core.locale.appString
 
 @Composable
 fun PlannedSetsProgressBar(
@@ -70,7 +74,11 @@ fun PlannedSetsProgressBar(
     val workingSetsCount = remember(setsForDay) { setsForDay.count { !it.isWarmup } }
     // The bar is the plan: it never grows past the planned sets. Sets beyond it show as "+N".
     val extraSets = (workingSetsCount - plannedSets).coerceAtLeast(0)
-    val description = "${GhisaGrammarFormatter.formatCount(workingSetsCount, "set")}, $plannedSets planned"
+    val description = stringResource(
+        R.string.log_planned_progress,
+        pluralStringResource(R.plurals.sets, workingSetsCount, workingSetsCount),
+        plannedSets
+    )
 
     Row(
         modifier = modifier
@@ -152,7 +160,7 @@ fun LoggingHistoryList(
             setsForDay.forEach { set ->
                 if (!set.isWarmup) {
                     setCount++
-                    put(set.id, "Set ${setsForDay.size - setCount + 1}")
+                    put(set.id, appString(R.string.log_set_number, setsForDay.size - setCount + 1))
                 }
             }
         }
@@ -228,7 +236,7 @@ fun LoggingHistoryList(
         ScrollArrow(
             visible = canScrollUp,
             icon = Icons.Default.KeyboardArrowUp,
-            contentDescription = "Scroll to top",
+            contentDescription = stringResource(R.string.log_scroll_top),
             onClick = { coroutineScope.launch { state.animateScrollBy(-scrollDistancePx, AppMotion.longSpec()) } },
             modifier = Modifier.align(Alignment.TopCenter)
         )
@@ -236,7 +244,7 @@ fun LoggingHistoryList(
         ScrollArrow(
             visible = canScrollDown,
             icon = Icons.Default.KeyboardArrowDown,
-            contentDescription = "Scroll to bottom",
+            contentDescription = stringResource(R.string.log_scroll_bottom),
             onClick = { coroutineScope.launch { state.animateScrollBy(scrollDistancePx, AppMotion.longSpec()) } },
             modifier = Modifier.align(Alignment.BottomCenter)
         )

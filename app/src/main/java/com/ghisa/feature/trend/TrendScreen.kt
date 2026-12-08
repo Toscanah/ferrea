@@ -47,6 +47,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.ghisa.core.ui.components.ScrolledTopBarFadeEdge
 import com.ghisa.feature.trend.exercise.ExerciseDashboard
 import com.ghisa.feature.trend.general.GeneralDashboard
+import androidx.compose.ui.res.stringResource
+import com.ghisa.R
 
 /** Saved-state key a detail screen sets to open an exercise in By exercise when it closes. */
 const val OPEN_STATS_EXERCISE_KEY = "open_stats_exercise"
@@ -105,12 +107,12 @@ fun TrendScreen(
                 CenterAlignedTopAppBar(
                     navigationIcon = {
                         IconButton(onClick = onOpenDrawer) {
-                            Icon(Icons.Default.Menu, contentDescription = "Menu")
+                            Icon(Icons.Default.Menu, contentDescription = stringResource(R.string.common_menu))
                         }
                     },
                     title = {
                         Text(
-                            "Stats",
+                            stringResource(R.string.nav_stats),
                             style = MaterialTheme.typography.titleMedium,
                             textAlign = TextAlign.Center
                         )
@@ -119,7 +121,7 @@ fun TrendScreen(
                         // Same icon and rule as History's export: shown once there is data.
                         if (hasWorkingSets) {
                             IconButton(onClick = { scope.launch { statsReport = viewModel.buildStatsExport() } }) {
-                                Icon(Icons.Default.IosShare, contentDescription = "Export stats")
+                                Icon(Icons.Default.IosShare, contentDescription = stringResource(R.string.stats_export))
                             }
                         }
                     },
@@ -136,12 +138,12 @@ fun TrendScreen(
                     Tab(
                         selected = selectedTabIndex == 0,
                         onClick = { selectedTabIndex = 0 },
-                        text = { Text("Overview", style = MaterialTheme.typography.titleSmall) }
+                        text = { Text(stringResource(R.string.stats_overview), style = MaterialTheme.typography.titleSmall) }
                     )
                     Tab(
                         selected = selectedTabIndex == 1,
                         onClick = { selectedTabIndex = 1 },
-                        text = { Text("By exercise", style = MaterialTheme.typography.titleSmall) }
+                        text = { Text(stringResource(R.string.stats_by_exercise), style = MaterialTheme.typography.titleSmall) }
                     )
                 }
             }
@@ -207,7 +209,7 @@ fun TrendScreen(
 
     statsReport?.let { report ->
         JsonExportSheet(
-            title = "Export stats",
+            title = stringResource(R.string.stats_export),
             report = report,
             fileName = "ferrea_stats_${LocalDate.now()}.json",
             onDismiss = { statsReport = null }

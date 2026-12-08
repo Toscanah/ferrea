@@ -26,6 +26,9 @@ import com.ghisa.domain.units.fromKg
 import com.ghisa.domain.units.label
 import com.ghisa.feature.trend.TrendCard
 import java.time.ZoneId
+import androidx.compose.ui.res.stringResource
+import com.ghisa.R
+import com.ghisa.core.locale.appString
 
 @Composable
 fun OneRMHighlights(
@@ -60,11 +63,11 @@ fun OneRMHighlights(
     val peakSourceText = remember(progressionState.allTimeBestSet, unitSystem) {
         val peakSet = progressionState.allTimeBestSet
         if (peakSet != null && peakSet.weight > 0f) {
-            "From ${formatWeight(peakSet.weight)}$unitLabel × ${peakSet.reps}"
+            appString(R.string.exstats_from, "${formatWeight(peakSet.weight)}$unitLabel × ${peakSet.reps}")
         } else if (peakSet?.durationSeconds != null) {
-            "From ${GhisaGrammarFormatter.formatDuration(peakSet.durationSeconds ?: 0)}"
+            appString(R.string.exstats_from, GhisaGrammarFormatter.formatDuration(peakSet.durationSeconds ?: 0))
         } else if (peakSet != null && peakSet.reps > 0) {
-            "From ${GhisaGrammarFormatter.formatReps(peakSet.reps)}"
+            appString(R.string.exstats_from, GhisaGrammarFormatter.formatReps(peakSet.reps))
         } else null
     }
 
@@ -76,7 +79,7 @@ fun OneRMHighlights(
     ) {
         if (hasEstimate) {
             TrendCard(
-                title = "Est. 1RM",
+                title = stringResource(R.string.exstats_est_1rm),
                 value = "${formatEstimate(progressionState.allTimeBest1RM)}$unitLabel",
                 secondaryText = peakSourceText,
                 modifier = Modifier
@@ -90,7 +93,7 @@ fun OneRMHighlights(
         }
 
         TrendCard(
-            title = "Days since last PR",
+            title = stringResource(R.string.exstats_days_since_pr),
             value = daysSincePr,
             modifier = Modifier.weight(1f),
             secondaryText = formattedPrDate,

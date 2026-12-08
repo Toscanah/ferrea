@@ -24,6 +24,10 @@ import com.ghisa.domain.model.StepScale
 import com.ghisa.domain.progression.WorkoutEngine
 import com.ghisa.domain.units.label
 import com.ghisa.feature.logging.components.form.LoggedSetRow
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+import com.ghisa.R
+import com.ghisa.core.locale.appString
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -37,8 +41,11 @@ fun RecentSessionsBottomSheet(
     onDismissRequest: () -> Unit
 ) {
     val totalSets = sets.size
-    val setWord = if (totalSets == 1) "set" else "sets"
-    val sheetTitle = if (sets.isEmpty()) "Last session" else "Last session ($totalSets $setWord)"
+    val sheetTitle = if (sets.isEmpty()) {
+        stringResource(R.string.sheet_last_session)
+    } else {
+        stringResource(R.string.sheet_last_session_count, pluralStringResource(R.plurals.sets, totalSets, totalSets))
+    }
 
     AppModalSheet(
         title = sheetTitle,
@@ -46,8 +53,8 @@ fun RecentSessionsBottomSheet(
     ) {
         if (sets.isEmpty()) {
             EmptyStatePlaceholder(
-                title = "No previous sessions",
-                subtitle = "No previous session yet for this exercise.",
+                title = stringResource(R.string.sheet_no_previous_title),
+                subtitle = stringResource(R.string.sheet_no_previous_body),
                 icon = Icons.Outlined.History,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -69,7 +76,7 @@ fun RecentSessionsBottomSheet(
                     sets.forEach { set ->
                         if (!set.isWarmup) {
                             setCount++
-                            put(set.id, "Set $setCount")
+                            put(set.id, appString(R.string.log_set_number, setCount))
                         }
                     }
                 }

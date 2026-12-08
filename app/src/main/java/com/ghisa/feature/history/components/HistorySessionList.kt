@@ -33,6 +33,8 @@ import com.ghisa.domain.units.UnitSystem
 import com.ghisa.domain.model.ExerciseSet
 import com.ghisa.feature.history.WorkoutSession
 import com.ghisa.feature.history.components.exercise.SessionExerciseCard
+import androidx.compose.ui.res.stringResource
+import com.ghisa.R
 
 @Composable
 fun HistorySessionList(
@@ -83,9 +85,11 @@ fun HistorySessionList(
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         val title = if (sessions.size == 1) {
-                            if (isToday) "TODAY'S OVERVIEW" else "SESSION OVERVIEW"
+                            stringResource(
+                                if (isToday) R.string.history_today_overview else R.string.history_session_overview
+                            )
                         } else {
-                            "SESSION ${sessionIndex + 1}"
+                            stringResource(R.string.history_session_number, sessionIndex + 1)
                         }
 
                         val startTimeStr = dateFormatter.time(session.startMillis)

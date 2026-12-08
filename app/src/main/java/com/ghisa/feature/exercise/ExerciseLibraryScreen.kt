@@ -36,6 +36,9 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.ghisa.core.ui.components.EmptyStatePlaceholder
 import com.ghisa.core.ui.components.ExerciseLibraryContent
 import com.ghisa.core.ui.components.FullscreenScaffold
+import androidx.compose.ui.res.stringResource
+import com.ghisa.R
+import com.ghisa.core.locale.appString
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -63,8 +66,8 @@ fun ExerciseLibraryScreen(
     LaunchedEffect(archivedExerciseId) {
         val id = archivedExerciseId ?: return@LaunchedEffect
         val result = snackbarHostState.showSnackbar(
-            message = "Exercise archived",
-            actionLabel = "Undo",
+            message = appString(R.string.exercise_archived),
+            actionLabel = appString(R.string.common_undo),
             duration = SnackbarDuration.Short
         )
         if (result == SnackbarResult.ActionPerformed) viewModel.unarchive(id)
@@ -72,20 +75,20 @@ fun ExerciseLibraryScreen(
     }
 
     FullscreenScaffold(
-        title = "Exercises library",
+        title = stringResource(R.string.sidebar_library),
         onBack = onBack,
         scrollState = listState,
         raisedOnScroll = false,
         actions = {
             IconButton(onClick = { showMenu = true }) {
-                Icon(Icons.Default.MoreVert, contentDescription = "More options")
+                Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.common_more_options))
             }
             AppDropdownMenu(
                 expanded = showMenu,
                 onDismissRequest = { showMenu = false },
                 items = listOf(
                     AppMenuItem(
-                        text = "Archived exercises",
+                        text = stringResource(R.string.exercise_archived_title),
                         onClick = {
                             showMenu = false
                             onOpenArchived()
@@ -97,7 +100,7 @@ fun ExerciseLibraryScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
             FloatingActionButton(onClick = onAdd) {
-                Icon(Icons.Default.Add, contentDescription = "Add exercise")
+                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.exercise_add))
             }
         }
     ) { bottomInset ->
@@ -118,15 +121,15 @@ fun ExerciseLibraryScreen(
             headerContainerColor = headerContainerColor,
             emptyContent = {
                 EmptyStatePlaceholder(
-                    title = "No exercises yet",
-                    subtitle = "Tap + to create your first exercise.",
+                    title = stringResource(R.string.exercise_none_title),
+                    subtitle = stringResource(R.string.exercise_none_body),
                     icon = Icons.Outlined.FitnessCenter,
                     modifier = Modifier.fillMaxSize(),
                     action = {
                         Button(onClick = onAdd) {
                             Icon(Icons.Default.Add, contentDescription = null)
                             Spacer(Modifier.width(8.dp))
-                            Text("Add exercise")
+                            Text(stringResource(R.string.exercise_add))
                         }
                     }
                 )

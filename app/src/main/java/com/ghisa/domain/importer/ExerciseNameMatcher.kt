@@ -2,7 +2,7 @@ package com.ghisa.domain.importer
 
 import com.ghisa.domain.model.Category
 import com.ghisa.domain.model.Equipment
-import com.ghisa.domain.model.displayLabel
+import com.ghisa.domain.model.englishName
 
 /**
  * Turns names from other apps into Ferrea's convention (equipment, variation, movement) and decides
@@ -53,7 +53,7 @@ object ExerciseNameMatcher {
         val equipmentWords = when (val equipment = parts.equipment) {
             null -> parts.bracket?.let(::wordsOf).orEmpty()
             Equipment.BODYWEIGHT -> emptySet()
-            else -> wordsOf(equipment.displayLabel())
+            else -> wordsOf(equipment.englishName())
         }
         return wordsOf(parts.base) + equipmentWords
     }
@@ -66,7 +66,7 @@ object ExerciseNameMatcher {
         val parts = parts(rawName)
         val equipment = parts.equipment
         if (equipment == null || equipment == Equipment.BODYWEIGHT) return parts.base
-        val label = equipment.displayLabel().split(' ').joinToString(" ") { word ->
+        val label = equipment.englishName().split(' ').joinToString(" ") { word ->
             if (word.equals("ez", ignoreCase = true)) "EZ" else word.replaceFirstChar { it.uppercase() }
         }
         // "Barbell Row (Barbell)" is already clear without saying it twice.

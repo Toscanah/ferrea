@@ -57,6 +57,9 @@ import com.ghisa.core.ui.components.FullscreenScaffold
 import com.ghisa.domain.model.progression.ProgressionCategory
 import com.ghisa.feature.trend.ExerciseProgression
 import com.ghisa.feature.trend.TrendViewModel
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+import com.ghisa.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -97,13 +100,13 @@ fun ProgressionDetailScreen(
     }
 
     val title =
-        if (category == ProgressionCategory.READY_TO_OVERLOAD) "New targets"
-        else "Same target"
+        if (category == ProgressionCategory.READY_TO_OVERLOAD) stringResource(R.string.stats_new_targets)
+        else stringResource(R.string.stats_same_target)
 
-    val introTitle = GhisaGrammarFormatter.formatCount(categoryExercises.size, "exercise")
+    val introTitle = pluralStringResource(R.plurals.exercises, categoryExercises.size, categoryExercises.size)
     val introDescription =
-        if (category == ProgressionCategory.READY_TO_OVERLOAD) "Ready for a new target."
-        else "More reps needed before the next target."
+        if (category == ProgressionCategory.READY_TO_OVERLOAD) stringResource(R.string.stats_ready_intro)
+        else stringResource(R.string.stats_more_reps_intro)
 
     val listState = rememberLazyListState()
 
@@ -128,7 +131,7 @@ fun ProgressionDetailScreen(
 
                 Icon(
                     imageVector = Icons.Default.FilterList,
-                    contentDescription = "Sort list",
+                    contentDescription = stringResource(R.string.stats_sort_list),
                     modifier = Modifier.rotate(rotationAngle)
                 )
             }
@@ -145,14 +148,12 @@ fun ProgressionDetailScreen(
                     if (categoryExercises.isEmpty()) {
                         item {
                             EmptyStatePlaceholder(
-                                title = "No exercises",
-                                subtitle = if (category == ProgressionCategory.READY_TO_OVERLOAD) {
-                                    "Exercises logged in the last ${EngineDefaults.RECENT_WINDOW_DAYS} days " +
-                                        "that reached their target appear here."
-                                } else {
-                                    "Exercises logged in the last ${EngineDefaults.RECENT_WINDOW_DAYS} days " +
-                                        "that are working toward their target appear here."
-                                },
+                                title = stringResource(R.string.stats_no_exercises),
+                                subtitle = stringResource(
+                                    if (category == ProgressionCategory.READY_TO_OVERLOAD) R.string.stats_ready_empty
+                                    else R.string.stats_building_empty,
+                                    EngineDefaults.RECENT_WINDOW_DAYS
+                                ),
                                 icon = Icons.Outlined.FitnessCenter,
                                 modifier = Modifier
                                     .fillMaxWidth()

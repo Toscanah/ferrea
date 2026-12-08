@@ -68,6 +68,11 @@ import com.ghisa.domain.units.fromKg
 import com.ghisa.domain.units.label
 import com.ghisa.feature.trend.TrendViewModel
 import kotlin.math.roundToInt
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+import com.ghisa.R
+import com.ghisa.core.locale.appPlural
+import com.ghisa.domain.text.Count
 
 /** The weight the example under the headline starts from, in the display unit. */
 private const val EXAMPLE_KG = 50f
@@ -92,7 +97,7 @@ fun StrengthDetailScreen(
     var smallestFirst by rememberSaveable { mutableStateOf(false) }
 
     FullscreenScaffold(
-        title = "Typical lift",
+        title = stringResource(R.string.stats_typical_lift),
         onBack = onBackClick,
         scrollState = listState,
         modifier = Modifier.fillMaxSize(),
@@ -101,7 +106,7 @@ fun StrengthDetailScreen(
             IconButton(onClick = { smallestFirst = !smallestFirst }) {
                 Icon(
                     imageVector = Icons.Default.FilterList,
-                    contentDescription = "Sort lifts",
+                    contentDescription = stringResource(R.string.stats_sort_lifts),
                     modifier = Modifier.rotate(if (smallestFirst) 180f else 0f)
                 )
             }
@@ -126,9 +131,12 @@ fun StrengthDetailScreen(
                     if (curve == null) {
                         item {
                             EmptyStatePlaceholder(
-                                title = "Not enough sets yet",
-                                subtitle = "The curve needs ${EngineDefaults.STRENGTH_MIN_WEEKS} weeks " +
-                                    "and ${EngineDefaults.TREND_MIN_LIFTS} lifts.",
+                                title = stringResource(R.string.strength_not_enough_title),
+                                subtitle = stringResource(
+                                    R.string.strength_not_enough_body,
+                                    EngineDefaults.STRENGTH_MIN_WEEKS,
+                                    EngineDefaults.TREND_MIN_LIFTS
+                                ),
                                 icon = Icons.Outlined.Analytics,
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -155,7 +163,7 @@ fun StrengthDetailScreen(
                     }
 
                     // The rows follow the range picked above.
-                    item { SectionHeader(title = "Lifts") }
+                    item { SectionHeader(title = stringResource(R.string.strength_lifts)) }
 
                     // One block, so a new range or order can fade in as a whole.
                     item {
@@ -169,7 +177,7 @@ fun StrengthDetailScreen(
                         )
                     }
 
-                    item { SectionHeader(title = "How it is estimated") }
+                    item { SectionHeader(title = stringResource(R.string.strength_how)) }
 
                     item { Method(curve) }
                 }
@@ -213,9 +221,8 @@ private fun LiftRows(
                 val weeks = curve.comparedWeeks(shown)
                 val since = LocalAppDateFormatter.current.dateShort(shownWeeks.first().timestamp)
                 MutedText(
-                    "$up of ${compared.size} ${if (up == 1) "is" else "are"} up since $since. " +
-                        "Each row goes from your best set in the first $weeks weeks to your best in the latest $weeks. " +
-                        "The current week joins when it ends.",
+                    pluralStringResource(R.plurals.lifts_up, up, up, compared.size, since) + " " +
+                        stringResource(R.string.strength_rows_help, weeks),
                     Modifier.padding(
                         start = AppSpacing.Lg,
                         end = AppSpacing.Lg,
@@ -261,11 +268,11 @@ private fun Intro(weeks: List<StrengthWeek>, unitSystem: UnitSystem) {
     fun written(weight: Float) = WorkoutMathEngine.formatWeight(weight) + unitSystem.label()
 
     ScreenIntro(
-        title = "${formatStrengthChange(change)} since $since",
+        title = stringResource(R.string.strength_since, formatStrengthChange(change), since),
         description = if (shownPercent(change) == 0) {
-            "For the same reps, the weight is about the same as then."
+            stringResource(R.string.strength_same_weight)
         } else {
-            "For the same reps, ${written(then)} then is about ${written(now)} now."
+            stringResource(R.string.strength_example, written(then), written(now))
         }
     )
 }
@@ -288,12 +295,12 @@ private fun ComparedLift(
         GhisaGrammarFormatter.formatSetCompact(unitSystem.fromKg(set.weight), set.reps, unitSystem)
 
     fun spoken(set: ExerciseSet): String {
-        val unit = if (unitSystem == UnitSystem.METRIC) "kilograms" else "pounds"
+        val unit = GhisaGrammarFormatter.spokenUnit(unitSystem)
         val weight = WorkoutMathEngine.formatWeight(unitSystem.fromKg(set.weight))
-        return "$weight $unit, ${GhisaGrammarFormatter.formatReps(set.reps)}"
+        return "$weight $unit, ${GhisaGrammarFormatter.formatCount(set.reps, Count.REPS_SPOKEN)}"
     }
 
-    val spokenSets = "from ${spoken(then)} to ${spoken(now)}"
+    val spokenSets = stringResource(R.string.strength_from_to, spoken(then), spoken(now))
     val spokenPercent = spokenChange(change)
 
     ExerciseListItem(
@@ -356,20 +363,21 @@ private fun Method(curve: StrengthCurve) {
         verticalArrangement = Arrangement.spacedBy(AppSpacing.Sm)
     ) {
         MutedText(
-            "Each session counts as its best set, as an estimated 1RM. Each lift is compared only with " +
-                "itself, and unusual sessions count less."
+            stringResource(R.string.strength_method_sessions)
         )
         MutedText(
-            "One point for each finished week since your first sets. After a change of nearly every " +
-                "exercise, the line starts again from there."
+            stringResource(R.string.strength_method_points)
         )
         if (curve.ranges.size > 1) {
-            MutedText("A shorter range is the same line, counted from its first week.")
+            MutedText(stringResource(R.string.strength_method_range))
         }
         curve.weeks.mapNotNull { it.pauseBefore }.forEach { pause ->
             MutedText(
-                "No sets were logged between ${dateFormatter.dateShort(pause.lastSetBefore)} " +
-                    "and ${dateFormatter.dateShort(pause.firstSetAfter)}."
+                stringResource(
+                    R.string.strength_method_pause,
+                    dateFormatter.dateShort(pause.lastSetBefore),
+                    dateFormatter.dateShort(pause.firstSetAfter)
+                )
             )
         }
     }
@@ -377,10 +385,8 @@ private fun Method(curve: StrengthCurve) {
 
 /** The lifts behind the curve that have no row, because they lack a set at one end. */
 private fun otherLiftsText(count: Int, anyCompared: Boolean): String = when {
-    !anyCompared -> "${GhisaGrammarFormatter.formatCount(count, "lift")} ${if (count == 1) "counts" else "count"} " +
-        "toward the curve. None were logged in both periods."
-    count == 1 -> "1 more counts toward the curve but was not logged in both periods."
-    else -> "$count more count toward the curve but were not logged in both periods."
+    !anyCompared -> appPlural(R.plurals.other_lifts_none, count, count)
+    else -> appPlural(R.plurals.other_lifts_more, count, count)
 }
 
 @Composable

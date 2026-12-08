@@ -24,6 +24,8 @@ import com.ghisa.core.ui.components.rows.SegmentedRowContent
 import com.ghisa.core.ui.components.rows.SegmentedRowPosition
 import com.ghisa.core.ui.components.rows.SegmentedRowSurface
 import com.ghisa.core.ui.components.rows.segmentedRowPosition
+import androidx.compose.ui.res.stringResource
+import com.ghisa.R
 
 // Placeholder: replace with a real contact address before release.
 private const val CONTACT_EMAIL = "contact@example.com"
@@ -49,7 +51,7 @@ fun AboutScreen(onBack: () -> Unit) {
     val scrollState = rememberScrollState()
 
     FullscreenScaffold(
-        title = "About",
+        title = stringResource(R.string.sidebar_about),
         onBack = onBack,
         scrollState = scrollState
     ) { bottomInset ->
@@ -61,19 +63,19 @@ fun AboutScreen(onBack: () -> Unit) {
                 .padding(bottom = ScreenPadding.ListBottom + bottomInset),
             verticalArrangement = Arrangement.spacedBy(AppSpacing.RowGap)
         ) {
-            SectionHeader(title = "App", isFirst = true)
+            SectionHeader(title = stringResource(R.string.about_app), isFirst = true)
             SegmentedRowSurface(position = SegmentedRowPosition.SINGLE) {
-                SegmentedRowContent(title = "Version", description = versionName)
+                SegmentedRowContent(title = stringResource(R.string.about_version), description = versionName)
             }
 
-            SectionHeader(title = "Contact and privacy")
+            SectionHeader(title = stringResource(R.string.about_contact_privacy))
             SegmentedRowSurface(
                 position = SegmentedRowPosition.FIRST,
                 onClick = {
                     context.openIntent(Intent(Intent.ACTION_SENDTO, "mailto:$CONTACT_EMAIL".toUri()))
                 }
             ) {
-                SegmentedRowContent(title = "Email", description = CONTACT_EMAIL)
+                SegmentedRowContent(title = stringResource(R.string.about_email), description = CONTACT_EMAIL)
             }
             SegmentedRowSurface(
                 position = SegmentedRowPosition.LAST,
@@ -81,10 +83,10 @@ fun AboutScreen(onBack: () -> Unit) {
                     context.openIntent(Intent(Intent.ACTION_VIEW, PRIVACY_POLICY_URL.toUri()))
                 }
             ) {
-                SegmentedRowContent(title = "Privacy policy")
+                SegmentedRowContent(title = stringResource(R.string.about_privacy))
             }
 
-            SectionHeader(title = "Open-source licenses")
+            SectionHeader(title = stringResource(R.string.about_licenses))
             OpenSourceLibraries.forEachIndexed { index, (library, license) ->
                 SegmentedRowSurface(
                     position = segmentedRowPosition(index, OpenSourceLibraries.size)

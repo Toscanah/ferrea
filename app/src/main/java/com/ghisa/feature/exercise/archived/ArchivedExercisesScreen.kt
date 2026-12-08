@@ -30,6 +30,8 @@ import com.ghisa.core.ui.components.EmptyStatePlaceholder
 import com.ghisa.core.ui.components.ExerciseLibraryContent
 import com.ghisa.core.ui.components.FullscreenScaffold
 import com.ghisa.core.ui.components.sheets.AppModalSheet
+import androidx.compose.ui.res.stringResource
+import com.ghisa.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -61,7 +63,7 @@ fun ArchivedExercisesScreen(
                     },
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Unarchive")
+                    Text(stringResource(R.string.exercise_unarchive))
                 }
 
                 TextButton(
@@ -72,14 +74,14 @@ fun ArchivedExercisesScreen(
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Delete permanently")
+                    Text(stringResource(R.string.exercise_delete_permanently))
                 }
 
                 TextButton(
                     onClick = { viewModel.selectForUnarchive(null) },
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.common_cancel))
                 }
             }
         ) {
@@ -90,7 +92,7 @@ fun ArchivedExercisesScreen(
             )
 
             Text(
-                text = "Restoring makes it available for logging again. Your history was never removed.",
+                text = stringResource(R.string.exercise_restore_body),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -103,7 +105,7 @@ fun ArchivedExercisesScreen(
                 val id = exerciseToDelete!!
                 exerciseToDelete = null
                 viewModel.deleteExercise(id) {
-                    Toast.makeText(context, "Exercise and history deleted", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, R.string.exercise_deleted, Toast.LENGTH_SHORT).show()
                 }
             },
             onDismiss = { exerciseToDelete = null }
@@ -113,7 +115,7 @@ fun ArchivedExercisesScreen(
     val listState = rememberLazyListState()
 
     FullscreenScaffold(
-        title = "Archived exercises",
+        title = stringResource(R.string.exercise_archived_title),
         onBack = onBack,
         scrollState = listState,
         raisedOnScroll = false
@@ -131,18 +133,18 @@ fun ArchivedExercisesScreen(
             onExerciseClick = { viewModel.selectForUnarchive(it.id) },
             itemContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
             headerContainerColor = MaterialTheme.colorScheme.background,
-            searchPlaceholder = "Search archived exercises",
+            searchPlaceholder = stringResource(R.string.exercise_search_archived),
             header = {
                 ScreenIntro(
-                    title = "Hidden from logging and suggestions",
-                    description = "Your history is kept. Tap an exercise to restore or permanently delete it.",
+                    title = stringResource(R.string.exercise_hidden_title),
+                    description = stringResource(R.string.exercise_hidden_body),
                     modifier = Modifier.padding(top = 8.dp, bottom = 8.dp)
                 )
             },
             emptyContent = {
                 EmptyStatePlaceholder(
-                    title = "No archived exercises",
-                    subtitle = "Archived exercises will appear here.",
+                    title = stringResource(R.string.exercise_no_archived_title),
+                    subtitle = stringResource(R.string.exercise_no_archived_body),
                     icon = Icons.Outlined.Archive,
                     modifier = Modifier.fillMaxHeight()
                 )

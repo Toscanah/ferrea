@@ -1,3 +1,669 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Ferrea</string>
+    <string name="app_name" translatable="false">Ferrea</string>
+    <!-- The language these strings are in, so month and day names can match. -->
+    <string name="language_tag">en</string>
+
+    <!-- Progression status labels -->
+    <string name="label_first_session">FIRST SESSION</string>
+    <string name="label_new_target">NEW TARGET</string>
+    <string name="label_goal_reached">GOAL REACHED</string>
+    <string name="label_same_target">SAME TARGET</string>
+    <string name="label_at_ceiling">AT CEILING</string>
+
+    <!-- Progression lines: card, notification and Stats -->
+    <string name="prog_first_target">Target: any weight × %1$d</string>
+    <string name="prog_target">Target: %1$s</string>
+    <string name="prog_with_remaining">%1$s (%2$s remaining)</string>
+    <string name="prog_heavier_kept">Heavier weight kept · %1$s</string>
+    <string name="prog_best_target">Best: %1$s · Target: %2$s</string>
+    <string name="prog_short_of_last">%1$s short of last session · %2$s</string>
+    <string name="prog_as_long">Target: as long as you can</string>
+    <string name="prog_as_many">Target: as many as you can</string>
+    <string name="prog_cleared_next">Cleared %1$s · Next %2$s</string>
+    <string name="prog_ceiling">Target stays at %1$s</string>
+    <string name="prog_max_time">Max time</string>
+    <string name="prog_max_reps">Max reps</string>
+    <string name="prog_lighter_note">Last session was lighter, target kept</string>
+
+    <!-- Two-line list entries in Stats -->
+    <string name="prog_list_target">Target</string>
+    <string name="prog_list_from">%1$s to</string>
+    <string name="prog_list_to">to %1$s</string>
+    <string name="prog_list_at">at %1$s</string>
+    <string name="prog_list_left">%1$s left</string>
+    <string name="prog_list_at_ceiling">At ceiling</string>
+    <string name="prog_first_session">First session</string>
+
+    <!-- Sets, headers and exercise summaries -->
+    <string name="spoken_set">Set %1$d, %2$s</string>
+    <string name="spoken_warmup">warm-up, %1$s</string>
+    <string name="unit_kilograms">kilograms</string>
+    <string name="unit_pounds">pounds</string>
+    <string name="last_session_value">Last: %1$s</string>
+    <string name="any_weight_target">Any weight × %1$d</string>
+    <string name="summary_timed">Timed · up to %1$s</string>
+    <string name="summary_reps_only">Reps only</string>
+    <string name="summary_step">%1$s step</string>
+    <string name="summary_step_then">%1$s step, then %2$s from %3$s</string>
+    <string name="summary_step_varies">step varies by weight</string>
+
+    <!-- Log card -->
+    <string name="card_target">TARGET</string>
+    <string name="card_next">NEXT</string>
+    <string name="card_next_session">NEXT SESSION</string>
+    <string name="caption_lighter_kept">Last session was lighter, so the target stays.</string>
+    <string name="caption_lighter_sets">Lighter sets don\'t change your target.</string>
+    <string name="caption_cleared_now">Target cleared. Advance, repeat, or back-off.</string>
+    <string name="caption_same_next">Same target next session.</string>
+    <string name="caption_moves_up">Target cleared. Next session moves up.</string>
+
+    <!-- Dates and formats -->
+    <string name="day_today">Today</string>
+    <string name="day_yesterday">Yesterday</string>
+    <string name="option_system_default">System default</string>
+    <string name="date_format_dmy">DD/MM/YYYY</string>
+    <string name="date_format_mdy">MM/DD/YYYY</string>
+    <string name="date_format_ymd">YYYY-MM-DD</string>
+    <string name="time_format_12">12-hour</string>
+    <string name="time_format_24">24-hour</string>
+
+    <!-- Automatic backup intervals -->
+    <string name="backup_off">Off</string>
+    <string name="backup_daily">Every day</string>
+    <string name="backup_weekly">Every week</string>
+    <string name="backup_every_days">Every %1$d days</string>
+
+    <!-- Categories and equipment -->
+    <string name="category_chest">Chest</string>
+    <string name="category_back">Back</string>
+    <string name="category_legs">Legs</string>
+    <string name="category_shoulders">Shoulders</string>
+    <string name="category_arms">Arms</string>
+    <string name="category_core">Core</string>
+    <string name="category_other">Other</string>
+    <string name="equipment_machine">Machine</string>
+    <string name="equipment_smith_machine">Smith machine</string>
+    <string name="equipment_dumbbell">Dumbbell</string>
+    <string name="equipment_barbell">Barbell</string>
+    <string name="equipment_ez_bar">EZ bar</string>
+    <string name="equipment_kettlebell">Kettlebell</string>
+    <string name="equipment_cable">Cable</string>
+    <string name="equipment_resistance_band">Resistance band</string>
+    <string name="equipment_bodyweight">Bodyweight</string>
+    <string name="equipment_other">Other</string>
+
+    <!-- Overall trend ladder -->
+    <string name="trend_resting">Resting</string>
+    <string name="trend_building">Building baseline</string>
+    <string name="trend_decreasing">Decreasing</string>
+    <string name="trend_slight_decrease">Slight decrease</string>
+    <string name="trend_stable">Stable</string>
+    <string name="trend_increasing">Increasing</string>
+    <string name="trend_strong_progress">Strong progress</string>
+    <string name="trend_large_increase">Large increase</string>
+
+    <!-- Fallbacks -->
+    <string name="unknown_exercise">Unknown exercise</string>
+
+    <!-- Words used in several places -->
+    <string name="common_cancel">Cancel</string>
+    <string name="common_ok">OK</string>
+    <string name="common_undo">Undo</string>
+    <string name="common_save">Save</string>
+    <string name="common_done">Done</string>
+    <string name="common_dismiss">Dismiss</string>
+    <string name="common_decrease">Decrease</string>
+    <string name="common_increase">Increase</string>
+    <string name="common_menu">Menu</string>
+    <string name="common_more_options">More options</string>
+    <string name="common_enter_valid_weight">Enter a valid weight</string>
+    <string name="common_no_exercise_selected">No exercise selected</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_general">General</string>
+    <string name="settings_section_advanced">Advanced</string>
+    <string name="settings_language">Language</string>
+    <string name="language_english">English</string>
+    <string name="language_italian">Italiano</string>
+    <string name="settings_theme">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="settings_theme_colors">Theme colors</string>
+    <string name="settings_theme_colors_desc">System colors or a color you pick.</string>
+    <string name="theme_colors_custom">Custom</string>
+    <string name="settings_weight_unit">Weight unit</string>
+    <string name="unit_option_kg">Kilograms (kg)</string>
+    <string name="unit_option_lb">Pounds (lb)</string>
+    <string name="settings_date_format">Date format</string>
+    <string name="settings_time_format">Time format</string>
+    <string name="settings_notification">Active session notification</string>
+    <string name="settings_notification_desc">Shows a persistent notification with the target for the current exercise.</string>
+    <string name="settings_notification_what">Creates an ongoing notification that tracks your currently selected exercise in the Log tab.</string>
+    <string name="settings_notification_why">This allows you to see your next target weight and reps directly from your lock screen without opening the app.</string>
+    <string name="settings_notifications_blocked">Notifications are off for Ferrea. Tap to open system settings.</string>
+    <string name="explain_what">What it changes</string>
+    <string name="explain_why">Why it matters</string>
+    <string name="explain_when">When to change it</string>
+    <string name="explain_collapse">Collapse</string>
+    <string name="explain_expand">Expand</string>
+    <string name="settings_formula">1RM formula</string>
+    <string name="settings_formula_desc">Formula used for estimated 1RM and back-off weights.</string>
+    <string name="settings_formula_what">Selects the mathematical formula used to estimate your 1RM, personal records, and strength progression trends across the app.</string>
+    <string name="settings_formula_why">The formula does not alter your calculated next target weight or reps; it only controls how historical 1RM estimations are computed.</string>
+    <string name="settings_formula_when">Epley is the default and recommended for general lifting. Brzycki is ideal for low-rep powerlifting. Lander provides a linear scaling curve.</string>
+    <string name="formula_epley_details">Formula: Weight × (1 + Reps / 30)\nMost common model. Best suited to 1–10 reps.</string>
+    <string name="formula_brzycki_details">Formula: Weight × (36 / (37 - Reps))\nPopular in powerlifting. Gives a slightly more conservative estimate at higher rep ranges.</string>
+    <string name="formula_lander_details">Formula: (100 × Weight) / (101.3 - 2.6712 × Reps)\nLinear percentage drop-off model. Scales smoothly across heavy compound lifts.</string>
+    <string name="settings_plateau">Plateau threshold</string>
+    <string name="settings_plateau_desc">Sessions without progress before an exercise is marked stale.</string>
+    <string name="settings_plateau_what">Sets how many sessions without progress are needed before an exercise is marked stale.</string>
+    <string name="settings_plateau_why">Lower values react sooner; higher values avoid flagging short-term stagnation.</string>
+    <string name="settings_plateau_when">Increase it if stale status is flagged too quickly. Decrease it if stalled progress is detected too late.</string>
+    <string name="settings_spread">Lighter and heavier options</string>
+    <string name="settings_spread_desc">Weight steps shown around the target before your first set.</string>
+    <string name="settings_spread_what">Controls how many lighter and heavier weight steps are generated around the target weight on the exercise card.</string>
+    <string name="settings_spread_why">After your first set of a session, the card shows a back-off option instead.</string>
+    <string name="settings_spread_when">Keep the default unless you want more or fewer weight step options.</string>
+    <string name="settings_graph_depth">Graph depth</string>
+    <string name="settings_graph_depth_desc">How much workout history appears in Stats.</string>
+    <string name="settings_suggested_limit">Suggested exercise limit</string>
+    <string name="settings_suggested_limit_desc">Maximum exercises shown in recommendations.</string>
+    <string name="settings_reset">Reset advanced settings</string>
+    <string name="settings_reset_desc">Resets all advanced settings to their defaults.</string>
+    <string name="settings_reset_action">Reset</string>
+    <string name="settings_reset_title">Reset advanced settings?</string>
+    <string name="settings_reset_body">This will reset all settings in the Advanced section to their default values.</string>
+    <string name="settings_open_row">Open %1$s</string>
+
+    <!-- Theme colors sheet -->
+    <string name="color_neutral">Neutral</string>
+    <string name="color_blue">Blue</string>
+    <string name="color_green">Green</string>
+    <string name="color_purple">Purple</string>
+    <string name="color_orange">Orange</string>
+    <string name="color_red">Red</string>
+    <string name="colors_dynamic">System dynamic colors</string>
+    <string name="colors_dynamic_desc">Uses your wallpaper to generate colors (Android 12+)</string>
+    <string name="colors_dynamic_unavailable">Dynamic colors are only available on Android 12 and above.</string>
+    <string name="colors_accent">Accent color</string>
+    <string name="colors_custom_picker">Custom color picker</string>
+    <string name="colors_hue">Hue</string>
+    <string name="colors_saturation">Saturation</string>
+    <string name="colors_brightness">Brightness</string>
+
+    <!-- Navigation -->
+    <string name="nav_history">History</string>
+    <string name="nav_log">Log</string>
+    <string name="nav_stats">Stats</string>
+    <string name="sidebar_supporter">Supporter</string>
+    <string name="sidebar_library">Exercises library</string>
+    <string name="sidebar_guide">How Ferrea works</string>
+    <string name="sidebar_backup">Backup</string>
+    <string name="sidebar_support">Support Ferrea</string>
+    <string name="sidebar_about">About</string>
+    <string name="common_navigate_back">Navigate back</string>
+
+    <!-- Exercise lists, pickers and export sheet -->
+    <string name="list_selected">Selected</string>
+    <string name="list_all">All</string>
+    <string name="list_suggested">Suggested</string>
+    <string name="list_suggested_exercise">Suggested exercise</string>
+    <string name="list_search">Search exercises</string>
+    <string name="list_clear_search">Clear search</string>
+    <string name="list_no_match_title">No matching exercises</string>
+    <string name="list_no_match_body">Try adjusting your search or category filter.</string>
+    <string name="picker_none_title">No exercises found</string>
+    <string name="picker_none_search">Try adjusting your search query.</string>
+    <string name="picker_none_category">No exercises in this category.</string>
+    <string name="picker_create">Create exercise</string>
+    <string name="stepper_reps">REPS</string>
+    <string name="stepper_seconds">SECONDS</string>
+    <string name="stepper_weight">WEIGHT (%1$s)</string>
+    <string name="export_saved">Export saved</string>
+    <string name="export_failed">Couldn\'t save the export file</string>
+    <string name="export_copy_title">Copy JSON to clipboard</string>
+    <string name="export_copy_desc">Copies plain JSON text, ready to paste.</string>
+    <string name="export_copied">JSON copied to clipboard</string>
+    <string name="export_file_title">Save as .json file</string>
+    <string name="export_file_desc">Saves a .json file to your device storage or cloud.</string>
+
+    <!-- Log screen -->
+    <string name="log_title">Log a set</string>
+    <string name="log_first_title">Log your first set</string>
+    <string name="log_pick_title">Pick an exercise</string>
+    <string name="log_first_body">Pick an exercise below to begin.</string>
+    <string name="log_pick_body">Choose one to start logging.</string>
+    <string name="log_suggested_today">Suggested for today</string>
+    <string name="log_target_cleared">Target cleared</string>
+    <string name="log_select_exercise">Select an exercise</string>
+    <string name="log_rest_timer">Rest timer</string>
+    <string name="log_since_last_set">since last set</string>
+    <string name="log_planned_progress">%1$s, %2$d planned</string>
+    <string name="log_set_number">Set %1$d</string>
+    <string name="log_scroll_top">Scroll to top</string>
+    <string name="log_scroll_bottom">Scroll to bottom</string>
+    <string name="log_clear_exercise">Clear exercise</string>
+    <string name="log_warmup_hint">Tap to log a set as a warm-up</string>
+    <string name="common_warmup_set">Warm-up set</string>
+    <string name="log_button_set">Log set</string>
+    <string name="log_button_warmup">Log warm-up</string>
+    <string name="log_warmup">Warm-up</string>
+
+    <!-- Target card -->
+    <string name="card_new_exercise">NEW EXERCISE</string>
+    <string name="card_as_long">As long as you can</string>
+    <string name="card_as_many">As many as you can</string>
+    <string name="card_first_timed">Your longest hold today sets the target.</string>
+    <string name="card_first_reps">Your best set today sets the target.</string>
+    <string name="card_first_weight">Your heaviest set today sets the target.</string>
+    <string name="card_done_goal">SESSION DONE · GOAL REACHED</string>
+    <string name="card_goal_value">GOAL REACHED · %1$s</string>
+    <string name="card_done">SESSION DONE</string>
+    <string name="card_show_recent">Show recent sessions</string>
+    <string name="card_spoken_cleared_weight">Cleared %1$s %2$s for %3$s. Next %4$s %2$s for %3$s.</string>
+    <string name="card_unlocked">Progression unlocked for next session.</string>
+    <string name="card_spoken_cleared">Cleared %1$s. Next %2$s.</string>
+    <string name="card_last_best">Last session best: %1$s.</string>
+    <string name="card_to_go">%1$s to go.</string>
+    <string name="card_stays_ceiling">The target stays at the ceiling.</string>
+    <string name="card_lighter">LIGHTER</string>
+    <string name="card_heavier">HEAVIER</string>
+    <string name="card_backoff">BACK-OFF</string>
+    <string name="card_spoken_backoff">Back-off: %1$s %2$s for %3$s</string>
+    <string name="sheet_last_session">Last session</string>
+    <string name="sheet_last_session_count">Last session (%1$s)</string>
+    <string name="sheet_no_previous_title">No previous sessions</string>
+    <string name="sheet_no_previous_body">No previous session yet for this exercise.</string>
+
+    <!-- Notification -->
+    <string name="notif_active">Active</string>
+    <string name="notif_active_workout">Active workout</string>
+    <string name="notif_in_progress">Session in progress</string>
+    <string name="notif_channel_name">Active session</string>
+    <string name="notif_channel_desc">Your current exercise, next target and rest timer.</string>
+
+    <!-- History -->
+    <string name="history_add_set">Add set</string>
+    <string name="history_empty_title">No sets recorded</string>
+    <string name="history_empty_body">No workout sets logged for this date.</string>
+    <string name="history_targets_cleared">Targets cleared</string>
+    <string name="history_same_target">Same target</string>
+    <string name="history_export_title">Export workout session</string>
+    <string name="history_today_overview">TODAY\'S OVERVIEW</string>
+    <string name="history_session_overview">SESSION OVERVIEW</string>
+    <string name="history_session_number">SESSION %1$d</string>
+    <string name="history_pick_date">Pick a date</string>
+    <string name="history_jump_today">Jump to today</string>
+    <string name="history_export">Export session data</string>
+    <string name="history_edit_set_number">Edit set %1$d</string>
+    <string name="history_time_too_short">Time must be at least 1 second</string>
+    <string name="history_reps_too_few">Reps must be at least 1</string>
+    <string name="history_delete_set">Delete set</string>
+    <string name="history_starts_new_session">More than 4 hours from other sets, so this starts a new session.</string>
+    <string name="history_joins_sessions">Within 4 hours of sets on both sides, so this joins two sessions.</string>
+    <string name="history_session_rule">Sets within 4 hours of each other form one session.</string>
+    <string name="history_time">Time</string>
+    <string name="history_logged_at">Logged at %1$s</string>
+    <string name="history_position">Position</string>
+    <string name="history_position_hint">Tap a plus to place the set among the day\'s sets.</string>
+    <string name="history_place_before">Place before %1$s</string>
+    <string name="history_place_after">Place after %1$s</string>
+    <string name="history_target_cleared">Target cleared</string>
+    <string name="history_more_for">More options for %1$s</string>
+    <string name="history_delete_sets">Delete sets</string>
+    <string name="history_tap_to_edit">%1$s, tap to edit</string>
+    <string name="history_add_set_to">Add set to %1$s</string>
+
+    <!-- Exercise editor and library -->
+    <string name="exercise_add">Add exercise</string>
+    <string name="exercise_edit">Edit exercise</string>
+    <string name="exercise_created">Exercise created</string>
+    <string name="exercise_saved">Exercise saved</string>
+    <string name="exercise_save">Save exercise</string>
+    <string name="exercise_archive">Archive exercise</string>
+    <string name="exercise_delete_with_history">Delete exercise and history</string>
+    <string name="exercise_deleted">Exercise and history deleted</string>
+    <string name="exercise_archived">Exercise archived</string>
+    <string name="exercise_archived_title">Archived exercises</string>
+    <string name="exercise_none_title">No exercises yet</string>
+    <string name="exercise_none_body">Tap + to create your first exercise.</string>
+    <string name="exercise_unarchive">Unarchive</string>
+    <string name="exercise_delete_permanently">Delete permanently</string>
+    <string name="exercise_restore_body">Restoring makes it available for logging again. Your history was never removed.</string>
+    <string name="exercise_search_archived">Search archived exercises</string>
+    <string name="exercise_hidden_title">Hidden from logging and suggestions</string>
+    <string name="exercise_hidden_body">Your history is kept. Tap an exercise to restore or permanently delete it.</string>
+    <string name="exercise_no_archived_title">No archived exercises</string>
+    <string name="exercise_no_archived_body">Archived exercises will appear here.</string>
+    <string name="exercise_delete_title">Delete exercise and history?</string>
+    <string name="exercise_delete_body">This action cannot be undone. This will permanently delete this exercise and all of its associated workout sets from your history.</string>
+    <string name="mode_weight_reps">Weight &amp; reps</string>
+    <string name="mode_reps_only">Reps only</string>
+    <string name="mode_timed">Timed</string>
+    <string name="mode_switch_note">Switching mode doesn\'t change logged sets.</string>
+    <string name="mode_timed_help">For holds such as a plank. Your next target is last session\'s best time plus %1$d seconds.</string>
+    <string name="mode_reps_help">For exercises without weight. Your next target will automatically be last session\'s best reps + 1.</string>
+    <string name="mode_weight_help">For standard weighted exercises. Your next target weight is calculated based on cleared sets. Log dumbbells per hand or as a total, and keep it the same.</string>
+    <string name="exercise_name">Exercise name</string>
+    <string name="exercise_category">Category</string>
+    <string name="exercise_equipment">Equipment</string>
+    <string name="exercise_planned_sets">Planned sets (optional)</string>
+    <string name="exercise_planned_help">Shown as a reminder while you log. It never changes your targets.</string>
+    <string name="exercise_time_ceiling">Time ceiling (seconds)</string>
+    <string name="exercise_time_ceiling_help">Target stops increasing at this time (default %1$d seconds)</string>
+    <string name="exercise_rep_ceiling">Rep ceiling</string>
+    <string name="exercise_rep_ceiling_help">Target stops increasing at this value (default 20)</string>
+    <string name="exercise_target_reps">Target reps</string>
+    <string name="exercise_target_help">Low targets add weight more often. High targets build reps first.</string>
+
+    <!-- Validation -->
+    <string name="error_range">Range %1$d to %2$d</string>
+    <string name="error_range_seconds">Range %1$d to %2$d seconds</string>
+    <string name="error_name">Enter an exercise name</string>
+    <string name="error_reps">Enter a positive number of reps</string>
+    <string name="error_weight_step">Enter a positive weight step</string>
+    <string name="error_weight">Enter a positive weight</string>
+    <string name="error_step">Enter a positive step</string>
+    <string name="error_duplicate_threshold">Duplicate weight threshold</string>
+
+    <!-- Weight step tiers -->
+    <string name="tiers_standard_jump">Standard jump: %1$s</string>
+    <string name="tiers_base_step">Base weight step (%1$s)</string>
+    <string name="tiers_open">Weight step tiers</string>
+    <string name="tiers_title">Step changes</string>
+    <string name="tiers_help">Use this when your equipment changes jump size, e.g. %1$s up to %2$s, then %3$s.</string>
+    <string name="tiers_preview">Scale preview</string>
+    <string name="tiers_change_number">Step change %1$d</string>
+    <string name="tiers_remove">Remove step tier</string>
+    <string name="tiers_from">From (%1$s)</string>
+    <string name="tiers_step">Step (%1$s)</string>
+    <string name="tiers_add">Add step change</string>
+    <string name="tiers_up_to">" up to %1$s, then %2$s"</string>
+
+    <!-- Backup and import -->
+    <string name="backup_export_cannot_open">Export error: cannot open file</string>
+    <string name="backup_completed">Backup completed</string>
+    <string name="backup_export_error">Export error</string>
+    <string name="backup_import_cannot_open">Import error: cannot open file</string>
+    <string name="backup_import_done">Import completed: %1$s</string>
+    <string name="backup_import_done_skipped">Import completed: %1$s, %2$d skipped</string>
+    <string name="backup_import_no_exercises">Import error: no exercises found</string>
+    <string name="backup_import_invalid">Import error: invalid format</string>
+    <string name="backup_import_too_new">This backup was created by a newer version of Ferrea</string>
+    <string name="backup_import_error">Import error</string>
+    <string name="strong_not_export">This file is not a Strong export</string>
+    <string name="strong_no_sets">No sets found in this file</string>
+    <string name="backup_working">Working on your backup</string>
+    <string name="backup_files_title">Backup files</string>
+    <string name="backup_files_body">They hold your exercises and sets. Weights are saved in kg. Settings are not included.</string>
+    <string name="backup_your_data">Your data</string>
+    <string name="backup_export_title">Export data</string>
+    <string name="backup_export_desc">Saves a backup file to your device.</string>
+    <string name="backup_import_title">Import data</string>
+    <string name="backup_import_desc">Replaces all logged sets with the ones in the file.</string>
+    <string name="backup_auto">Automatic backup</string>
+    <string name="backup_frequency">Frequency</string>
+    <string name="backup_frequency_desc">Saves a backup file in your folder when you leave the app.</string>
+    <string name="backup_folder">Backup folder</string>
+    <string name="backup_folder_failed">The last backup failed. Choose the folder again.</string>
+    <string name="backup_folder_choose">Choose where the backups are saved. The last 7 are kept.</string>
+    <string name="backup_folder_unreadable">This folder can no longer be read. Choose it again.</string>
+    <string name="backup_folder_empty">Saves to %1$s. No backup yet.</string>
+    <string name="backup_folder_last">Saves to %1$s. Last backup: %2$s.</string>
+    <string name="backup_other_apps">Import from other apps</string>
+    <string name="backup_strong_desc">Adds sets from a Strong CSV export. Your logged sets stay.</string>
+    <string name="strong_title">Import from Strong</string>
+    <string name="strong_import_action">Import %1$s</string>
+    <string name="strong_nothing_new">Nothing new to import</string>
+    <string name="strong_summary">%1$s in %2$s.</string>
+    <string name="strong_unit">Weight unit in the file</string>
+    <string name="strong_unit_help">Strong\'s export does not say which unit it used. Weights are saved in kg.</string>
+    <string name="strong_exercises">Exercises</string>
+    <string name="strong_added_as">Added as %1$s. %2$s.</string>
+    <string name="strong_matches">Matches %1$s. %2$s.</string>
+    <string name="strong_skipped">%1$s skipped: timed, assisted or empty sets.</string>
+    <string name="strong_duplicates">%1$s already in Ferrea, not added again.</string>
+
+    <!-- About -->
+    <string name="about_app">App</string>
+    <string name="about_version">Version</string>
+    <string name="about_contact_privacy">Contact and privacy</string>
+    <string name="about_email">Email</string>
+    <string name="about_privacy">Privacy policy</string>
+    <string name="about_licenses">Open-source licenses</string>
+
+    <!-- Support -->
+    <string name="support_thanks">Thank you</string>
+    <string name="support_free">Free, with no ads and no tracking</string>
+    <string name="support_thanks_body">You are a Ferrea supporter. Your support helps keep this app free and actively developed.</string>
+    <string name="support_free_body">Everything in the app stays free. A tip is optional and adds a supporter badge, nothing else.</string>
+    <string name="support_tips">Tips</string>
+    <string name="support_unavailable">Tips aren\'t available right now.</string>
+    <string name="tip_warmup_title">Warm-up</string>
+    <string name="tip_warmup_desc">Every program starts light.</string>
+    <string name="tip_working_title">Working set</string>
+    <string name="tip_working_desc">The set that does the work.</string>
+    <string name="tip_top_title">Top set</string>
+    <string name="tip_top_desc">The heaviest one of the day.</string>
+    <string name="support_tipped">Tipped</string>
+
+    <!-- Welcome guide -->
+    <string name="welcome_page">Page %1$d of %2$d</string>
+    <string name="welcome_back">Back</string>
+    <string name="welcome_next">Next</string>
+    <string name="welcome_start">Get started</string>
+    <string name="welcome_intro_title">Hit the target, add weight</string>
+    <string name="welcome_target_title">Reading your target</string>
+    <string name="welcome_target_body">Cleared %1$s × %2$d? The target moves to %3$s. Going again today or next session both work.\n\nBefore your first set, LIGHTER and HEAVIER show equivalent options if the equipment is taken. After it, you get a back-off suggestion instead. Ferrea suggests, you decide.</string>
+    <string name="welcome_where_title">Where things are</string>
+    <string name="welcome_where_body">Log, History and Stats are the three tabs. The sidebar holds your exercises library and Settings (units, date format).\n\nThere\'s no start button: sets logged within a few hours of each other count as one session.\n\nYou can reread this guide anytime from \'How Ferrea works\' in the sidebar.</string>
+    <string name="welcome_intro_body">Each exercise has a rep target. Reach it with your heaviest set and your target weight goes up. Miss it and you stay at the same weight until you get there. Lighter back-off sets never change your target, and neither does a heavy single: it stays in your History and records.</string>
+
+    <!-- Stats -->
+    <string name="stats_export">Export stats</string>
+    <string name="stats_overview">Overview</string>
+    <string name="stats_by_exercise">By exercise</string>
+    <string name="stats_empty_title">No stats yet</string>
+    <string name="stats_empty_body">Stats appear after you log your first set.</string>
+    <string name="stats_typical_lift">Typical lift</string>
+    <string name="stats_support_title">Ferrea is free and built by one person</string>
+    <string name="stats_support_body">Tips are optional and help it keep going.</string>
+    <string name="stats_totals">Totals</string>
+    <string name="stats_consistency">Consistency</string>
+    <string name="stats_new_targets">New targets</string>
+    <string name="stats_same_target">Same target</string>
+    <string name="stats_tonnage">Lifetime tonnage</string>
+    <string name="stats_ready_intro">Ready for a new target.</string>
+    <string name="stats_more_reps_intro">More reps needed before the next target.</string>
+    <string name="stats_sort_list">Sort list</string>
+    <string name="stats_sort_lifts">Sort lifts</string>
+    <string name="stats_sort">Sort</string>
+    <string name="stats_no_exercises">No exercises</string>
+    <string name="stats_ready_empty">Exercises logged in the last %1$d days that reached their target appear here.</string>
+    <string name="stats_building_empty">Exercises logged in the last %1$d days that are working toward their target appear here.</string>
+
+    <!-- Tonnage ranking -->
+    <string name="tonnage_title">Tonnage ranking</string>
+    <string name="tonnage_empty_title">No tonnage yet</string>
+    <string name="tonnage_empty_body">The ranking appears after you log a set.</string>
+    <string name="tonnage_lifted">%1$s lifted so far</string>
+    <string name="tonnage_about">About %1$s.</string>
+    <string name="tonnage_suvs">%1$s standard SUVs</string>
+    <string name="tonnage_buses">%1$s school buses</string>
+    <string name="tonnage_trucks">%1$s loaded semi-trucks</string>
+    <string name="tonnage_whales">%1$s blue whales</string>
+    <string name="tonnage_towers">%1$s Eiffel Towers</string>
+
+    <!-- Consistency grid -->
+    <string name="consistency_range">%1$s to %2$s</string>
+    <string name="consistency_spoken">%1$s from %2$s, %3$d with a target cleared</string>
+    <string name="consistency_per_week">" · %1$s a week"</string>
+    <string name="consistency_earlier">Earlier weeks</string>
+    <string name="consistency_now">Now</string>
+    <string name="consistency_later">Later weeks</string>
+    <string name="consistency_none">No targets</string>
+    <string name="consistency_some">Some targets</string>
+    <string name="consistency_most">Half or more</string>
+
+    <!-- Typical lift curve -->
+    <string name="strength_up">up %1$d percent</string>
+    <string name="strength_down">down %1$d percent</string>
+    <string name="strength_flat">no change</string>
+    <string name="strength_range_all">All</string>
+    <string name="strength_range_six_months">6 months</string>
+    <string name="strength_range_weeks">%1$d weeks</string>
+    <string name="strength_same_reps">weight for the same reps</string>
+    <string name="strength_pending">Appears after %1$d weeks of sets with at least %2$d lifts.</string>
+    <string name="strength_pause_spoken">, no sets logged between %1$s and %2$s</string>
+    <string name="strength_chart_spoken">Typical lift curve, %1$s from %2$s to %3$s, lowest %4$s, highest %5$s, latest %6$s%7$s</string>
+    <string name="strength_not_enough_title">Not enough sets yet</string>
+    <string name="strength_not_enough_body">The curve needs %1$d weeks and %2$d lifts.</string>
+    <string name="strength_lifts">Lifts</string>
+    <string name="strength_how">How it is estimated</string>
+    <string name="strength_rows_help">Each row goes from your best set in the first %1$d weeks to your best in the latest %1$d. The current week joins when it ends.</string>
+    <string name="strength_since">%1$s since %2$s</string>
+    <string name="strength_same_weight">For the same reps, the weight is about the same as then.</string>
+    <string name="strength_example">For the same reps, %1$s then is about %2$s now.</string>
+    <string name="strength_from_to">from %1$s to %2$s</string>
+    <string name="strength_method_sessions">Each session counts as its best set, as an estimated 1RM. Each lift is compared only with itself, and unusual sessions count less.</string>
+    <string name="strength_method_points">One point for each finished week since your first sets. After a change of nearly every exercise, the line starts again from there.</string>
+    <string name="strength_method_range">A shorter range is the same line, counted from its first week.</string>
+    <string name="strength_method_pause">No sets were logged between %1$s and %2$s.</string>
+
+    <!-- By exercise -->
+    <string name="exstats_empty_select">Select an exercise above to view status and progression insights.</string>
+    <string name="exstats_no_sets_title">No sets yet</string>
+    <string name="exstats_no_sets_body">Status and progress appear after you log a set of this exercise.</string>
+    <string name="exstats_status">Status</string>
+    <string name="exstats_progression">Progression</string>
+    <string name="exstats_performance">Performance tracking</string>
+    <string name="exstats_alltime_value">All-time max: %1$s</string>
+    <string name="exstats_on_date">On %1$s</string>
+    <string name="exstats_best_recent_time">Best recent time</string>
+    <string name="exstats_best_recent_reps">Best recent reps</string>
+    <string name="exstats_best_recent_weight">Best recent weight</string>
+    <string name="exstats_last_best_time">Last best time</string>
+    <string name="exstats_last_best_reps">Last best reps</string>
+    <string name="exstats_last_best_weight">Last best weight</string>
+    <string name="status_new_target">New target</string>
+    <string name="status_same_target">Same target</string>
+    <string name="status_next_target">Next target</string>
+    <string name="status_cleared_today">Cleared today.</string>
+    <string name="status_any_weight">With any weight.</string>
+    <string name="status_lighter">Last session was lighter.</string>
+    <string name="exstats_plateau">Plateau</string>
+    <string name="exstats_stale_title">Stale sessions (%1$d)</string>
+    <string name="exstats_from">From %1$s</string>
+    <string name="exstats_est_1rm">Est. 1RM</string>
+    <string name="exstats_days_since_pr">Days since last PR</string>
+
+    <!-- Progression graph -->
+    <string name="metric_1rm">1RM</string>
+    <string name="metric_max_weight">Max weight</string>
+    <string name="metric_volume">Volume</string>
+    <string name="metric_best_reps">Best reps</string>
+    <string name="metric_total_reps">Total reps</string>
+    <string name="metric_best_time">Best time</string>
+    <string name="metric_total_time">Total time</string>
+    <string name="graph_title">Progression trend</string>
+    <string name="graph_unit_seconds">seconds</string>
+    <string name="graph_unit_reps">reps</string>
+    <string name="graph_spoken">%1$s trend, %2$s, %3$d cleared the target, from %4$s to %5$s %6$s, latest %7$s %6$s</string>
+    <string name="graph_empty_title">No data to display</string>
+    <string name="graph_empty_none">Log working sets to track progression over time.</string>
+    <string name="graph_empty_low_rep">These sessions have only low-rep sets.</string>
+    <string name="graph_cleared">Target cleared</string>
+    <string name="graph_same">Same target</string>
+    <string name="graph_low_rep">Low-rep set</string>
+    <string name="tooltip_est_1rm">Est. 1RM: %1$s</string>
+    <string name="tooltip_with_low_rep">%1$s · Low-rep set</string>
+    <string name="tooltip_no_weighted">No valid weighted set</string>
+    <string name="tooltip_max">Max: %1$s</string>
+    <string name="tooltip_working_only">Working sets only · Heaviest: %1$s</string>
+    <string name="tooltip_heaviest">Heaviest set of the session</string>
+    <string name="tooltip_max_weight">Max weight: %1$s</string>
+    <string name="tooltip_volume">Vol: %1$s</string>
+    <string name="tooltip_reps_across">%1$s across %2$s</string>
+    <string name="tooltip_best">Best: %1$s</string>
+    <string name="tooltip_longest_hold">Longest hold of the session</string>
+    <string name="tooltip_most_reps">Most reps in a single set</string>
+    <string name="tooltip_total">Total: %1$s</string>
+    <string name="tooltip_across">Across %1$s</string>
+
+    <!-- Counts -->
+    <plurals name="reps">
+        <item quantity="one">%d rep</item>
+        <item quantity="other">%d reps</item>
+    </plurals>
+    <plurals name="reps_spoken">
+        <item quantity="one">%d rep</item>
+        <item quantity="other">%d reps</item>
+    </plurals>
+    <plurals name="seconds">
+        <item quantity="one">%d second</item>
+        <item quantity="other">%d seconds</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+    <plurals name="sets">
+        <item quantity="one">%d set</item>
+        <item quantity="other">%d sets</item>
+    </plurals>
+    <plurals name="sessions">
+        <item quantity="one">%d session</item>
+        <item quantity="other">%d sessions</item>
+    </plurals>
+    <plurals name="steps">
+        <item quantity="one">%d step</item>
+        <item quantity="other">%d steps</item>
+    </plurals>
+    <plurals name="exercises">
+        <item quantity="one">%d exercise</item>
+        <item quantity="other">%d exercises</item>
+    </plurals>
+    <plurals name="workouts">
+        <item quantity="one">%d workout</item>
+        <item quantity="other">%d workouts</item>
+    </plurals>
+    <plurals name="training_days">
+        <item quantity="one">%d training day</item>
+        <item quantity="other">%d training days</item>
+    </plurals>
+    <plurals name="weeks">
+        <item quantity="one">%d week</item>
+        <item quantity="other">%d weeks</item>
+    </plurals>
+    <plurals name="rows">
+        <item quantity="one">%d row</item>
+        <item quantity="other">%d rows</item>
+    </plurals>
+    <plurals name="lifts">
+        <item quantity="one">%d lift</item>
+        <item quantity="other">%d lifts</item>
+    </plurals>
+    <plurals name="sets_deleted">
+        <item quantity="one">Set deleted</item>
+        <item quantity="other">%d sets deleted</item>
+    </plurals>
+    <plurals name="lifts_up">
+        <item quantity="one">%1$d of %2$d is up since %3$s.</item>
+        <item quantity="other">%1$d of %2$d are up since %3$s.</item>
+    </plurals>
+    <plurals name="other_lifts_none">
+        <item quantity="one">%d lift counts toward the curve. None were logged in both periods.</item>
+        <item quantity="other">%d lifts count toward the curve. None were logged in both periods.</item>
+    </plurals>
+    <plurals name="other_lifts_more">
+        <item quantity="one">%d more counts toward the curve but was not logged in both periods.</item>
+        <item quantity="other">%d more count toward the curve but were not logged in both periods.</item>
+    </plurals>
+    <plurals name="sessions_without_progress">
+        <item quantity="one">session without progress</item>
+        <item quantity="other">sessions without progress</item>
+    </plurals>
 </resources>

@@ -36,6 +36,8 @@ import com.ghisa.core.ui.components.rows.SegmentedRowPosition
 import com.ghisa.core.ui.components.rows.SegmentedRowSurface
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import androidx.compose.ui.res.stringResource
+import com.ghisa.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -87,7 +89,7 @@ fun BackupScreen(
             onDismissRequest = { },
             confirmButton = { },
             title = {
-                Text("Working on your backup", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.backup_working), style = MaterialTheme.typography.titleMedium)
             },
             text = {
                 Column(
@@ -102,7 +104,7 @@ fun BackupScreen(
     }
 
     FullscreenScaffold(
-        title = "Backup",
+        title = stringResource(R.string.sidebar_backup),
         onBack = onBack,
         scrollState = scrollState
     ) { bottomInset ->
@@ -115,11 +117,11 @@ fun BackupScreen(
             verticalArrangement = Arrangement.spacedBy(AppSpacing.RowGap)
         ) {
             ScreenIntro(
-                title = "Backup files",
-                description = "They hold your exercises and sets. Weights are saved in kg. Settings are not included."
+                title = stringResource(R.string.backup_files_title),
+                description = stringResource(R.string.backup_files_body)
             )
 
-            SectionHeader(title = "Your data")
+            SectionHeader(title = stringResource(R.string.backup_your_data))
 
             SegmentedRowSurface(
                 position = SegmentedRowPosition.FIRST,
@@ -129,8 +131,8 @@ fun BackupScreen(
                 }
             ) {
                 SegmentedRowContent(
-                    title = "Export data",
-                    description = "Saves a backup file to your device."
+                    title = stringResource(R.string.backup_export_title),
+                    description = stringResource(R.string.backup_export_desc)
                 )
             }
 
@@ -139,16 +141,16 @@ fun BackupScreen(
                 onClick = { importLauncher.launch(arrayOf("application/json")) }
             ) {
                 SegmentedRowContent(
-                    title = "Import data",
-                    description = "Replaces all logged sets with the ones in the file."
+                    title = stringResource(R.string.backup_import_title),
+                    description = stringResource(R.string.backup_import_desc)
                 )
             }
 
-            SectionHeader(title = "Automatic backup")
+            SectionHeader(title = stringResource(R.string.backup_auto))
 
             SettingDropdownRow(
-                title = "Frequency",
-                description = "Saves a backup file in your folder when you leave the app.",
+                title = stringResource(R.string.backup_frequency),
+                description = stringResource(R.string.backup_frequency_desc),
                 selectedOption = AutoBackupSchedule.intervalLabel(autoBackup.intervalDays),
                 options = AutoBackupSchedule.IntervalOptionsDays,
                 labelForOption = AutoBackupSchedule::intervalLabel,
@@ -157,24 +159,25 @@ fun BackupScreen(
             )
 
             val dateFormatter = LocalAppDateFormatter.current
+            val folderName = autoBackup.folderName
             SegmentedRowSurface(
                 position = SegmentedRowPosition.LAST,
                 onClick = { folderLauncher.launch(null) }
             ) {
                 SegmentedRowContent(
-                    title = "Backup folder",
+                    title = stringResource(R.string.backup_folder),
                     description = when {
-                        autoBackup.failed -> "The last backup failed. Choose the folder again."
-                        !autoBackup.hasFolder -> "Choose where the backups are saved. The last 7 are kept."
-                        autoBackup.folderName == null -> "This folder can no longer be read. Choose it again."
-                        autoBackup.lastBackupAt == 0L -> "Saves to ${autoBackup.folderName}. No backup yet."
-                        else -> "Saves to ${autoBackup.folderName}. Last backup: ${dateFormatter.dateTime(autoBackup.lastBackupAt)}."
+                        autoBackup.failed -> stringResource(R.string.backup_folder_failed)
+                        !autoBackup.hasFolder -> stringResource(R.string.backup_folder_choose)
+                        folderName == null -> stringResource(R.string.backup_folder_unreadable)
+                        autoBackup.lastBackupAt == 0L -> stringResource(R.string.backup_folder_empty, folderName)
+                        else -> stringResource(R.string.backup_folder_last, folderName, dateFormatter.dateTime(autoBackup.lastBackupAt))
                     }
                 )
             }
 
             // One row per supported app, so another app is one more row here.
-            SectionHeader(title = "Import from other apps")
+            SectionHeader(title = stringResource(R.string.backup_other_apps))
 
             SegmentedRowSurface(
                 position = SegmentedRowPosition.SINGLE,
@@ -183,7 +186,7 @@ fun BackupScreen(
             ) {
                 SegmentedRowContent(
                     title = "Strong",
-                    description = "Adds sets from a Strong CSV export. Your logged sets stay."
+                    description = stringResource(R.string.backup_strong_desc)
                 )
             }
         }

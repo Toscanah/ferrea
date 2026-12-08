@@ -12,6 +12,8 @@ import android.os.IBinder
 import android.util.Log
 import androidx.core.app.ServiceCompat
 import dagger.hilt.android.AndroidEntryPoint
+import com.ghisa.R
+import com.ghisa.core.locale.appString
 
 /*
  * Using specialUse type for the Foreground Service because this app does not read
@@ -105,8 +107,8 @@ class WorkoutForegroundService : Service() {
 
         when (intent.action) {
             ACTION_START, ACTION_UPDATE -> {
-                val exerciseName = intent.getStringExtra(EXTRA_EXERCISE_NAME) ?: "Active workout"
-                val targetText = intent.getStringExtra(EXTRA_TARGET_TEXT) ?: "Session in progress"
+                val exerciseName = intent.getStringExtra(EXTRA_EXERCISE_NAME) ?: appString(R.string.notif_active_workout)
+                val targetText = intent.getStringExtra(EXTRA_TARGET_TEXT) ?: appString(R.string.notif_in_progress)
                 val progress = intent.getIntExtra(EXTRA_PROGRESS, 0)
                 val maxProgress = intent.getIntExtra(EXTRA_MAX_PROGRESS, 0)
                 val targetReps = intent.getIntExtra(EXTRA_TARGET_REPS, 0)

@@ -1,10 +1,15 @@
 package com.ghisa.domain.formatter
 
+import com.ghisa.useEnglishText
+import com.ghisa.domain.text.Count
 import com.ghisa.domain.units.UnitSystem
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class GhisaGrammarFormatterTest {
+    init {
+        useEnglishText()
+    }
 
     @Test
     fun `reps use the singular for one`() {
@@ -15,9 +20,9 @@ class GhisaGrammarFormatterTest {
 
     @Test
     fun `counts use the singular for one`() {
-        assertEquals("1 set", GhisaGrammarFormatter.formatCount(1, "set"))
-        assertEquals("3 sets", GhisaGrammarFormatter.formatCount(3, "set"))
-        assertEquals("1 session", GhisaGrammarFormatter.formatCount(1, "session"))
+        assertEquals("1 set", GhisaGrammarFormatter.formatCount(1, Count.SETS))
+        assertEquals("3 sets", GhisaGrammarFormatter.formatCount(3, Count.SETS))
+        assertEquals("1 session", GhisaGrammarFormatter.formatCount(1, Count.SESSIONS))
     }
 
     @Test

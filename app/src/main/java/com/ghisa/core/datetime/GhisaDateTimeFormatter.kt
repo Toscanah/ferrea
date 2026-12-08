@@ -11,6 +11,9 @@ import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.Locale
+import com.ghisa.core.locale.AppLocale
+import com.ghisa.domain.text.Words
+import com.ghisa.domain.text.Phrase
 
 class AppDateFormatter(
     val dateFormat: DateFormatOption = DateFormatOption.SYSTEM,
@@ -18,8 +21,22 @@ class AppDateFormatter(
     val zoneId: ZoneId = ZoneId.systemDefault(),
     val locale: Locale = Locale.getDefault(),
     val is24HourSystem: Boolean = false,
-    private val patternProvider: ((skeleton: String, locale: Locale) -> String?)? = null
+    private val patternProvider: ((skeleton: String, locale: Locale) -> String?)? = null,
+    /**
+     * The phone's locale, which decides the date order on "System". [locale] is the app language and
+     * only supplies the month and day names.
+     */
+    val regionLocale: Locale = locale
 ) {
+    // With the app in another language than the phone, the phone's own patterns would bring its
+    // words along, so only its day, month and year order is borrowed.
+    private val wordedDateFormat: DateFormatOption =
+        if (dateFormat == DateFormatOption.SYSTEM && regionLocale.language != locale.language) {
+            dateOrderOf(getBestPattern("yMd", "dd/MM/yyyy", regionLocale))
+        } else {
+            dateFormat
+        }
+
     private val dateDtf: DateTimeFormatter = buildDateDtf()
     private val dateLongDtf: DateTimeFormatter = buildDateLongDtf()
     private val dateShortDtf: DateTimeFormatter = buildDateShortDtf()
@@ -27,10 +44,10 @@ class AppDateFormatter(
     private val monthShortDtf: DateTimeFormatter = DateTimeFormatter.ofPattern("MMM", locale).withZone(zoneId)
     private val timeDtf: DateTimeFormatter = buildTimeDtf()
 
-    private fun getBestPattern(skeleton: String, fallbackPattern: String): String {
-        return patternProvider?.invoke(skeleton, locale)
+    private fun getBestPattern(skeleton: String, fallbackPattern: String, forLocale: Locale = locale): String {
+        return patternProvider?.invoke(skeleton, forLocale)
             ?: runCatching {
-                android.text.format.DateFormat.getBestDateTimePattern(locale, skeleton)
+                android.text.format.DateFormat.getBestDateTimePattern(forLocale, skeleton)
             }.getOrNull()?.takeIf { it.isNotBlank() }
             ?: fallbackPattern
     }
@@ -40,13 +57,13 @@ class AppDateFormatter(
             DateFormatOption.DMY -> "dd/MM/yyyy"
             DateFormatOption.MDY -> "MM/dd/yyyy"
             DateFormatOption.YMD -> "yyyy-MM-dd"
-            DateFormatOption.SYSTEM -> getBestPattern("yMd", "dd/MM/yyyy")
+            DateFormatOption.SYSTEM -> getBestPattern("yMd", "dd/MM/yyyy", regionLocale)
         }
         return DateTimeFormatter.ofPattern(pattern, locale).withZone(zoneId)
     }
 
     private fun buildDateLongDtf(): DateTimeFormatter {
-        val pattern = when (dateFormat) {
+        val pattern = when (wordedDateFormat) {
             DateFormatOption.DMY -> "d MMM yyyy"
             DateFormatOption.MDY -> "MMM d, yyyy"
             DateFormatOption.YMD -> "yyyy-MM-dd"
@@ -56,7 +73,7 @@ class AppDateFormatter(
     }
 
     private fun buildDateShortDtf(): DateTimeFormatter {
-        val pattern = when (dateFormat) {
+        val pattern = when (wordedDateFormat) {
             DateFormatOption.DMY -> "d MMM"
             DateFormatOption.MDY -> "MMM d"
             DateFormatOption.YMD -> "MM-dd"
@@ -66,7 +83,7 @@ class AppDateFormatter(
     }
 
     private fun buildMonthYearDtf(): DateTimeFormatter {
-        val pattern = when (dateFormat) {
+        val pattern = when (wordedDateFormat) {
             DateFormatOption.YMD -> "yyyy-MM"
             DateFormatOption.DMY, DateFormatOption.MDY -> "MMM yyyy"
             DateFormatOption.SYSTEM -> getBestPattern("yMMM", "MMM yyyy")
@@ -111,10 +128,22 @@ class AppDateFormatter(
         val nowDate = Instant.ofEpochMilli(nowMillis).atZone(zoneId).toLocalDate()
 
         return when (targetDate) {
-            nowDate -> "Today"
-            nowDate.minusDays(1) -> "Yesterday"
+            nowDate -> Words(Phrase.DAY_TODAY)
+            nowDate.minusDays(1) -> Words(Phrase.DAY_YESTERDAY)
             else -> dateLong(millis)
         }
+    }
+}
+
+/** The day, month and year order a numeric date pattern uses. */
+internal fun dateOrderOf(pattern: String): DateFormatOption {
+    val year = pattern.indexOf('y')
+    val month = pattern.indexOf('M')
+    val day = pattern.indexOf('d')
+    return when {
+        year in 0 until month -> DateFormatOption.YMD
+        month in 0 until day -> DateFormatOption.MDY
+        else -> DateFormatOption.DMY
     }
 }
 
@@ -124,14 +153,25 @@ val LocalAppDateFormatter = staticCompositionLocalOf {
 
 object AppDateTimeFormatter {
 
+    /** Without a context (unit tests) both locales are the default one. */
+    private fun appFormatter(
+        context: Context?,
+        dateFormat: DateFormatOption = DateFormatOption.SYSTEM,
+        timeFormat: TimeFormatOption = TimeFormatOption.SYSTEM
+    ) = AppDateFormatter(
+        dateFormat = dateFormat,
+        timeFormat = timeFormat,
+        locale = if (context == null) Locale.getDefault() else AppLocale.text,
+        regionLocale = if (context == null) Locale.getDefault() else AppLocale.phone,
+        is24HourSystem = context?.let { AppLocale.phoneUses24Hour(it) } ?: false
+    )
+
     fun formatDate(
         timestamp: Long,
         option: DateFormatOption,
         context: Context? = null
     ): String {
-        val is24 = context?.let { android.text.format.DateFormat.is24HourFormat(it) } ?: false
-        val formatter = AppDateFormatter(dateFormat = option, locale = Locale.getDefault(), is24HourSystem = is24)
-        return formatter.date(timestamp)
+        return appFormatter(context, dateFormat = option).date(timestamp)
     }
 
     fun formatTime(
@@ -139,9 +179,7 @@ object AppDateTimeFormatter {
         option: TimeFormatOption,
         context: Context? = null
     ): String {
-        val is24 = context?.let { android.text.format.DateFormat.is24HourFormat(it) } ?: false
-        val formatter = AppDateFormatter(timeFormat = option, locale = Locale.getDefault(), is24HourSystem = is24)
-        return formatter.time(timestamp)
+        return appFormatter(context, timeFormat = option).time(timestamp)
     }
 
     fun formatDateTime(
@@ -150,9 +188,7 @@ object AppDateTimeFormatter {
         timeFormat: TimeFormatOption,
         context: Context? = null
     ): String {
-        val is24 = context?.let { android.text.format.DateFormat.is24HourFormat(it) } ?: false
-        val formatter = AppDateFormatter(dateFormat = dateFormat, timeFormat = timeFormat, locale = Locale.getDefault(), is24HourSystem = is24)
-        return formatter.dateTime(timestamp)
+        return appFormatter(context, dateFormat, timeFormat).dateTime(timestamp)
     }
 
     fun formatDateFormatOptionLabel(
@@ -161,10 +197,10 @@ object AppDateTimeFormatter {
         timestamp: Long = System.currentTimeMillis()
     ): String {
         val baseLabel = when (option) {
-            DateFormatOption.SYSTEM -> "System default"
-            DateFormatOption.DMY -> "DD/MM/YYYY"
-            DateFormatOption.MDY -> "MM/DD/YYYY"
-            DateFormatOption.YMD -> "YYYY-MM-DD"
+            DateFormatOption.SYSTEM -> Words(Phrase.OPTION_SYSTEM_DEFAULT)
+            DateFormatOption.DMY -> Words(Phrase.DATE_FORMAT_DMY)
+            DateFormatOption.MDY -> Words(Phrase.DATE_FORMAT_MDY)
+            DateFormatOption.YMD -> Words(Phrase.DATE_FORMAT_YMD)
         }
         val sample = formatDate(timestamp, option, context)
         return "$baseLabel ($sample)"
@@ -176,9 +212,9 @@ object AppDateTimeFormatter {
         timestamp: Long = System.currentTimeMillis()
     ): String {
         val baseLabel = when (option) {
-            TimeFormatOption.SYSTEM -> "System default"
-            TimeFormatOption.H12 -> "12-hour"
-            TimeFormatOption.H24 -> "24-hour"
+            TimeFormatOption.SYSTEM -> Words(Phrase.OPTION_SYSTEM_DEFAULT)
+            TimeFormatOption.H12 -> Words(Phrase.TIME_FORMAT_12)
+            TimeFormatOption.H24 -> Words(Phrase.TIME_FORMAT_24)
         }
         val sample = formatTime(timestamp, option, context)
         return "$baseLabel ($sample)"

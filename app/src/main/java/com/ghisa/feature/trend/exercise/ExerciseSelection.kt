@@ -28,6 +28,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ghisa.core.ui.components.sheets.ExerciseSelectionBottomSheet
+import androidx.compose.ui.res.stringResource
+import com.ghisa.R
 
 @Composable
 fun ExerciseSelection(
@@ -53,7 +55,7 @@ fun ExerciseSelection(
         )
     }
 
-    val exerciseName = exercises.find { it.id == selectedExerciseId }?.name ?: "No exercise selected"
+    val exerciseName = exercises.find { it.id == selectedExerciseId }?.name ?: stringResource(R.string.common_no_exercise_selected)
 
     Surface(
         modifier = Modifier

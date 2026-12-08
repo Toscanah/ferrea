@@ -1,0 +1,686 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The language these strings are in, so month and day names can match. -->
+    <string name="language_tag">it</string>
+
+    <!-- Progression status labels -->
+    <string name="label_first_session">PRIMA SESSIONE</string>
+    <string name="label_new_target">NUOVO OBIETTIVO</string>
+    <string name="label_goal_reached">OBIETTIVO RAGGIUNTO</string>
+    <string name="label_same_target">STESSO OBIETTIVO</string>
+    <string name="label_at_ceiling">AL LIMITE</string>
+
+    <!-- Progression lines: card, notification and Stats -->
+    <string name="prog_first_target">Obiettivo: qualsiasi peso × %1$d</string>
+    <string name="prog_target">Obiettivo: %1$s</string>
+    <string name="prog_with_remaining">%1$s (%2$s da fare)</string>
+    <string name="prog_heavier_kept">Peso più alto mantenuto · %1$s</string>
+    <string name="prog_best_target">Migliore: %1$s · Obiettivo: %2$s</string>
+    <string name="prog_short_of_last">%1$s in meno dell\'ultima volta · %2$s</string>
+    <string name="prog_as_long">Obiettivo: il più a lungo possibile</string>
+    <string name="prog_as_many">Obiettivo: il massimo possibile</string>
+    <string name="prog_cleared_next">Raggiunto: %1$s · Prossimo: %2$s</string>
+    <string name="prog_ceiling">L\'obiettivo resta %1$s</string>
+    <string name="prog_max_time">Tempo max</string>
+    <string name="prog_max_reps">Rip. max</string>
+    <string name="prog_lighter_note">Ultima sessione più leggera, obiettivo invariato</string>
+
+    <!-- Two-line list entries in Stats -->
+    <string name="prog_list_target">Obiettivo</string>
+    <string name="prog_list_from">da %1$s a</string>
+    <string name="prog_list_to">per arrivare a %1$s</string>
+    <string name="prog_list_at">a %1$s</string>
+    <string name="prog_list_left">ancora %1$s</string>
+    <string name="prog_list_at_ceiling">Al limite</string>
+    <string name="prog_first_session">Prima sessione</string>
+
+    <!-- Sets, headers and exercise summaries -->
+    <string name="spoken_set">Serie %1$d, %2$s</string>
+    <string name="spoken_warmup">riscaldamento, %1$s</string>
+    <string name="unit_kilograms">chilogrammi</string>
+    <string name="unit_pounds">libbre</string>
+    <string name="last_session_value">Ultima: %1$s</string>
+    <string name="any_weight_target">Qualsiasi peso × %1$d</string>
+    <string name="summary_timed">A tempo · fino a %1$s</string>
+    <string name="summary_reps_only">Solo ripetizioni</string>
+    <string name="summary_step">incremento %1$s</string>
+    <string name="summary_step_then">incremento %1$s, poi %2$s da %3$s</string>
+    <string name="summary_step_varies">incremento variabile col peso</string>
+
+    <!-- Log card -->
+    <string name="card_target">OBIETTIVO</string>
+    <string name="card_next">PROSSIMO</string>
+    <string name="card_next_session">PROSSIMA VOLTA</string>
+    <string name="caption_lighter_kept">L\'ultima sessione era più leggera, quindi l\'obiettivo resta.</string>
+    <string name="caption_lighter_sets">Le serie più leggere non cambiano l\'obiettivo.</string>
+    <string name="caption_cleared_now">Obiettivo raggiunto. Aumenta, ripeti o scala.</string>
+    <string name="caption_same_next">Stesso obiettivo la prossima volta.</string>
+    <string name="caption_moves_up">Obiettivo raggiunto. La prossima volta si sale.</string>
+
+    <!-- Dates and formats -->
+    <string name="day_today">Oggi</string>
+    <string name="day_yesterday">Ieri</string>
+    <string name="option_system_default">Predefinito di sistema</string>
+    <string name="date_format_dmy">GG/MM/AAAA</string>
+    <string name="date_format_mdy">MM/GG/AAAA</string>
+    <string name="date_format_ymd">AAAA-MM-GG</string>
+    <string name="time_format_12">12 ore</string>
+    <string name="time_format_24">24 ore</string>
+
+    <!-- Automatic backup intervals -->
+    <string name="backup_off">Disattivato</string>
+    <string name="backup_daily">Ogni giorno</string>
+    <string name="backup_weekly">Ogni settimana</string>
+    <string name="backup_every_days">Ogni %1$d giorni</string>
+
+    <!-- Categories and equipment -->
+    <string name="category_chest">Petto</string>
+    <string name="category_back">Schiena</string>
+    <string name="category_legs">Gambe</string>
+    <string name="category_shoulders">Spalle</string>
+    <string name="category_arms">Braccia</string>
+    <string name="category_core">Core</string>
+    <string name="category_other">Altro</string>
+    <string name="equipment_machine">Macchina</string>
+    <string name="equipment_smith_machine">Multipower</string>
+    <string name="equipment_dumbbell">Manubri</string>
+    <string name="equipment_barbell">Bilanciere</string>
+    <string name="equipment_ez_bar">Bilanciere EZ</string>
+    <string name="equipment_kettlebell">Kettlebell</string>
+    <string name="equipment_cable">Cavi</string>
+    <string name="equipment_resistance_band">Elastico</string>
+    <string name="equipment_bodyweight">Corpo libero</string>
+    <string name="equipment_other">Altro</string>
+
+    <!-- Overall trend ladder -->
+    <string name="trend_resting">A riposo</string>
+    <string name="trend_building">Raccolta dati</string>
+    <string name="trend_decreasing">In calo</string>
+    <string name="trend_slight_decrease">Lieve calo</string>
+    <string name="trend_stable">Stabile</string>
+    <string name="trend_increasing">In aumento</string>
+    <string name="trend_strong_progress">Forte progresso</string>
+    <string name="trend_large_increase">Grande aumento</string>
+
+    <!-- Fallbacks -->
+    <string name="unknown_exercise">Esercizio sconosciuto</string>
+
+    <!-- Words used in several places -->
+    <string name="common_cancel">Annulla</string>
+    <string name="common_ok">OK</string>
+    <string name="common_undo">Annulla</string>
+    <string name="common_save">Salva</string>
+    <string name="common_done">Fatto</string>
+    <string name="common_dismiss">Chiudi</string>
+    <string name="common_decrease">Diminuisci</string>
+    <string name="common_increase">Aumenta</string>
+    <string name="common_menu">Menu</string>
+    <string name="common_more_options">Altre opzioni</string>
+    <string name="common_enter_valid_weight">Inserisci un peso valido</string>
+    <string name="common_no_exercise_selected">Nessun esercizio selezionato</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Impostazioni</string>
+    <string name="settings_section_general">Generali</string>
+    <string name="settings_section_advanced">Avanzate</string>
+    <string name="settings_language">Lingua</string>
+    <string name="language_english">English</string>
+    <string name="language_italian">Italiano</string>
+    <string name="settings_theme">Tema</string>
+    <string name="theme_system">Sistema</string>
+    <string name="theme_light">Chiaro</string>
+    <string name="theme_dark">Scuro</string>
+    <string name="settings_theme_colors">Colori del tema</string>
+    <string name="settings_theme_colors_desc">Colori di sistema o un colore a scelta.</string>
+    <string name="theme_colors_custom">Personalizzato</string>
+    <string name="settings_weight_unit">Unità di peso</string>
+    <string name="unit_option_kg">Chilogrammi (kg)</string>
+    <string name="unit_option_lb">Libbre (lb)</string>
+    <string name="settings_date_format">Formato data</string>
+    <string name="settings_time_format">Formato ora</string>
+    <string name="settings_notification">Notifica della sessione attiva</string>
+    <string name="settings_notification_desc">Mostra una notifica fissa con l\'obiettivo dell\'esercizio in corso.</string>
+    <string name="settings_notification_what">Crea una notifica continua che segue l\'esercizio selezionato nella scheda Registra.</string>
+    <string name="settings_notification_why">Permette di vedere il prossimo obiettivo di peso e ripetizioni dalla schermata di blocco, senza aprire l\'app.</string>
+    <string name="settings_notifications_blocked">Le notifiche di Ferrea sono disattivate. Tocca per aprire le impostazioni di sistema.</string>
+    <string name="explain_what">Cosa cambia</string>
+    <string name="explain_why">Perché conta</string>
+    <string name="explain_when">Quando cambiarlo</string>
+    <string name="explain_collapse">Comprimi</string>
+    <string name="explain_expand">Espandi</string>
+    <string name="settings_formula">Formula 1RM</string>
+    <string name="settings_formula_desc">Formula usata per l\'1RM stimato e per i pesi di back-off.</string>
+    <string name="settings_formula_what">Sceglie la formula matematica usata in tutta l\'app per stimare l\'1RM, i record e l\'andamento della forza.</string>
+    <string name="settings_formula_why">La formula non cambia il prossimo obiettivo di peso o ripetizioni: decide solo come vengono calcolate le stime di 1RM.</string>
+    <string name="settings_formula_when">Epley è la scelta predefinita, adatta all\'allenamento in generale. Brzycki è ideale per il powerlifting a basse ripetizioni. Lander segue una curva lineare.</string>
+    <string name="formula_epley_details">Formula: Peso × (1 + Rip. / 30)\nIl modello più diffuso. Adatto soprattutto da 1 a 10 ripetizioni.</string>
+    <string name="formula_brzycki_details">Formula: Peso × (36 / (37 - Rip.))\nDiffusa nel powerlifting. Stima leggermente più prudente alle ripetizioni alte.</string>
+    <string name="formula_lander_details">Formula: (100 × Peso) / (101.3 - 2.6712 × Rip.)\nModello a calo percentuale lineare. Andamento regolare sui multiarticolari pesanti.</string>
+    <string name="settings_plateau">Soglia di stallo</string>
+    <string name="settings_plateau_desc">Sessioni senza progressi prima che un esercizio risulti in stallo.</string>
+    <string name="settings_plateau_what">Stabilisce quante sessioni senza progressi servono prima che un esercizio risulti in stallo.</string>
+    <string name="settings_plateau_why">Valori bassi reagiscono prima; valori alti evitano di segnalare pause brevi.</string>
+    <string name="settings_plateau_when">Aumentalo se lo stallo viene segnalato troppo presto. Diminuiscilo se arriva troppo tardi.</string>
+    <string name="settings_spread">Opzioni più leggere e pesanti</string>
+    <string name="settings_spread_desc">Incrementi di peso mostrati attorno all\'obiettivo prima della prima serie.</string>
+    <string name="settings_spread_what">Decide quanti incrementi più leggeri e più pesanti compaiono attorno al peso obiettivo nella scheda dell\'esercizio.</string>
+    <string name="settings_spread_why">Dopo la prima serie della sessione, la scheda mostra invece un\'opzione di back-off.</string>
+    <string name="settings_spread_when">Lascia il valore predefinito, a meno che tu voglia più o meno opzioni.</string>
+    <string name="settings_graph_depth">Profondità dei grafici</string>
+    <string name="settings_graph_depth_desc">Quanto storico compare in Statistiche.</string>
+    <string name="settings_suggested_limit">Limite di esercizi suggeriti</string>
+    <string name="settings_suggested_limit_desc">Numero massimo di esercizi nei suggerimenti.</string>
+    <string name="settings_reset">Ripristina impostazioni avanzate</string>
+    <string name="settings_reset_desc">Riporta le impostazioni avanzate ai valori predefiniti.</string>
+    <string name="settings_reset_action">Ripristina</string>
+    <string name="settings_reset_title">Ripristinare le impostazioni avanzate?</string>
+    <string name="settings_reset_body">Tutte le impostazioni della sezione Avanzate tornano ai valori predefiniti.</string>
+    <string name="settings_open_row">Apri %1$s</string>
+
+    <!-- Theme colors sheet -->
+    <string name="color_neutral">Neutro</string>
+    <string name="color_blue">Blu</string>
+    <string name="color_green">Verde</string>
+    <string name="color_purple">Viola</string>
+    <string name="color_orange">Arancione</string>
+    <string name="color_red">Rosso</string>
+    <string name="colors_dynamic">Colori dinamici di sistema</string>
+    <string name="colors_dynamic_desc">Genera i colori dallo sfondo (Android 12+)</string>
+    <string name="colors_dynamic_unavailable">I colori dinamici richiedono Android 12 o successivo.</string>
+    <string name="colors_accent">Colore principale</string>
+    <string name="colors_custom_picker">Selettore colore</string>
+    <string name="colors_hue">Tonalità</string>
+    <string name="colors_saturation">Saturazione</string>
+    <string name="colors_brightness">Luminosità</string>
+
+    <!-- Navigation -->
+    <string name="nav_history">Storico</string>
+    <string name="nav_log">Registra</string>
+    <string name="nav_stats">Statistiche</string>
+    <string name="sidebar_supporter">Sostenitore</string>
+    <string name="sidebar_library">Libreria esercizi</string>
+    <string name="sidebar_guide">Come funziona Ferrea</string>
+    <string name="sidebar_backup">Backup</string>
+    <string name="sidebar_support">Sostieni Ferrea</string>
+    <string name="sidebar_about">Informazioni</string>
+    <string name="common_navigate_back">Torna indietro</string>
+
+    <!-- Exercise lists, pickers and export sheet -->
+    <string name="list_selected">Selezionato</string>
+    <string name="list_all">Tutti</string>
+    <string name="list_suggested">Suggeriti</string>
+    <string name="list_suggested_exercise">Esercizio suggerito</string>
+    <string name="list_search">Cerca esercizi</string>
+    <string name="list_clear_search">Cancella ricerca</string>
+    <string name="list_no_match_title">Nessun esercizio trovato</string>
+    <string name="list_no_match_body">Prova a cambiare la ricerca o la categoria.</string>
+    <string name="picker_none_title">Nessun esercizio trovato</string>
+    <string name="picker_none_search">Prova a cambiare la ricerca.</string>
+    <string name="picker_none_category">Nessun esercizio in questa categoria.</string>
+    <string name="picker_create">Crea esercizio</string>
+    <string name="stepper_reps">RIPETIZIONI</string>
+    <string name="stepper_seconds">SECONDI</string>
+    <string name="stepper_weight">PESO (%1$s)</string>
+    <string name="export_saved">Esportazione salvata</string>
+    <string name="export_failed">Impossibile salvare il file</string>
+    <string name="export_copy_title">Copia JSON negli appunti</string>
+    <string name="export_copy_desc">Copia il testo JSON, pronto da incollare.</string>
+    <string name="export_copied">JSON copiato negli appunti</string>
+    <string name="export_file_title">Salva come file .json</string>
+    <string name="export_file_desc">Salva un file .json sul dispositivo o nel cloud.</string>
+
+    <!-- Log screen -->
+    <string name="log_title">Registra una serie</string>
+    <string name="log_first_title">Registra la prima serie</string>
+    <string name="log_pick_title">Scegli un esercizio</string>
+    <string name="log_first_body">Scegli un esercizio qui sotto per iniziare.</string>
+    <string name="log_pick_body">Scegline uno per iniziare a registrare.</string>
+    <string name="log_suggested_today">Suggeriti per oggi</string>
+    <string name="log_target_cleared">Obiettivo raggiunto</string>
+    <string name="log_select_exercise">Seleziona un esercizio</string>
+    <string name="log_rest_timer">Timer di recupero</string>
+    <string name="log_since_last_set">dall\'ultima serie</string>
+    <string name="log_planned_progress">%1$s, %2$d previste</string>
+    <string name="log_set_number">Serie %1$d</string>
+    <string name="log_scroll_top">Vai in cima</string>
+    <string name="log_scroll_bottom">Vai in fondo</string>
+    <string name="log_clear_exercise">Rimuovi esercizio</string>
+    <string name="log_warmup_hint">Tocca per registrare un riscaldamento</string>
+    <string name="common_warmup_set">Serie di riscaldamento</string>
+    <string name="log_button_set">Registra serie</string>
+    <string name="log_button_warmup">Registra riscaldamento</string>
+    <string name="log_warmup">Riscaldamento</string>
+
+    <!-- Target card -->
+    <string name="card_new_exercise">NUOVO ESERCIZIO</string>
+    <string name="card_as_long">Il più possibile</string>
+    <string name="card_as_many">Il massimo</string>
+    <string name="card_first_timed">La tenuta più lunga di oggi fissa l\'obiettivo.</string>
+    <string name="card_first_reps">La serie migliore di oggi fissa l\'obiettivo.</string>
+    <string name="card_first_weight">La serie più pesante di oggi fissa l\'obiettivo.</string>
+    <string name="card_done_goal">SESSIONE FINITA · OBIETTIVO RAGGIUNTO</string>
+    <string name="card_goal_value">OBIETTIVO RAGGIUNTO · %1$s</string>
+    <string name="card_done">SESSIONE FINITA</string>
+    <string name="card_show_recent">Mostra le sessioni recenti</string>
+    <string name="card_spoken_cleared_weight">Raggiunto: %1$s %2$s per %3$s. Prossimo: %4$s %2$s per %3$s.</string>
+    <string name="card_unlocked">La prossima volta si sale.</string>
+    <string name="card_spoken_cleared">Raggiunto: %1$s, prossimo: %2$s</string>
+    <string name="card_last_best">Migliore dell\'ultima sessione (%1$s).</string>
+    <string name="card_to_go">Ancora %1$s da fare.</string>
+    <string name="card_stays_ceiling">L\'obiettivo resta al limite.</string>
+    <string name="card_lighter">PIÙ LEGGERO</string>
+    <string name="card_heavier">PIÙ PESANTE</string>
+    <string name="card_backoff">BACK-OFF</string>
+    <string name="card_spoken_backoff">Back-off: %1$s %2$s per %3$s</string>
+    <string name="sheet_last_session">Ultima sessione</string>
+    <string name="sheet_last_session_count">Ultima sessione (%1$s)</string>
+    <string name="sheet_no_previous_title">Nessuna sessione precedente</string>
+    <string name="sheet_no_previous_body">Non ci sono ancora sessioni per questo esercizio.</string>
+
+    <!-- Notification -->
+    <string name="notif_active">Attiva</string>
+    <string name="notif_active_workout">Allenamento in corso</string>
+    <string name="notif_in_progress">Sessione in corso</string>
+    <string name="notif_channel_name">Sessione attiva</string>
+    <string name="notif_channel_desc">L\'esercizio in corso, il prossimo obiettivo e il timer di recupero.</string>
+
+    <!-- History -->
+    <string name="history_add_set">Aggiungi serie</string>
+    <string name="history_empty_title">Nessuna serie registrata</string>
+    <string name="history_empty_body">In questa data non ci sono serie registrate.</string>
+    <string name="history_targets_cleared">Obiettivi raggiunti</string>
+    <string name="history_same_target">Stesso obiettivo</string>
+    <string name="history_export_title">Esporta la sessione</string>
+    <string name="history_today_overview">RIEPILOGO DI OGGI</string>
+    <string name="history_session_overview">RIEPILOGO SESSIONE</string>
+    <string name="history_session_number">SESSIONE %1$d</string>
+    <string name="history_pick_date">Scegli una data</string>
+    <string name="history_jump_today">Vai a oggi</string>
+    <string name="history_export">Esporta i dati della sessione</string>
+    <string name="history_edit_set_number">Modifica serie %1$d</string>
+    <string name="history_time_too_short">Il tempo deve essere di almeno 1 secondo</string>
+    <string name="history_reps_too_few">Serve almeno 1 ripetizione</string>
+    <string name="history_delete_set">Elimina serie</string>
+    <string name="history_starts_new_session">A più di 4 ore dalle altre serie, quindi inizia una nuova sessione.</string>
+    <string name="history_joins_sessions">A meno di 4 ore sia dalla serie precedente sia dalla successiva, quindi unisce due sessioni.</string>
+    <string name="history_session_rule">Le serie a meno di 4 ore l\'una dall\'altra formano una sessione.</string>
+    <string name="history_time">Ora</string>
+    <string name="history_logged_at">Registrata alle %1$s</string>
+    <string name="history_position">Posizione</string>
+    <string name="history_position_hint">Tocca un + per inserire la serie tra quelle del giorno.</string>
+    <string name="history_place_before">Inserisci prima delle %1$s</string>
+    <string name="history_place_after">Inserisci dopo le %1$s</string>
+    <string name="history_target_cleared">Obiettivo raggiunto</string>
+    <string name="history_more_for">Altre opzioni per %1$s</string>
+    <string name="history_delete_sets">Elimina serie</string>
+    <string name="history_tap_to_edit">%1$s, tocca per modificare</string>
+    <string name="history_add_set_to">Aggiungi serie a %1$s</string>
+
+    <!-- Exercise editor and library -->
+    <string name="exercise_add">Aggiungi esercizio</string>
+    <string name="exercise_edit">Modifica esercizio</string>
+    <string name="exercise_created">Esercizio creato</string>
+    <string name="exercise_saved">Esercizio salvato</string>
+    <string name="exercise_save">Salva esercizio</string>
+    <string name="exercise_archive">Archivia esercizio</string>
+    <string name="exercise_delete_with_history">Elimina esercizio e storico</string>
+    <string name="exercise_deleted">Esercizio e storico eliminati</string>
+    <string name="exercise_archived">Esercizio archiviato</string>
+    <string name="exercise_archived_title">Esercizi archiviati</string>
+    <string name="exercise_none_title">Ancora nessun esercizio</string>
+    <string name="exercise_none_body">Tocca + per creare il primo esercizio.</string>
+    <string name="exercise_unarchive">Ripristina</string>
+    <string name="exercise_delete_permanently">Elimina per sempre</string>
+    <string name="exercise_restore_body">Ripristinandolo torna disponibile per la registrazione. Lo storico non è mai stato rimosso.</string>
+    <string name="exercise_search_archived">Cerca negli archiviati</string>
+    <string name="exercise_hidden_title">Nascosti da registrazione e suggerimenti</string>
+    <string name="exercise_hidden_body">Lo storico è conservato. Tocca un esercizio per ripristinarlo o eliminarlo per sempre.</string>
+    <string name="exercise_no_archived_title">Nessun esercizio archiviato</string>
+    <string name="exercise_no_archived_body">Gli esercizi archiviati compaiono qui.</string>
+    <string name="exercise_delete_title">Eliminare esercizio e storico?</string>
+    <string name="exercise_delete_body">L\'azione non si può annullare. L\'esercizio e tutte le sue serie vengono eliminati per sempre dallo storico.</string>
+    <string name="mode_weight_reps">Peso e rip.</string>
+    <string name="mode_reps_only">Solo rip.</string>
+    <string name="mode_timed">A tempo</string>
+    <string name="mode_switch_note">Cambiare modalità non modifica le serie registrate.</string>
+    <string name="mode_timed_help">Per le tenute come il plank. Il prossimo obiettivo è il miglior tempo dell\'ultima sessione più %1$d secondi.</string>
+    <string name="mode_reps_help">Per gli esercizi senza peso. Il prossimo obiettivo è il massimo di ripetizioni dell\'ultima sessione più 1.</string>
+    <string name="mode_weight_help">Per i normali esercizi con peso. Il prossimo peso obiettivo si calcola dalle serie riuscite. Con i manubri registra il peso per mano o totale, sempre allo stesso modo.</string>
+    <string name="exercise_name">Nome dell\'esercizio</string>
+    <string name="exercise_category">Categoria</string>
+    <string name="exercise_equipment">Attrezzo</string>
+    <string name="exercise_planned_sets">Serie previste (facoltativo)</string>
+    <string name="exercise_planned_help">Mostrate come promemoria mentre registri. Non cambiano mai gli obiettivi.</string>
+    <string name="exercise_time_ceiling">Limite di tempo (secondi)</string>
+    <string name="exercise_time_ceiling_help">L\'obiettivo smette di salire a questo tempo (predefinito %1$d secondi)</string>
+    <string name="exercise_rep_ceiling">Limite di ripetizioni</string>
+    <string name="exercise_rep_ceiling_help">L\'obiettivo smette di salire a questo valore (predefinito 20)</string>
+    <string name="exercise_target_reps">Ripetizioni obiettivo</string>
+    <string name="exercise_target_help">Obiettivi bassi aumentano il peso più spesso. Obiettivi alti puntano prima sulle ripetizioni.</string>
+
+    <!-- Validation -->
+    <string name="error_range">Da %1$d a %2$d</string>
+    <string name="error_range_seconds">Da %1$d a %2$d secondi</string>
+    <string name="error_name">Inserisci il nome dell\'esercizio</string>
+    <string name="error_reps">Inserisci un numero di ripetizioni positivo</string>
+    <string name="error_weight_step">Inserisci un incremento di peso positivo</string>
+    <string name="error_weight">Inserisci un peso positivo</string>
+    <string name="error_step">Inserisci un incremento positivo</string>
+    <string name="error_duplicate_threshold">Soglia di peso duplicata</string>
+
+    <!-- Weight step tiers -->
+    <string name="tiers_standard_jump">Incremento standard: %1$s</string>
+    <string name="tiers_base_step">Incremento base (%1$s)</string>
+    <string name="tiers_open">Fasce di incremento</string>
+    <string name="tiers_title">Cambi di incremento</string>
+    <string name="tiers_help">Utile quando l\'attrezzo cambia scatto, per esempio %1$s fino a %2$s, poi %3$s.</string>
+    <string name="tiers_preview">Anteprima della scala</string>
+    <string name="tiers_change_number">Cambio %1$d</string>
+    <string name="tiers_remove">Rimuovi fascia</string>
+    <string name="tiers_from">Da (%1$s)</string>
+    <string name="tiers_step">Incremento (%1$s)</string>
+    <string name="tiers_add">Aggiungi cambio</string>
+    <string name="tiers_up_to">" fino a %1$s, poi %2$s"</string>
+
+    <!-- Backup and import -->
+    <string name="backup_export_cannot_open">Errore di esportazione: impossibile aprire il file</string>
+    <string name="backup_completed">Backup completato</string>
+    <string name="backup_export_error">Errore di esportazione</string>
+    <string name="backup_import_cannot_open">Errore di importazione: impossibile aprire il file</string>
+    <string name="backup_import_done">Importazione completata: %1$s</string>
+    <string name="backup_import_done_skipped">Importazione completata: %1$s, ignorate: %2$d</string>
+    <string name="backup_import_no_exercises">Errore di importazione: nessun esercizio trovato</string>
+    <string name="backup_import_invalid">Errore di importazione: formato non valido</string>
+    <string name="backup_import_too_new">Questo backup è stato creato da una versione più recente di Ferrea</string>
+    <string name="backup_import_error">Errore di importazione</string>
+    <string name="strong_not_export">Questo file non è un\'esportazione di Strong</string>
+    <string name="strong_no_sets">Nessuna serie in questo file</string>
+    <string name="backup_working">Backup in corso</string>
+    <string name="backup_files_title">File di backup</string>
+    <string name="backup_files_body">Contengono esercizi e serie. I pesi sono salvati in kg. Le impostazioni non sono incluse.</string>
+    <string name="backup_your_data">I tuoi dati</string>
+    <string name="backup_export_title">Esporta dati</string>
+    <string name="backup_export_desc">Salva un file di backup sul dispositivo.</string>
+    <string name="backup_import_title">Importa dati</string>
+    <string name="backup_import_desc">Sostituisce tutte le serie registrate con quelle del file.</string>
+    <string name="backup_auto">Backup automatico</string>
+    <string name="backup_frequency">Frequenza</string>
+    <string name="backup_frequency_desc">Salva un file di backup nella tua cartella quando esci dall\'app.</string>
+    <string name="backup_folder">Cartella di backup</string>
+    <string name="backup_folder_failed">L\'ultimo backup è fallito. Scegli di nuovo la cartella.</string>
+    <string name="backup_folder_choose">Scegli dove salvare i backup. Vengono conservati gli ultimi 7.</string>
+    <string name="backup_folder_unreadable">La cartella non è più leggibile. Sceglila di nuovo.</string>
+    <string name="backup_folder_empty">Salva in %1$s. Ancora nessun backup.</string>
+    <string name="backup_folder_last">Salva in %1$s. Ultimo backup: %2$s.</string>
+    <string name="backup_other_apps">Importa da altre app</string>
+    <string name="backup_strong_desc">Aggiunge le serie da un\'esportazione CSV di Strong. Quelle registrate restano.</string>
+    <string name="strong_title">Importa da Strong</string>
+    <string name="strong_import_action">Importa %1$s</string>
+    <string name="strong_nothing_new">Niente di nuovo da importare</string>
+    <string name="strong_summary">%1$s in %2$s.</string>
+    <string name="strong_unit">Unità di peso nel file</string>
+    <string name="strong_unit_help">L\'esportazione di Strong non indica l\'unità usata. I pesi sono salvati in kg.</string>
+    <string name="strong_exercises">Esercizi</string>
+    <string name="strong_added_as">Aggiunto come %1$s. %2$s.</string>
+    <string name="strong_matches">Corrisponde a %1$s. %2$s.</string>
+    <string name="strong_skipped">%1$s fuori dall\'importazione: serie a tempo, assistite o vuote.</string>
+    <string name="strong_duplicates">Già in Ferrea: %1$s. Nessun duplicato aggiunto.</string>
+
+    <!-- About -->
+    <string name="about_app">App</string>
+    <string name="about_version">Versione</string>
+    <string name="about_contact_privacy">Contatti e privacy</string>
+    <string name="about_email">Email</string>
+    <string name="about_privacy">Informativa sulla privacy</string>
+    <string name="about_licenses">Licenze open source</string>
+
+    <!-- Support -->
+    <string name="support_thanks">Grazie</string>
+    <string name="support_free">Gratis, senza pubblicità né tracciamento</string>
+    <string name="support_thanks_body">Stai sostenendo Ferrea. Il tuo contributo aiuta a mantenerla gratuita e aggiornata.</string>
+    <string name="support_free_body">Tutto nell\'app resta gratuito. La mancia è facoltativa e aggiunge un distintivo, nient\'altro.</string>
+    <string name="support_tips">Mance</string>
+    <string name="support_unavailable">Le mance non sono disponibili al momento.</string>
+    <string name="tip_warmup_title">Riscaldamento</string>
+    <string name="tip_warmup_desc">Ogni programma inizia leggero.</string>
+    <string name="tip_working_title">Serie allenante</string>
+    <string name="tip_working_desc">La serie che fa il lavoro.</string>
+    <string name="tip_top_title">Serie top</string>
+    <string name="tip_top_desc">La più pesante della giornata.</string>
+    <string name="support_tipped">Lasciata</string>
+
+    <!-- Welcome guide -->
+    <string name="welcome_page">Pagina %1$d di %2$d</string>
+    <string name="welcome_back">Indietro</string>
+    <string name="welcome_next">Avanti</string>
+    <string name="welcome_start">Inizia</string>
+    <string name="welcome_intro_title">Raggiungi l\'obiettivo, aggiungi peso</string>
+    <string name="welcome_target_title">Come leggere l\'obiettivo</string>
+    <string name="welcome_target_body">Hai fatto %1$s × %2$d? L\'obiettivo passa a %3$s. Puoi riprovarci oggi o la prossima volta.\n\nPrima della prima serie, PIÙ LEGGERO e PIÙ PESANTE mostrano alternative equivalenti se l\'attrezzo è occupato. Dopo, compare invece un suggerimento di back-off. Ferrea suggerisce, decidi tu.</string>
+    <string name="welcome_where_title">Dove trovare le cose</string>
+    <string name="welcome_where_body">Le tre schede sono Registra, Storico e Statistiche. Nel menu laterale trovi la libreria esercizi e le Impostazioni (unità, formato data).\n\nNon c\'è un pulsante di avvio: le serie registrate a poche ore di distanza contano come una sessione.\n\nPuoi rileggere la guida quando vuoi da \'Come funziona Ferrea\' nel menu laterale.</string>
+    <string name="welcome_intro_body">Ogni esercizio ha un obiettivo di ripetizioni. Raggiungilo con la serie più pesante e il peso obiettivo sale. Se non ci arrivi, resti allo stesso peso finché non lo fai. Le serie di back-off più leggere non cambiano mai l\'obiettivo, e nemmeno una singola pesante: resta nello Storico e nei record.</string>
+
+    <!-- Stats -->
+    <string name="stats_export">Esporta statistiche</string>
+    <string name="stats_overview">Panoramica</string>
+    <string name="stats_by_exercise">Per esercizio</string>
+    <string name="stats_empty_title">Ancora nessuna statistica</string>
+    <string name="stats_empty_body">Le statistiche compaiono dopo la prima serie.</string>
+    <string name="stats_typical_lift">Forza media</string>
+    <string name="stats_support_title">Ferrea è gratuita e fatta da una sola persona</string>
+    <string name="stats_support_body">Le mance sono facoltative e aiutano a portarla avanti.</string>
+    <string name="stats_totals">Totali</string>
+    <string name="stats_consistency">Costanza</string>
+    <string name="stats_new_targets">Nuovi obiettivi</string>
+    <string name="stats_same_target">Stesso obiettivo</string>
+    <string name="stats_tonnage">Tonnellaggio totale</string>
+    <string name="stats_ready_intro">Pronti per un nuovo obiettivo.</string>
+    <string name="stats_more_reps_intro">Servono altre ripetizioni prima del prossimo obiettivo.</string>
+    <string name="stats_sort_list">Ordina elenco</string>
+    <string name="stats_sort_lifts">Ordina esercizi</string>
+    <string name="stats_sort">Ordina</string>
+    <string name="stats_no_exercises">Nessun esercizio</string>
+    <string name="stats_ready_empty">Qui compaiono gli esercizi degli ultimi %1$d giorni che hanno raggiunto l\'obiettivo.</string>
+    <string name="stats_building_empty">Qui compaiono gli esercizi degli ultimi %1$d giorni che non hanno ancora raggiunto l\'obiettivo.</string>
+
+    <!-- Tonnage ranking -->
+    <string name="tonnage_title">Classifica tonnellaggio</string>
+    <string name="tonnage_empty_title">Ancora nessun tonnellaggio</string>
+    <string name="tonnage_empty_body">La classifica compare dopo la prima serie.</string>
+    <string name="tonnage_lifted">%1$s sollevati finora</string>
+    <string name="tonnage_about">Circa %1$s.</string>
+    <string name="tonnage_suvs">%1$s SUV</string>
+    <string name="tonnage_buses">%1$s scuolabus</string>
+    <string name="tonnage_trucks">%1$s autoarticolati carichi</string>
+    <string name="tonnage_whales">%1$s balenottere azzurre</string>
+    <string name="tonnage_towers">%1$s Torri Eiffel</string>
+
+    <!-- Consistency grid -->
+    <string name="consistency_range">tra %1$s e %2$s</string>
+    <string name="consistency_spoken">%1$s %2$s, con obiettivo raggiunto: %3$d</string>
+    <string name="consistency_per_week">" · %1$s a settimana"</string>
+    <string name="consistency_earlier">Settimane precedenti</string>
+    <string name="consistency_now">Oggi</string>
+    <string name="consistency_later">Settimane successive</string>
+    <string name="consistency_none">Nessun obiettivo</string>
+    <string name="consistency_some">Alcuni obiettivi</string>
+    <string name="consistency_most">Metà o più</string>
+
+    <!-- Typical lift curve -->
+    <string name="strength_up">in aumento: %1$d percento</string>
+    <string name="strength_down">in calo: %1$d percento</string>
+    <string name="strength_flat">invariato</string>
+    <string name="strength_range_all">Tutto</string>
+    <string name="strength_range_six_months">6 mesi</string>
+    <string name="strength_range_weeks">%1$d settimane</string>
+    <string name="strength_same_reps">di peso a pari ripetizioni</string>
+    <string name="strength_pending">Compare dopo %1$d settimane di serie con almeno %2$d esercizi.</string>
+    <string name="strength_pause_spoken">, nessuna serie tra %1$s e %2$s</string>
+    <string name="strength_chart_spoken">Curva della forza media, %1$s da %2$s a %3$s, minimo %4$s, massimo %5$s, ultimo %6$s%7$s</string>
+    <string name="strength_not_enough_title">Serie ancora insufficienti</string>
+    <string name="strength_not_enough_body">La curva richiede %1$d settimane e %2$d esercizi.</string>
+    <string name="strength_lifts">Esercizi</string>
+    <string name="strength_how">Come viene stimata</string>
+    <string name="strength_rows_help">Ogni riga va dalla tua serie migliore nelle prime %1$d settimane a quella nelle ultime %1$d. La settimana in corso entra quando finisce.</string>
+    <string name="strength_since">%1$s · inizio: %2$s</string>
+    <string name="strength_same_weight">A pari ripetizioni, il peso è circa lo stesso di allora.</string>
+    <string name="strength_example">A pari ripetizioni, %1$s di allora oggi sono circa %2$s.</string>
+    <string name="strength_from_to">da %1$s a %2$s</string>
+    <string name="strength_method_sessions">Di ogni sessione conta la serie migliore, come 1RM stimato. Ogni esercizio è confrontato solo con sé stesso, e le sessioni anomale pesano meno.</string>
+    <string name="strength_method_points">Un punto per ogni settimana conclusa dalle tue prime serie. Se cambiano quasi tutti gli esercizi, la linea riparte da lì.</string>
+    <string name="strength_method_range">Un intervallo più breve è la stessa linea, contata dalla sua prima settimana.</string>
+    <string name="strength_method_pause">Nessuna serie registrata tra %1$s e %2$s.</string>
+
+    <!-- By exercise -->
+    <string name="exstats_empty_select">Seleziona un esercizio qui sopra per vedere stato e andamento.</string>
+    <string name="exstats_no_sets_title">Ancora nessuna serie</string>
+    <string name="exstats_no_sets_body">Stato e progressi compaiono dopo la prima serie di questo esercizio.</string>
+    <string name="exstats_status">Stato</string>
+    <string name="exstats_progression">Progressione</string>
+    <string name="exstats_performance">Andamento</string>
+    <string name="exstats_alltime_value">Massimo di sempre: %1$s</string>
+    <string name="exstats_on_date">Data: %1$s</string>
+    <string name="exstats_best_recent_time">Miglior tempo recente</string>
+    <string name="exstats_best_recent_reps">Migliori rip. recenti</string>
+    <string name="exstats_best_recent_weight">Miglior peso recente</string>
+    <string name="exstats_last_best_time">Ultimo miglior tempo</string>
+    <string name="exstats_last_best_reps">Ultime migliori rip.</string>
+    <string name="exstats_last_best_weight">Ultimo miglior peso</string>
+    <string name="status_new_target">Nuovo obiettivo</string>
+    <string name="status_same_target">Stesso obiettivo</string>
+    <string name="status_next_target">Prossimo obiettivo</string>
+    <string name="status_cleared_today">Obiettivo raggiunto oggi.</string>
+    <string name="status_any_weight">Con qualsiasi peso.</string>
+    <string name="status_lighter">Ultima sessione più leggera.</string>
+    <string name="exstats_plateau">Stallo</string>
+    <string name="exstats_stale_title">Sessioni in stallo (%1$d)</string>
+    <string name="exstats_from">Da %1$s</string>
+    <string name="exstats_est_1rm">1RM stimato</string>
+    <string name="exstats_days_since_pr">Giorni dall\'ultimo record</string>
+
+    <!-- Progression graph -->
+    <string name="metric_1rm">1RM</string>
+    <string name="metric_max_weight">Peso max</string>
+    <string name="metric_volume">Volume</string>
+    <string name="metric_best_reps">Rip. migliori</string>
+    <string name="metric_total_reps">Rip. totali</string>
+    <string name="metric_best_time">Miglior tempo</string>
+    <string name="metric_total_time">Tempo totale</string>
+    <string name="graph_title">Andamento della progressione</string>
+    <string name="graph_unit_seconds">secondi</string>
+    <string name="graph_unit_reps">ripetizioni</string>
+    <string name="graph_spoken">Andamento %1$s, %2$s, obiettivo raggiunto in %3$d, da %4$s a %5$s %6$s, ultimo %7$s %6$s</string>
+    <string name="graph_empty_title">Nessun dato da mostrare</string>
+    <string name="graph_empty_none">Registra serie allenanti per seguire i progressi nel tempo.</string>
+    <string name="graph_empty_low_rep">Queste sessioni hanno solo serie a basse ripetizioni.</string>
+    <string name="graph_cleared">Obiettivo raggiunto</string>
+    <string name="graph_same">Stesso obiettivo</string>
+    <string name="graph_low_rep">Basse rip.</string>
+    <string name="tooltip_est_1rm">1RM stimato: %1$s</string>
+    <string name="tooltip_with_low_rep">%1$s · Basse rip.</string>
+    <string name="tooltip_no_weighted">Nessuna serie con peso valida</string>
+    <string name="tooltip_max">Max: %1$s</string>
+    <string name="tooltip_working_only">Solo serie allenanti · Più pesante: %1$s</string>
+    <string name="tooltip_heaviest">Serie più pesante della sessione</string>
+    <string name="tooltip_max_weight">Peso max: %1$s</string>
+    <string name="tooltip_volume">Vol: %1$s</string>
+    <string name="tooltip_reps_across">%1$s in %2$s</string>
+    <string name="tooltip_best">Migliore: %1$s</string>
+    <string name="tooltip_longest_hold">Tenuta più lunga della sessione</string>
+    <string name="tooltip_most_reps">Più ripetizioni in una serie</string>
+    <string name="tooltip_total">Totale: %1$s</string>
+    <string name="tooltip_across">In %1$s</string>
+
+    <!-- Counts -->
+    <plurals name="reps">
+        <item quantity="one">%d rip.</item>
+        <item quantity="many">%d rip.</item>
+        <item quantity="other">%d rip.</item>
+    </plurals>
+    <plurals name="reps_spoken">
+        <item quantity="one">%d ripetizione</item>
+        <item quantity="many">%d ripetizioni</item>
+        <item quantity="other">%d ripetizioni</item>
+    </plurals>
+    <plurals name="seconds">
+        <item quantity="one">%d secondo</item>
+        <item quantity="many">%d secondi</item>
+        <item quantity="other">%d secondi</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="one">%d minuto</item>
+        <item quantity="many">%d minuti</item>
+        <item quantity="other">%d minuti</item>
+    </plurals>
+    <plurals name="sets">
+        <item quantity="one">%d serie</item>
+        <item quantity="many">%d serie</item>
+        <item quantity="other">%d serie</item>
+    </plurals>
+    <plurals name="sessions">
+        <item quantity="one">%d sessione</item>
+        <item quantity="many">%d sessioni</item>
+        <item quantity="other">%d sessioni</item>
+    </plurals>
+    <plurals name="steps">
+        <item quantity="one">%d incremento</item>
+        <item quantity="many">%d incrementi</item>
+        <item quantity="other">%d incrementi</item>
+    </plurals>
+    <plurals name="exercises">
+        <item quantity="one">%d esercizio</item>
+        <item quantity="many">%d esercizi</item>
+        <item quantity="other">%d esercizi</item>
+    </plurals>
+    <plurals name="workouts">
+        <item quantity="one">%d allenamento</item>
+        <item quantity="many">%d allenamenti</item>
+        <item quantity="other">%d allenamenti</item>
+    </plurals>
+    <plurals name="training_days">
+        <item quantity="one">%d giorno di allenamento</item>
+        <item quantity="many">%d giorni di allenamento</item>
+        <item quantity="other">%d giorni di allenamento</item>
+    </plurals>
+    <plurals name="weeks">
+        <item quantity="one">%d settimana</item>
+        <item quantity="many">%d settimane</item>
+        <item quantity="other">%d settimane</item>
+    </plurals>
+    <plurals name="rows">
+        <item quantity="one">%d riga</item>
+        <item quantity="many">%d righe</item>
+        <item quantity="other">%d righe</item>
+    </plurals>
+    <plurals name="lifts">
+        <item quantity="one">%d esercizio</item>
+        <item quantity="many">%d esercizi</item>
+        <item quantity="other">%d esercizi</item>
+    </plurals>
+    <plurals name="sets_deleted">
+        <item quantity="one">Serie eliminata</item>
+        <item quantity="many">%d serie eliminate</item>
+        <item quantity="other">%d serie eliminate</item>
+    </plurals>
+    <plurals name="lifts_up">
+        <item quantity="one">%1$d su %2$d è salito (inizio: %3$s).</item>
+        <item quantity="many">%1$d su %2$d sono saliti (inizio: %3$s).</item>
+        <item quantity="other">%1$d su %2$d sono saliti (inizio: %3$s).</item>
+    </plurals>
+    <plurals name="other_lifts_none">
+        <item quantity="one">%d esercizio conta per la curva. Nessuno è stato registrato in entrambi i periodi.</item>
+        <item quantity="many">%d esercizi contano per la curva. Nessuno è stato registrato in entrambi i periodi.</item>
+        <item quantity="other">%d esercizi contano per la curva. Nessuno è stato registrato in entrambi i periodi.</item>
+    </plurals>
+    <plurals name="other_lifts_more">
+        <item quantity="one">%d altro esercizio conta per la curva ma non è stato registrato in entrambi i periodi.</item>
+        <item quantity="many">Altri %d esercizi contano per la curva ma non sono stati registrati in entrambi i periodi.</item>
+        <item quantity="other">Altri %d esercizi contano per la curva ma non sono stati registrati in entrambi i periodi.</item>
+    </plurals>
+    <plurals name="sessions_without_progress">
+        <item quantity="one">sessione senza progressi</item>
+        <item quantity="many">sessioni senza progressi</item>
+        <item quantity="other">sessioni senza progressi</item>
+    </plurals>
+</resources>

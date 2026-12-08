@@ -65,6 +65,10 @@ import com.ghisa.feature.trend.exercise.components.drawGraphLine
 import java.time.ZoneId
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+import com.ghisa.R
+import com.ghisa.core.locale.appString
 
 // The same fixed heights as the By exercise graph.
 private val CHART_HEIGHT = 128.dp
@@ -88,16 +92,16 @@ internal fun formatStrengthChange(change: Float): String = formatPercent(shownPe
 internal fun spokenChange(change: Float): String {
     val percent = (change * 100f).roundToInt()
     return when {
-        percent > 0 -> "up $percent percent"
-        percent < 0 -> "down ${abs(percent)} percent"
-        else -> "no change"
+        percent > 0 -> appString(R.string.strength_up, percent)
+        percent < 0 -> appString(R.string.strength_down, abs(percent))
+        else -> appString(R.string.strength_flat)
     }
 }
 
 private fun StrengthRange.label(): String = when (this) {
-    StrengthRange.ALL -> "All"
-    StrengthRange.SIX_MONTHS -> "6 months"
-    StrengthRange.EIGHT_WEEKS -> "${EngineDefaults.STRENGTH_SHORT_RANGE_WEEKS} weeks"
+    StrengthRange.ALL -> appString(R.string.strength_range_all)
+    StrengthRange.SIX_MONTHS -> appString(R.string.strength_range_six_months)
+    StrengthRange.EIGHT_WEEKS -> appString(R.string.strength_range_weeks, EngineDefaults.STRENGTH_SHORT_RANGE_WEEKS)
 }
 
 /** The range actually shown: [picked], or all of it while [picked] is not on offer. */
@@ -148,7 +152,7 @@ fun StrengthCurveCard(
                     )
                     // No date here: the chart's first date is where the number counts from.
                     Text(
-                        text = "weight for the same reps",
+                        text = stringResource(R.string.strength_same_reps),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier
@@ -208,8 +212,11 @@ fun StrengthPendingCard(modifier: Modifier = Modifier) {
         modifier = modifier.fillMaxWidth()
     ) {
         Text(
-            text = "Appears after ${EngineDefaults.STRENGTH_MIN_WEEKS} weeks of sets with at least " +
-                "${EngineDefaults.TREND_MIN_LIFTS} lifts.",
+            text = stringResource(
+                R.string.strength_pending,
+                EngineDefaults.STRENGTH_MIN_WEEKS,
+                EngineDefaults.TREND_MIN_LIFTS
+            ),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(AppSpacing.Lg)
@@ -300,15 +307,25 @@ private fun StrengthChart(weeks: List<StrengthWeek>) {
         )
     }
 
-    val weekCount = GhisaGrammarFormatter.formatCount(weeks.size, "week")
+    val weekCount = pluralStringResource(R.plurals.weeks, weeks.size, weeks.size)
     // The dashed stretch is only drawn, so its dates are said here.
     val pauses = weeks.mapNotNull { it.pauseBefore }.joinToString("") {
-        ", no sets logged between ${dateFormatter.dateShort(it.lastSetBefore)} " +
-                "and ${dateFormatter.dateShort(it.firstSetAfter)}"
+        appString(
+            R.string.strength_pause_spoken,
+            dateFormatter.dateShort(it.lastSetBefore),
+            dateFormatter.dateShort(it.firstSetAfter)
+        )
     }
-    val description = "Typical lift curve, $weekCount from $firstDate to $lastDate, " +
-            "lowest ${spokenChange(weeks.minOf { it.change })}, " +
-            "highest ${spokenChange(weeks.maxOf { it.change })}, latest ${spokenChange(weeks.last().change)}$pauses"
+    val description = stringResource(
+        R.string.strength_chart_spoken,
+        weekCount,
+        firstDate,
+        lastDate,
+        spokenChange(weeks.minOf { it.change }),
+        spokenChange(weeks.maxOf { it.change }),
+        spokenChange(weeks.last().change),
+        pauses
+    )
 
     Canvas(
         modifier = Modifier

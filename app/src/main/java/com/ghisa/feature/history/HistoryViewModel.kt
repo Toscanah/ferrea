@@ -35,6 +35,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.ghisa.R
+import com.ghisa.core.locale.appPlural
 
 @HiltViewModel
 class HistoryViewModel @Inject constructor(
@@ -192,7 +194,7 @@ class HistoryViewModel @Inject constructor(
         val setIds = setsToDelete.map { it.id }
         viewModelScope.launch(ioDispatcher) {
             setRepository.deleteSetsByIds(setIds)
-            val message = if (setsToDelete.size == 1) "Set deleted" else "${setsToDelete.size} sets deleted"
+            val message = appPlural(R.plurals.sets_deleted, setsToDelete.size, setsToDelete.size)
             onShowSnackbar(message)
         }
     }

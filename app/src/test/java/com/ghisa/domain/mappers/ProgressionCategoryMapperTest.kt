@@ -1,5 +1,6 @@
 package com.ghisa.domain.mappers
 
+import com.ghisa.useEnglishText
 import com.ghisa.domain.formatter.GhisaGrammarFormatter
 import com.ghisa.domain.units.UnitSystem
 import com.ghisa.domain.model.StepScale
@@ -12,6 +13,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class ProgressionCategoryMapperTest {
+    init {
+        useEnglishText()
+    }
 
     @Test
     fun testRepsOnlyReadyListText() {

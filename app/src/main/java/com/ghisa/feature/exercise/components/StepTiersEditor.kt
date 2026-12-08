@@ -58,6 +58,9 @@ import androidx.compose.ui.unit.dp
 import com.ghisa.domain.model.StepTier
 import com.ghisa.domain.progression.WorkoutMathEngine
 import com.ghisa.feature.exercise.StepTierFormState
+import androidx.compose.ui.res.stringResource
+import com.ghisa.R
+import com.ghisa.core.locale.appString
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -84,7 +87,7 @@ fun StepTiersEditor(
 
     val summaryText = if (validTiers.isEmpty()) {
         val formattedBase = WorkoutMathEngine.formatWeight(baseVal)
-        "Standard jump: $formattedBase$unitLabel"
+        stringResource(R.string.tiers_standard_jump, "$formattedBase$unitLabel")
     } else {
         formatScalePreview(baseVal, validTiers, unitLabel)
     }
@@ -96,7 +99,7 @@ fun StepTiersEditor(
         OutlinedTextField(
             value = weightStep,
             onValueChange = onWeightStepChange,
-            label = { Text("Base weight step ($unitLabel)") },
+            label = { Text(stringResource(R.string.tiers_base_step, unitLabel)) },
             isError = weightStepError != null,
             supportingText = weightStepError?.let { { Text(it) } },
             visualTransformation = DecimalSeparatorTransformation,
@@ -116,7 +119,7 @@ fun StepTiersEditor(
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
         ) {
             ListItem(
-                content = { Text("Weight step tiers") },
+                content = { Text(stringResource(R.string.tiers_open)) },
                 supportingContent = { Text(summaryText) },
                 leadingContent = {
                     IconBubble(
@@ -135,7 +138,7 @@ fun StepTiersEditor(
 
     if (showSheet) {
         AppModalSheet(
-            title = "Step changes",
+            title = stringResource(R.string.tiers_title),
             onDismissRequest = { showSheet = false },
             actions = {
                 Button(
@@ -145,7 +148,7 @@ fun StepTiersEditor(
                     },
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Done")
+                    Text(stringResource(R.string.common_done))
                 }
             }
         ) {
@@ -154,7 +157,7 @@ fun StepTiersEditor(
             val exampleStep = if (unitLabel.lowercase() == "lb") "10" else "5"
 
             Text(
-                text = "Use this when your equipment changes jump size, e.g. $exampleBase$unitLabel up to $exampleFrom$unitLabel, then $exampleStep$unitLabel.",
+                text = stringResource(R.string.tiers_help, "$exampleBase$unitLabel", "$exampleFrom$unitLabel", "$exampleStep$unitLabel"),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -167,7 +170,7 @@ fun StepTiersEditor(
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
-                        text = "Scale preview",
+                        text = stringResource(R.string.tiers_preview),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = AppAlpha.Strong)
                     )
@@ -196,7 +199,7 @@ fun StepTiersEditor(
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(
-                                text = "Step change ${index + 1}",
+                                text = stringResource(R.string.tiers_change_number, index + 1),
                                 style = MaterialTheme.typography.titleSmall,
                                 color = MaterialTheme.colorScheme.primary
                             )
@@ -209,7 +212,7 @@ fun StepTiersEditor(
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Delete,
-                                    contentDescription = "Remove step tier",
+                                    contentDescription = stringResource(R.string.tiers_remove),
                                     tint = MaterialTheme.colorScheme.error,
                                     modifier = Modifier.size(AppSizes.IconMedium)
                                 )
@@ -226,7 +229,7 @@ fun StepTiersEditor(
                             OutlinedTextField(
                                 value = tierForm.from,
                                 onValueChange = { onTierFromChange(index, it) },
-                                label = { Text("From ($unitLabel)") },
+                                label = { Text(stringResource(R.string.tiers_from, unitLabel)) },
                                 isError = tierForm.fromError != null,
                                 supportingText = tierForm.fromError?.let { { Text(it) } },
                                 visualTransformation = DecimalSeparatorTransformation,
@@ -241,7 +244,7 @@ fun StepTiersEditor(
                             OutlinedTextField(
                                 value = tierForm.step,
                                 onValueChange = { onTierStepChange(index, it) },
-                                label = { Text("Step ($unitLabel)") },
+                                label = { Text(stringResource(R.string.tiers_step, unitLabel)) },
                                 isError = tierForm.stepError != null,
                                 supportingText = tierForm.stepError?.let { { Text(it) } },
                                 visualTransformation = DecimalSeparatorTransformation,
@@ -268,7 +271,7 @@ fun StepTiersEditor(
             ) {
                 Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(AppSizes.IconSmall))
                 Spacer(Modifier.width(8.dp))
-                Text("Add step change")
+                Text(stringResource(R.string.tiers_add))
             }
         }
     }
@@ -283,7 +286,7 @@ private fun formatScalePreview(base: Float, tiers: List<StepTier>, unitLabel: St
     for ((from, step) in sorted) {
         val formattedFrom = WorkoutMathEngine.formatWeight(from)
         val formattedStep = WorkoutMathEngine.formatWeight(step)
-        sb.append(" up to $formattedFrom$unitLabel, then $formattedStep$unitLabel")
+        sb.append(appString(R.string.tiers_up_to, "$formattedFrom$unitLabel", "$formattedStep$unitLabel"))
     }
     return sb.toString()
 }

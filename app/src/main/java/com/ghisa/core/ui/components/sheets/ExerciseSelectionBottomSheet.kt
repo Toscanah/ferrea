@@ -45,6 +45,8 @@ import com.ghisa.core.ui.components.exerciseGroupedItems
 import com.ghisa.domain.model.Category
 import com.ghisa.domain.search.ExerciseSearch
 import com.ghisa.domain.progression.WorkoutEngine
+import androidx.compose.ui.res.stringResource
+import com.ghisa.R
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
@@ -93,8 +95,10 @@ fun ExerciseSelectionBottomSheet(
                     if (filteredExercises.isEmpty()) {
                         item {
                             EmptyStatePlaceholder(
-                                title = "No exercises found",
-                                subtitle = if (searchQuery.isNotEmpty()) "Try adjusting your search query." else "No exercises in this category.",
+                                title = stringResource(R.string.picker_none_title),
+                                subtitle = stringResource(
+                        if (searchQuery.isNotEmpty()) R.string.picker_none_search else R.string.picker_none_category
+                    ),
                                 icon = if (searchQuery.isNotEmpty()) Icons.Outlined.SearchOff else Icons.Outlined.FitnessCenter,
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -106,7 +110,7 @@ fun ExerciseSelectionBottomSheet(
                                             onNavigateToLibrary()
                                         }
                                     ) {
-                                        Text("Create exercise")
+                                        Text(stringResource(R.string.picker_create))
                                     }
                                 }
                             )

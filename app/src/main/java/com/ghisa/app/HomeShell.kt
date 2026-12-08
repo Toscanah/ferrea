@@ -47,15 +47,18 @@ import com.ghisa.feature.trend.TonnageDetailRoute
 import com.ghisa.feature.trend.StrengthDetailRoute
 import com.ghisa.feature.trend.TrendScreen
 import kotlinx.coroutines.launch
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.stringResource
+import com.ghisa.R
 
 private enum class TopTab(
-    val label: String,
+    @get:StringRes val label: Int,
     val icon: ImageVector,
     val route: Any,
 ) {
-    History("History", Icons.Filled.History, HistoryTab),
-    Log("Log", Icons.Filled.Add, LogTab),
-    Trend("Stats", Icons.AutoMirrored.Filled.ShowChart, TrendTab),
+    History(R.string.nav_history, Icons.Filled.History, HistoryTab),
+    Log(R.string.nav_log, Icons.Filled.Add, LogTab),
+    Trend(R.string.nav_stats, Icons.AutoMirrored.Filled.ShowChart, TrendTab),
 }
 
 @Composable
@@ -189,8 +192,8 @@ private fun TabBottomBar(tabNavController: NavHostController) {
             NavigationBarItem(
                 selected = selected,
                 onClick = { tabNavController.navigateToTab(tab.route) },
-                icon = { Icon(tab.icon, contentDescription = tab.label) },
-                label = { Text(tab.label) }
+                icon = { Icon(tab.icon, contentDescription = stringResource(tab.label)) },
+                label = { Text(stringResource(tab.label)) }
             )
         }
     }

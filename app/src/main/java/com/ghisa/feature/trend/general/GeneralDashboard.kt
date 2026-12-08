@@ -59,6 +59,8 @@ import com.ghisa.feature.trend.general.components.ActiveOverloads
 import com.ghisa.feature.trend.general.components.ConsistencyGrid
 import com.ghisa.feature.trend.general.components.LifetimeTonnage
 import com.ghisa.feature.trend.general.components.NeedVolume
+import androidx.compose.ui.res.stringResource
+import com.ghisa.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -108,8 +110,8 @@ fun GeneralDashboard(
     if (filteredSets.isEmpty()) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             EmptyStatePlaceholder(
-                title = "No stats yet",
-                subtitle = "Stats appear after you log your first set.",
+                title = stringResource(R.string.stats_empty_title),
+                subtitle = stringResource(R.string.stats_empty_body),
                 icon = Icons.Outlined.Analytics
             )
         }
@@ -137,7 +139,7 @@ fun GeneralDashboard(
         verticalArrangement = Arrangement.spacedBy(AppSpacing.RowGap),
     ) {
         item {
-            SectionHeader(title = "Typical lift", isFirst = true)
+            SectionHeader(title = stringResource(R.string.stats_typical_lift), isFirst = true)
         }
 
         item {
@@ -166,11 +168,11 @@ fun GeneralDashboard(
                     }
                 ) {
                     SegmentedRowContent(
-                        title = "Ferrea is free and built by one person",
-                        description = "Tips are optional and help it keep going.",
+                        title = stringResource(R.string.stats_support_title),
+                        description = stringResource(R.string.stats_support_body),
                         trailingContent = {
                             IconButton(onClick = onDismissSupportCard) {
-                                Icon(Icons.Default.Close, contentDescription = "Dismiss")
+                                Icon(Icons.Default.Close, contentDescription = stringResource(R.string.common_dismiss))
                             }
                         }
                     )
@@ -179,7 +181,7 @@ fun GeneralDashboard(
         }
 
         item {
-            SectionHeader(title = "Totals")
+            SectionHeader(title = stringResource(R.string.stats_totals))
         }
 
         item {
@@ -230,7 +232,7 @@ fun GeneralDashboard(
         }
 
         item {
-            SectionHeader(title = "Consistency")
+            SectionHeader(title = stringResource(R.string.stats_consistency))
         }
 
         item {

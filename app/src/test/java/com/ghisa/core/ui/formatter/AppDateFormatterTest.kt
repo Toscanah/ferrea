@@ -1,5 +1,6 @@
 package com.ghisa.core.ui.formatter
 
+import com.ghisa.useEnglishText
 import com.ghisa.core.datetime.AppDateFormatter
 import com.ghisa.data.local.datastore.DateFormatOption
 import com.ghisa.data.local.datastore.TimeFormatOption
@@ -11,6 +12,9 @@ import java.time.ZonedDateTime
 import java.util.Locale
 
 class AppDateFormatterTest {
+    init {
+        useEnglishText()
+    }
 
     private val zoneUtc = ZoneId.of("UTC")
     private val zoneRome = ZoneId.of("Europe/Rome")

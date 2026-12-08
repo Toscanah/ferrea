@@ -1,5 +1,6 @@
 package com.ghisa.domain.progression
 
+import com.ghisa.useEnglishText
 import com.ghisa.data.local.datastore.AppSettings
 import com.ghisa.domain.formatter.GhisaGrammarFormatter
 import com.ghisa.domain.mappers.toDisplayMessage
@@ -23,6 +24,9 @@ import org.junit.Test
 
 /** Timed exercises (plank, dead hang): the same engine as reps-only, counting seconds in their own column. */
 class SingleMetricEngineTimedTest {
+    init {
+        useEnglishText()
+    }
 
     private val settings = AppSettings()
     private val thresholdMs = EngineDefaults.SESSION_THRESHOLD_MS

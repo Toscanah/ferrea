@@ -14,6 +14,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import com.ghisa.R
 
 /** One row of an [AppDropdownMenu]. [isDestructive] draws it in the error color. */
 data class AppMenuItem(
@@ -97,7 +99,7 @@ fun <T> AppChoiceMenu(
                     text = { Text(labelFor(option)) },
                     shapes = MenuDefaults.itemShape(index, options.size),
                     checkedLeadingIcon = {
-                        Icon(imageVector = Icons.Default.Check, contentDescription = "Selected")
+                        Icon(imageVector = Icons.Default.Check, contentDescription = stringResource(R.string.list_selected))
                     }
                 )
             }

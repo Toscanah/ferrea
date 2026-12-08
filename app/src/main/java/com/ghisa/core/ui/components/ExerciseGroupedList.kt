@@ -28,6 +28,8 @@ import com.ghisa.domain.units.UnitSystem
 import com.ghisa.domain.model.Category
 import com.ghisa.domain.model.Exercise
 import com.ghisa.domain.search.ExerciseSearch
+import androidx.compose.ui.res.stringResource
+import com.ghisa.R
 
 fun LazyListScope.exerciseGroupedItems(
     exercises: List<Exercise>,
@@ -57,7 +59,7 @@ fun LazyListScope.exerciseGroupedItems(
     if (filteredSuggestions.isNotEmpty() && selectedCategory == null && showSuggested) {
         stickyHeader {
             ExerciseGroupHeader(
-                title = "Suggested",
+                title = stringResource(R.string.list_suggested),
                 color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.Black,
                 containerColor = actualHeaderContainerColor
@@ -77,7 +79,7 @@ fun LazyListScope.exerciseGroupedItems(
                 trailingContent = {
                     Icon(
                         imageVector = Icons.Default.History,
-                        contentDescription = "Suggested exercise",
+                        contentDescription = stringResource(R.string.list_suggested_exercise),
                         modifier = Modifier
                             .padding(end = 8.dp)
                             .size(AppSizes.IconInline),

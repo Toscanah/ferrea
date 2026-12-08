@@ -39,6 +39,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import com.ghisa.R
+import com.ghisa.core.locale.appString
 
 private const val SELECTED_EXERCISE_KEY = "selected_logging_exercise_id"
 
@@ -139,7 +141,7 @@ class LoggingViewModel @Inject constructor(
     }
 
     fun getExerciseName(exerciseId: String): String =
-        getExerciseById(exerciseId)?.name ?: "No exercise selected"
+        getExerciseById(exerciseId)?.name ?: appString(R.string.common_no_exercise_selected)
 
     fun getExerciseProgression(
         exerciseId: String,

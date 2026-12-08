@@ -11,6 +11,7 @@ import android.util.Log
 import androidx.core.app.NotificationCompat
 import com.ghisa.R
 import com.ghisa.app.MainActivity
+import com.ghisa.core.locale.appString
 
 object WorkoutNotificationFactory {
 
@@ -19,10 +20,10 @@ object WorkoutNotificationFactory {
             WorkoutForegroundService.CHANNEL_ID,
             // Shown in Android's app notification settings. Name and description can change in any
             // release; the channel id and importance cannot once the channel exists.
-            "Active session",
+            appString(R.string.notif_channel_name),
             NotificationManager.IMPORTANCE_DEFAULT
         ).apply {
-            description = "Your current exercise, next target and rest timer."
+            description = appString(R.string.notif_channel_desc)
             setSound(null, null)
         }
         context.getSystemService(NotificationManager::class.java)?.createNotificationChannel(channel)
@@ -78,7 +79,7 @@ object WorkoutNotificationFactory {
             .setOnlyAlertOnce(true)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentIntent(pendingIntent)
-            .addAction(0, "Dismiss", dismissIntent)
+            .addAction(0, appString(R.string.common_dismiss), dismissIntent)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
 
         if (restTimerStart > 0L) {

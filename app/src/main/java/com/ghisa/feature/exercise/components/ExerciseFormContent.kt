@@ -67,6 +67,9 @@ import androidx.compose.ui.unit.dp
 import com.ghisa.domain.model.Category
 import com.ghisa.domain.model.Equipment
 import com.ghisa.feature.exercise.ExerciseFormState
+import androidx.compose.ui.res.stringResource
+import com.ghisa.R
+import com.ghisa.core.locale.appString
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -197,16 +200,16 @@ fun ExerciseFormContent(
                 },
                 labelFor = {
                     when (it) {
-                        ProgressionMode.WEIGHT_REPS -> "Weight & reps"
-                        ProgressionMode.REPS_ONLY -> "Reps only"
-                        ProgressionMode.TIMED -> "Timed"
+                        ProgressionMode.WEIGHT_REPS -> appString(R.string.mode_weight_reps)
+                        ProgressionMode.REPS_ONLY -> appString(R.string.mode_reps_only)
+                        ProgressionMode.TIMED -> appString(R.string.mode_timed)
                     }
                 }
             )
 
             if (form.hasExistingSets) {
                 Text(
-                    "Switching mode doesn't change logged sets.",
+                    stringResource(R.string.mode_switch_note),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error,
                     modifier = Modifier.padding(start = 12.dp, top = 8.dp)
@@ -214,11 +217,11 @@ fun ExerciseFormContent(
             }
 
             val explanation = if (form.isTimed) {
-                "For holds such as a plank. Your next target is last session's best time plus ${EngineDefaults.TIMED_STEP_SECONDS} seconds."
+                stringResource(R.string.mode_timed_help, EngineDefaults.TIMED_STEP_SECONDS)
             } else if (form.isRepsOnly) {
-                "For exercises without weight. Your next target will automatically be last session's best reps + 1."
+                stringResource(R.string.mode_reps_help)
             } else {
-                "For standard weighted exercises. Your next target weight is calculated based on cleared sets. Log dumbbells per hand or as a total, and keep it the same."
+                stringResource(R.string.mode_weight_help)
             }
 
             Row(
@@ -245,7 +248,7 @@ fun ExerciseFormContent(
         OutlinedTextField(
             value = form.name,
             onValueChange = actions.onNameChange,
-            label = { Text("Exercise name") },
+            label = { Text(stringResource(R.string.exercise_name)) },
             isError = form.nameError != null,
             supportingText = form.nameError?.let { error ->
                 { Text(text = error) }
@@ -260,14 +263,14 @@ fun ExerciseFormContent(
         )
 
         BottomSheetSelector(
-            "Category",
+            stringResource(R.string.exercise_category),
             Category.entries.map { it to it.label() },
             form.category,
             actions.onCategoryChange
         )
 
         BottomSheetSelector(
-            "Equipment",
+            stringResource(R.string.exercise_equipment),
             Equipment.entries.map { it to it.label() },
             form.equipment,
             actions.onEquipmentChange,
@@ -277,12 +280,12 @@ fun ExerciseFormContent(
         OutlinedTextField(
             value = form.plannedSets,
             onValueChange = actions.onPlannedSetsChange,
-            label = { Text("Planned sets (optional)") },
+            label = { Text(stringResource(R.string.exercise_planned_sets)) },
             isError = form.plannedSetsError != null,
             supportingText = {
                 Text(
                     text = form.plannedSetsError
-                        ?: "Shown as a reminder while you log. It never changes your targets.",
+                        ?: stringResource(R.string.exercise_planned_help),
                     color = if (form.plannedSetsError != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant.copy(
                         alpha = AppAlpha.Strong
                     )
@@ -300,12 +303,12 @@ fun ExerciseFormContent(
             OutlinedTextField(
                 value = form.durationCeiling,
                 onValueChange = actions.onDurationCeilingChange,
-                label = { Text("Time ceiling (seconds)") },
+                label = { Text(stringResource(R.string.exercise_time_ceiling)) },
                 isError = form.durationCeilingError != null,
                 supportingText = {
                     Text(
                         form.durationCeilingError
-                            ?: "Target stops increasing at this time (default $DEFAULT_DURATION_CEILING_SECONDS seconds)"
+                            ?: stringResource(R.string.exercise_time_ceiling_help, DEFAULT_DURATION_CEILING_SECONDS)
                     )
                 },
                 keyboardOptions = KeyboardOptions(
@@ -320,12 +323,12 @@ fun ExerciseFormContent(
             OutlinedTextField(
                 value = form.repsCeiling,
                 onValueChange = actions.onRepsCeilingChange,
-                label = { Text("Rep ceiling") },
+                label = { Text(stringResource(R.string.exercise_rep_ceiling)) },
                 isError = form.repsCeilingError != null,
                 supportingText = {
                     Text(
                         form.repsCeilingError
-                            ?: "Target stops increasing at this value (default 20)"
+                            ?: stringResource(R.string.exercise_rep_ceiling_help)
                     )
                 },
                 keyboardOptions = KeyboardOptions(
@@ -340,12 +343,12 @@ fun ExerciseFormContent(
             OutlinedTextField(
                 value = form.targetReps,
                 onValueChange = actions.onTargetRepsChange,
-                label = { Text("Target reps") },
+                label = { Text(stringResource(R.string.exercise_target_reps)) },
                 isError = form.targetRepsError != null,
                 supportingText = {
                     Text(
                         form.targetRepsError
-                            ?: "Low targets add weight more often. High targets build reps first."
+                            ?: stringResource(R.string.exercise_target_help)
                     )
                 },
                 keyboardOptions = KeyboardOptions(

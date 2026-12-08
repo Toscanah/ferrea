@@ -32,6 +32,9 @@ import com.ghisa.feature.trend.exercise.components.BestRecentPerformance
 import com.ghisa.feature.trend.exercise.components.ExerciseStatus
 import com.ghisa.feature.trend.exercise.components.OneRMHighlights
 import com.ghisa.feature.trend.exercise.components.ExerciseTrendGraph
+import androidx.compose.ui.res.stringResource
+import com.ghisa.R
+import com.ghisa.core.locale.appString
 
 @Composable
 fun ExerciseDashboard(
@@ -55,14 +58,14 @@ fun ExerciseDashboard(
     val emptySubtitle: String?
     when {
         selectedExerciseId == "-1" -> {
-            emptyTitle = "No exercise selected"
-            emptySubtitle = "Select an exercise above to view status and progression insights."
+            emptyTitle = appString(R.string.common_no_exercise_selected)
+            emptySubtitle = appString(R.string.exstats_empty_select)
         }
 
         // No working set yet: every card would show zeros or dashes, so show one note.
         filteredSets.none { it.exerciseId == selectedExerciseId } -> {
-            emptyTitle = "No sets yet"
-            emptySubtitle = "Status and progress appear after you log a set of this exercise."
+            emptyTitle = appString(R.string.exstats_no_sets_title)
+            emptySubtitle = appString(R.string.exstats_no_sets_body)
         }
 
         else -> {
@@ -124,7 +127,7 @@ fun ExerciseDashboard(
             val metricUnit = if (isTimed) MetricUnit.SECONDS else MetricUnit.REPS
 
             item {
-                SectionHeader(title = "Status")
+                SectionHeader(title = stringResource(R.string.exstats_status))
             }
 
             item {
@@ -139,7 +142,7 @@ fun ExerciseDashboard(
             }
 
             item {
-                SectionHeader(title = "Progression")
+                SectionHeader(title = stringResource(R.string.exstats_progression))
             }
 
             if (isRepsOnly) {
@@ -160,7 +163,7 @@ fun ExerciseDashboard(
                         allSessionTrends = progressionState.sessionTrends,
                         isRepsOnly = true,
                         metricUnit = metricUnit,
-                        title = "Performance tracking",
+                        title = stringResource(R.string.exstats_performance),
                         unitSystem = settings.unitSystem
                     )
                 }
@@ -189,7 +192,7 @@ fun ExerciseDashboard(
                     ExerciseTrendGraph(
                         allSessionTrends = progressionState.sessionTrends,
                         isRepsOnly = false,
-                        title = "Performance tracking",
+                        title = stringResource(R.string.exstats_performance),
                         unitSystem = settings.unitSystem
                     )
                 }

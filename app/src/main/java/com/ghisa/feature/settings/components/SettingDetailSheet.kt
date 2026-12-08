@@ -52,6 +52,8 @@ import com.ghisa.feature.settings.model.ExplanationBlock
 import com.ghisa.feature.settings.model.LabelContext
 import com.ghisa.feature.settings.model.Setting
 import kotlin.math.roundToInt
+import androidx.compose.ui.res.stringResource
+import com.ghisa.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -66,7 +68,7 @@ fun SettingDetailSheet(
     val labelContext = remember(context, now) { LabelContext(context, now) }
 
     AppModalSheet(
-        title = setting.title,
+        title = stringResource(setting.title),
         onDismissRequest = onDismiss
     ) {
         if (setting.explanationBlocks.isNotEmpty()) {
@@ -100,9 +102,9 @@ fun SettingDetailSheet(
                         val optionLabel = choiceSetting.label(option, labelContext)
                         val position = segmentedRowPosition(index, choiceSetting.options.size)
                         val formulaDetails = when (option) {
-                            OneRepMaxFormula.EPLEY -> "Formula: Weight × (1 + Reps / 30)\nMost common model. Best suited to 1–10 reps."
-                            OneRepMaxFormula.BRZYCKI -> "Formula: Weight × (36 / (37 - Reps))\nPopular in powerlifting. Gives a slightly more conservative estimate at higher rep ranges."
-                            OneRepMaxFormula.LANDER -> "Formula: (100 × Weight) / (101.3 - 2.6712 × Reps)\nLinear percentage drop-off model. Scales smoothly across heavy compound lifts."
+                            OneRepMaxFormula.EPLEY -> stringResource(R.string.formula_epley_details)
+                            OneRepMaxFormula.BRZYCKI -> stringResource(R.string.formula_brzycki_details)
+                            OneRepMaxFormula.LANDER -> stringResource(R.string.formula_lander_details)
                             else -> null
                         }
 
@@ -160,7 +162,7 @@ fun SettingDetailSheet(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = setting.label(currentValue),
+                        text = setting.label(currentValue, labelContext),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary,
@@ -183,7 +185,7 @@ fun SettingDetailSheet(
                                 contentColor = MaterialTheme.colorScheme.onSecondaryContainer
                             )
                         ) {
-                            Icon(Icons.Default.Remove, contentDescription = "Decrease")
+                            Icon(Icons.Default.Remove, contentDescription = stringResource(R.string.common_decrease))
                         }
 
                         Spacer(modifier = Modifier.width(16.dp))
@@ -217,7 +219,7 @@ fun SettingDetailSheet(
                                 contentColor = MaterialTheme.colorScheme.onSecondaryContainer
                             )
                         ) {
-                            Icon(Icons.Default.Add, contentDescription = "Increase")
+                            Icon(Icons.Default.Add, contentDescription = stringResource(R.string.common_increase))
                         }
                     }
                 }
@@ -242,19 +244,21 @@ private fun CollapsibleRow(block: ExplanationBlock.Collapsible, position: Segmen
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = block.title,
+                    text = stringResource(block.title),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Icon(
                     imageVector = if (expanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
-                    contentDescription = if (expanded) "Collapse" else "Expand",
+                    contentDescription = stringResource(
+                        if (expanded) R.string.explain_collapse else R.string.explain_expand
+                    ),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             if (expanded) {
                 Text(
-                    text = block.body,
+                    text = stringResource(block.body),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp)

@@ -7,6 +7,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import com.ghisa.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -14,8 +16,8 @@ fun HistoryDatePickerDialog(
     datePickerState: DatePickerState,
     onDismiss: () -> Unit,
     onDateSelected: (Long) -> Unit,
-    confirmText: String = "OK",
-    dismissText: String = "Cancel"
+    confirmText: String = stringResource(R.string.common_ok),
+    dismissText: String = stringResource(R.string.common_cancel)
 ) {
     fun onConfirm() {
         datePickerState.selectedDateMillis?.let { onDateSelected(it) }

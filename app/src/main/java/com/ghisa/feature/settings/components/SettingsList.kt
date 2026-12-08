@@ -33,6 +33,10 @@ import com.ghisa.feature.settings.model.LabelContext
 import com.ghisa.feature.settings.model.Setting
 import com.ghisa.feature.settings.model.SettingId
 import com.ghisa.feature.settings.model.SettingsSection
+import androidx.compose.ui.res.stringResource
+import com.ghisa.R
+import com.ghisa.core.locale.AppLocale
+import com.ghisa.core.locale.LanguageFade
 
 @Composable
 fun SettingsList(
@@ -64,17 +68,30 @@ fun SettingsList(
     ) {
         sections.forEachIndexed { sectionIndex, section ->
             item(key = "header_${section.title}") {
-                SectionHeader(title = section.title, isFirst = sectionIndex == 0)
+                SectionHeader(title = stringResource(section.title), isFirst = sectionIndex == 0)
             }
 
             itemsIndexed(section.settings, key = { _, setting -> setting.id.name }) { index, setting ->
                 val position = segmentedRowPosition(index, section.settings.size)
+                val title = stringResource(setting.title)
+                val description = setting.description?.let { stringResource(it) }
                 when (setting) {
+                    is Setting.LanguageSetting -> {
+                        SettingDropdownRow(
+                            title = title,
+                            description = description,
+                            selectedOption = setting.label(AppLocale.language, labelContext),
+                            options = setting.options,
+                            labelForOption = { setting.label(it, labelContext) },
+                            onOptionSelected = { LanguageFade.change(it) },
+                            position = position
+                        )
+                    }
                     is Setting.ChoiceSetting<*> -> {
                         if (setting.id == SettingId.ONE_RM_FORMULA) {
                             SettingExplainedRow(
-                                title = setting.title,
-                                description = setting.description,
+                                title = title,
+                                description = description,
                                 value = (setting as Setting.ChoiceSetting<Any>).label(setting.getValue(settings), labelContext),
                                 onClick = { onOpen(setting.id) },
                                 position = position
@@ -88,11 +105,11 @@ fun SettingsList(
                             setting.getValue(settings) && !notificationsAllowed
 
                         SettingSwitchRow(
-                            title = setting.title,
+                            title = title,
                             description = if (isBlocked) {
-                                "Notifications are off for Ferrea. Tap to open system settings."
+                                stringResource(R.string.settings_notifications_blocked)
                             } else {
-                                setting.description
+                                description
                             },
                             checked = setting.getValue(settings) && !isBlocked,
                             onCheckedChange = { checked ->
@@ -107,9 +124,9 @@ fun SettingsList(
                     }
                     is Setting.IntSliderSetting -> {
                         SettingExplainedRow(
-                            title = setting.title,
-                            description = setting.description,
-                            value = setting.label(setting.getValue(settings)),
+                            title = title,
+                            description = description,
+                            value = setting.label(setting.getValue(settings), labelContext),
                             onClick = { onOpen(setting.id) },
                             position = position
                         )
@@ -117,15 +134,15 @@ fun SettingsList(
                     is Setting.ActionSetting -> {
                         if (setting.id == SettingId.RESET_ADVANCED) {
                             SettingButtonRow(
-                                title = setting.title,
+                                title = title,
                                 onClick = { onOpen(setting.id) },
                                 position = position
                             )
                         } else {
                             SettingActionRow(
-                                title = setting.title,
-                                description = setting.description,
-                                actionLabel = setting.label(settings),
+                                title = title,
+                                description = description,
+                                actionLabel = setting.label(settings, labelContext),
                                 onClick = { onOpen(setting.id) },
                                 position = position
                             )
@@ -153,8 +170,8 @@ private fun <T> RenderChoiceSetting(
     position: SegmentedRowPosition
 ) {
     SettingDropdownRow(
-        title = setting.title,
-        description = setting.description,
+        title = stringResource(setting.title),
+        description = setting.description?.let { stringResource(it) },
         selectedOption = setting.label(setting.getValue(settings), labelContext),
         options = setting.options,
         labelForOption = { setting.label(it, labelContext) },

@@ -14,6 +14,9 @@ import com.ghisa.domain.progression.WorkoutMathEngine.formatWeight
 import com.ghisa.domain.units.fromKg
 import com.ghisa.domain.units.label
 import com.ghisa.feature.trend.TrendCard
+import androidx.compose.ui.res.stringResource
+import com.ghisa.R
+import com.ghisa.core.locale.appString
 
 @Composable
 fun BestRecentPerformance(
@@ -35,22 +38,26 @@ fun BestRecentPerformance(
 
     val allTimeText = if (allTimeMaxWeightSet != null) {
         if (allTimeMaxWeightSet.weight <= 0f) {
-            "All-time max: ${GhisaGrammarFormatter.formatReps(allTimeMaxWeightSet.reps)}"
+            stringResource(R.string.exstats_alltime_value, GhisaGrammarFormatter.formatReps(allTimeMaxWeightSet.reps))
         } else {
-            "All-time max: ${formatWeight(allTimeMaxWeightSet.weight)}$unitLabel × ${allTimeMaxWeightSet.reps}"
+            stringResource(R.string.exstats_alltime_value, "${formatWeight(allTimeMaxWeightSet.weight)}$unitLabel × ${allTimeMaxWeightSet.reps}")
         }
     } else null
 
     val dateFormatter = LocalAppDateFormatter.current
-    val earlierText = olderBestAt?.let { "On ${dateFormatter.dateLong(it)}" }
+    val earlierText = olderBestAt?.let { appString(R.string.exstats_on_date, dateFormatter.dateLong(it)) }
     val secondaryText = listOfNotNull(earlierText, allTimeText).joinToString(" · ").ifEmpty { null }
 
-    val noun = when {
-        metricUnit == MetricUnit.SECONDS -> "time"
-        isRepsOnly || bestWeight <= 0f -> "reps"
-        else -> "weight"
-    }
-    val titleText = if (olderBestAt == null) "Best recent $noun" else "Last best $noun"
+    val isRecent = olderBestAt == null
+    val titleText = stringResource(
+        when {
+            metricUnit == MetricUnit.SECONDS ->
+                if (isRecent) R.string.exstats_best_recent_time else R.string.exstats_last_best_time
+            isRepsOnly || bestWeight <= 0f ->
+                if (isRecent) R.string.exstats_best_recent_reps else R.string.exstats_last_best_reps
+            else -> if (isRecent) R.string.exstats_best_recent_weight else R.string.exstats_last_best_weight
+        }
+    )
 
     TrendCard(
         title = titleText,

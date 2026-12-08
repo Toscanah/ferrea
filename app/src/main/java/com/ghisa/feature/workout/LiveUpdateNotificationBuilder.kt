@@ -10,6 +10,7 @@ import androidx.annotation.RequiresApi
 import com.ghisa.R
 import com.ghisa.domain.formatter.GhisaGrammarFormatter
 import com.ghisa.domain.model.progression.ProgressionCategory
+import com.ghisa.core.locale.appString
 
 /**
  * Android 16 "Live Update" notification builder.
@@ -42,7 +43,7 @@ object LiveUpdateNotificationBuilder {
             .setOnlyAlertOnce(true)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setContentIntent(pendingIntent)
-            .addAction(Notification.Action.Builder(null, "Dismiss", dismissIntent).build())
+            .addAction(Notification.Action.Builder(null, appString(R.string.common_dismiss), dismissIntent).build())
             .setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
 
         if (restTimerStart > 0L) {
@@ -65,7 +66,7 @@ object LiveUpdateNotificationBuilder {
             builder.setStyle(progressStyle)
             chipText = chipTextOverride ?: "$safeProgress/$maxProgress"
         } else {
-            chipText = chipTextOverride ?: if (targetReps > 0) GhisaGrammarFormatter.formatReps(targetReps) else "Active"
+            chipText = chipTextOverride ?: if (targetReps > 0) GhisaGrammarFormatter.formatReps(targetReps) else appString(R.string.notif_active)
         }
 
         applyPromotion(builder, chipText)

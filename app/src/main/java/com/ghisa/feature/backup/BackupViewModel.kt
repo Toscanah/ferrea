@@ -11,7 +11,6 @@ import com.ghisa.app.di.IoDispatcher
 import com.ghisa.app.di.MainDispatcher
 import com.ghisa.data.local.datastore.AppStateStore
 import com.ghisa.data.local.datastore.SettingsStore
-import com.ghisa.domain.formatter.GhisaGrammarFormatter
 import com.ghisa.domain.importer.StrongCsvParser
 import com.ghisa.domain.importer.StrongImportPlan
 import com.ghisa.domain.importer.StrongImportPlanner
@@ -36,6 +35,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.ghisa.R
+import com.ghisa.core.locale.appString
+import com.ghisa.core.locale.appPlural
 
 /** What the Backup screen shows about the automatic backup. */
 data class AutoBackupUiState(
@@ -129,14 +131,14 @@ class BackupViewModel @Inject constructor(
                     context.contentResolver.openInputStream(uri)?.use { it.bufferedReader().readText() }
                 }.getOrNull()
                 if (text == null) {
-                    showToast(context, "Import error: cannot open file")
+                    showToast(context, appString(R.string.backup_import_cannot_open))
                     return@launch
                 }
                 when (val parsed = StrongCsvParser.parse(text)) {
-                    is StrongParseResult.Unsupported -> showToast(context, "This file is not a Strong export")
+                    is StrongParseResult.Unsupported -> showToast(context, appString(R.string.strong_not_export))
                     is StrongParseResult.Success -> {
                         if (parsed.sets.isEmpty()) {
-                            showToast(context, "No sets found in this file")
+                            showToast(context, appString(R.string.strong_no_sets))
                             return@launch
                         }
                         pendingParsed = parsed
@@ -175,9 +177,9 @@ class BackupViewModel @Inject constructor(
                     state.plan.newExercises.forEach { exerciseRepository.insert(it) }
                     setRepository.insertSets(state.plan.setsToInsert)
                 }
-                showToast(context, "Import completed: ${GhisaGrammarFormatter.formatCount(state.plan.setsToInsert.size, "set")}")
+                showToast(context, appString(R.string.backup_import_done, appPlural(R.plurals.sets, state.plan.setsToInsert.size, state.plan.setsToInsert.size)))
             } catch (e: Exception) {
-                showToast(context, "Import error")
+                showToast(context, appString(R.string.backup_import_error))
             } finally {
                 _isProcessing.value = false
             }

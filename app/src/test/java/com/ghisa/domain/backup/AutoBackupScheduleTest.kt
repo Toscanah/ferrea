@@ -1,5 +1,6 @@
 package com.ghisa.domain.backup
 
+import com.ghisa.useEnglishText
 import java.time.LocalDateTime
 import java.time.ZoneId
 import org.junit.Assert.assertEquals
@@ -8,6 +9,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AutoBackupScheduleTest {
+    init {
+        useEnglishText()
+    }
+
     private val zone = ZoneId.of("Europe/Rome")
 
     private fun millis(year: Int, month: Int, day: Int, hour: Int, minute: Int = 0): Long =

@@ -1,5 +1,6 @@
 package com.ghisa.domain.progression
 
+import com.ghisa.useEnglishText
 import com.ghisa.domain.model.ExerciseSet
 import com.ghisa.domain.model.backup.BackupExportDto
 import com.ghisa.feature.trend.general.adaptationBannerTitle
@@ -20,6 +21,9 @@ import org.junit.Test
  * variable BANNER_REPLAY is set, so a normal test run skips it.
  */
 class BannerReplayTest {
+    init {
+        useEnglishText()
+    }
 
     private val zone = ZoneId.of("Europe/Rome")
 

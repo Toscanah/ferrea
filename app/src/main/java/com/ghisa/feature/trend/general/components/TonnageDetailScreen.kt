@@ -48,6 +48,9 @@ import com.ghisa.domain.units.fromKg
 import com.ghisa.domain.units.label
 import com.ghisa.feature.trend.TrendViewModel
 import kotlin.math.roundToInt
+import androidx.compose.ui.res.stringResource
+import com.ghisa.R
+import com.ghisa.core.locale.appString
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -84,7 +87,7 @@ fun TonnageDetailScreen(
     val listState = rememberLazyListState()
 
     FullscreenScaffold(
-        title = "Tonnage ranking",
+        title = stringResource(R.string.tonnage_title),
         onBack = onBackClick,
         scrollState = listState,
         modifier = Modifier.fillMaxSize(),
@@ -92,7 +95,7 @@ fun TonnageDetailScreen(
             IconButton(onClick = { isDescending = !isDescending }) {
                 Icon(
                     imageVector = Icons.Default.FilterList,
-                    contentDescription = "Sort",
+                    contentDescription = stringResource(R.string.stats_sort),
                     modifier = Modifier.rotate(if (isDescending) 180f else 0f)
                 )
             }
@@ -109,8 +112,8 @@ fun TonnageDetailScreen(
                     if (ranking.isEmpty()) {
                         item {
                             EmptyStatePlaceholder(
-                                title = "No tonnage yet",
-                                subtitle = "The ranking appears after you log a set.",
+                                title = stringResource(R.string.tonnage_empty_title),
+                                subtitle = stringResource(R.string.tonnage_empty_body),
                                 icon = Icons.Outlined.FitnessCenter,
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -120,9 +123,9 @@ fun TonnageDetailScreen(
                     } else {
                         item {
                             ScreenIntro(
-                                title = "${GhisaGrammarFormatter.formatTonnage(lifetimeTonnage)}$unitLabel lifted so far",
+                                title = stringResource(R.string.tonnage_lifted, "${GhisaGrammarFormatter.formatTonnage(lifetimeTonnage)}$unitLabel"),
                                 // The comparisons are weighed in kilograms, whatever unit is shown.
-                                description = "About ${getTonnageComparison(lifetimeTonnageKg.roundToInt())}."
+                                description = stringResource(R.string.tonnage_about, getTonnageComparison(lifetimeTonnageKg.roundToInt()))
                             )
 
                             Spacer(modifier = Modifier.height(16.dp))
@@ -166,23 +169,23 @@ fun TonnageDetailScreen(
 private fun getTonnageComparison(tonnageKg: Int): String {
     return when {
         tonnageKg < 50_000 -> {
-            "${GhisaGrammarFormatter.formatTonnageComparison(tonnageKg / 2_200f)} standard SUVs"
+            appString(R.string.tonnage_suvs, GhisaGrammarFormatter.formatTonnageComparison(tonnageKg / 2_200f))
         }
 
         tonnageKg < 200_000 -> {
-            "${GhisaGrammarFormatter.formatTonnageComparison(tonnageKg / 11_000f)} school buses"
+            appString(R.string.tonnage_buses, GhisaGrammarFormatter.formatTonnageComparison(tonnageKg / 11_000f))
         }
 
         tonnageKg < 1_000_000 -> {
-            "${GhisaGrammarFormatter.formatTonnageComparison(tonnageKg / 36_000f)} loaded semi-trucks"
+            appString(R.string.tonnage_trucks, GhisaGrammarFormatter.formatTonnageComparison(tonnageKg / 36_000f))
         }
 
         tonnageKg < 5_000_000 -> {
-            "${GhisaGrammarFormatter.formatTonnageComparison(tonnageKg / 150_000f)} blue whales"
+            appString(R.string.tonnage_whales, GhisaGrammarFormatter.formatTonnageComparison(tonnageKg / 150_000f))
         }
 
         else -> {
-            "${GhisaGrammarFormatter.formatTonnageComparison(tonnageKg / 10_100_000f)} Eiffel Towers"
+            appString(R.string.tonnage_towers, GhisaGrammarFormatter.formatTonnageComparison(tonnageKg / 10_100_000f))
         }
     }
 }

@@ -24,6 +24,8 @@ import com.ghisa.feature.settings.components.SettingsList
 import com.ghisa.feature.settings.components.ThemeColorSheet
 import com.ghisa.feature.settings.model.SettingId
 import com.ghisa.feature.settings.model.settingsCatalog
+import androidx.compose.ui.res.stringResource
+import com.ghisa.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -45,7 +47,7 @@ fun SettingsScreen(
     val listState = rememberLazyListState()
 
     FullscreenScaffold(
-        title = "Settings",
+        title = stringResource(R.string.settings_title),
         onBack = { onBack?.invoke() },
         scrollState = listState,
         modifier = modifier
@@ -104,8 +106,8 @@ fun SettingsScreen(
                 if (showResetConfirmation) {
                     AlertDialog(
                         onDismissRequest = { showResetConfirmation = false },
-                        title = { Text("Reset advanced settings?") },
-                        text = { Text("This will reset all settings in the Advanced section to their default values.") },
+                        title = { Text(stringResource(R.string.settings_reset_title)) },
+                        text = { Text(stringResource(R.string.settings_reset_body)) },
                         confirmButton = {
                             TextButton(
                                 onClick = {
@@ -122,12 +124,12 @@ fun SettingsScreen(
                                     showResetConfirmation = false
                                 }
                             ) {
-                                Text("Reset")
+                                Text(stringResource(R.string.settings_reset_action))
                             }
                         },
                         dismissButton = {
                             TextButton(onClick = { showResetConfirmation = false }) {
-                                Text("Cancel")
+                                Text(stringResource(R.string.common_cancel))
                             }
                         }
                     )

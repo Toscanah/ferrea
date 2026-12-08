@@ -42,6 +42,11 @@ android {
             isProfileable = true
         }
     }
+    androidResources {
+        // The languages the app is translated into. Libraries ship dozens more, which would show up
+        // half-translated on a phone set to one of them instead of falling back to English.
+        localeFilters += listOf("en", "it")
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
@@ -70,6 +75,7 @@ dependencies {
     implementation(libs.hilt.android)
     ksp(libs.hilt.android.compiler)
     implementation(libs.androidx.hilt.navigation.compose)
+    implementation(libs.androidx.appcompat)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.kotlinx.serialization.json)

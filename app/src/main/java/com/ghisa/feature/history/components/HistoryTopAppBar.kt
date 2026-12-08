@@ -49,6 +49,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.ghisa.core.datetime.LocalAppDateFormatter
 import com.ghisa.feature.history.components.date.DateStrip
+import androidx.compose.ui.res.stringResource
+import com.ghisa.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -78,7 +80,7 @@ fun HistoryTopAppBar(
                 ),
                 navigationIcon = {
                     IconButton(onClick = onOpenDrawer) {
-                        Icon(Icons.Default.Menu, contentDescription = "Menu")
+                        Icon(Icons.Default.Menu, contentDescription = stringResource(R.string.common_menu))
                     }
                 },
                 title = {
@@ -111,7 +113,7 @@ fun HistoryTopAppBar(
                             }
                             Icon(
                                 imageVector = Icons.Default.KeyboardArrowDown,
-                                contentDescription = "Pick a date",
+                                contentDescription = stringResource(R.string.history_pick_date),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(AppSizes.IconSmall)
                             )
@@ -124,13 +126,13 @@ fun HistoryTopAppBar(
                     TopBarSlotAction(
                         visible = showJumpToToday,
                         icon = Icons.Outlined.Today,
-                        contentDescription = "Jump to today",
+                        contentDescription = stringResource(R.string.history_jump_today),
                         onClick = onJumpToToday
                     )
                     TopBarSlotAction(
                         visible = hasSessions,
                         icon = Icons.Default.IosShare,
-                        contentDescription = "Export session data",
+                        contentDescription = stringResource(R.string.history_export),
                         onClick = onShowExportSheet
                     )
                 }

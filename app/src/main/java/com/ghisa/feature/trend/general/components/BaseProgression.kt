@@ -8,6 +8,8 @@ import com.ghisa.core.designsystem.shapes.SegmentedShapes
 import com.ghisa.domain.model.progression.ProgressionCategory
 import com.ghisa.feature.trend.DashboardAction
 import com.ghisa.feature.trend.TrendCard
+import androidx.compose.ui.res.stringResource
+import com.ghisa.R
 
 @Composable
 fun ActiveOverloads(
@@ -22,7 +24,7 @@ fun ActiveOverloads(
 ) {
     BaseProgressionCard(
         count = count,
-        title = "New targets",
+        title = stringResource(R.string.stats_new_targets),
         modifier = modifier,
         shape = shape,
         onClick = { onAction(DashboardAction.OpenProgressionDetail(ProgressionCategory.READY_TO_OVERLOAD)) }
@@ -42,7 +44,7 @@ fun NeedVolume(
 ) {
     BaseProgressionCard(
         count = count,
-        title = "Same target",
+        title = stringResource(R.string.stats_same_target),
         modifier = modifier,
         shape = shape,
         onClick = { onAction(DashboardAction.OpenProgressionDetail(ProgressionCategory.BUILD_VOLUME)) }

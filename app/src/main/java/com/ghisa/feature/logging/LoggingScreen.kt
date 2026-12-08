@@ -64,6 +64,8 @@ import com.ghisa.core.ui.components.ScrolledTopBarFadeEdge
 import com.ghisa.core.ui.components.sheets.ExerciseSelectionBottomSheet
 import com.ghisa.feature.logging.components.ExerciseSuggestion
 import com.ghisa.feature.logging.components.form.LoggingForm
+import androidx.compose.ui.res.stringResource
+import com.ghisa.R
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -172,12 +174,12 @@ fun LoggingScreen(
             CenterAlignedTopAppBar(
                 navigationIcon = {
                     IconButton(onClick = onOpenDrawer) {
-                        Icon(Icons.Default.Menu, contentDescription = "Menu")
+                        Icon(Icons.Default.Menu, contentDescription = stringResource(R.string.common_menu))
                     }
                 },
                 title = {
                     Text(
-                        "Log a set", style = MaterialTheme.typography.titleMedium,
+                        stringResource(R.string.log_title), style = MaterialTheme.typography.titleMedium,
                         textAlign = TextAlign.Center
                     )
                 },
@@ -228,8 +230,12 @@ fun LoggingScreen(
                         val isFirstTimeUser = allSets.isEmpty()
 
                         EmptyStatePlaceholder(
-                            title = if (isFirstTimeUser) "Log your first set" else "Pick an exercise",
-                            subtitle = if (isFirstTimeUser) "Pick an exercise below to begin." else "Choose one to start logging.",
+                            title = stringResource(
+                            if (isFirstTimeUser) R.string.log_first_title else R.string.log_pick_title
+                        ),
+                            subtitle = stringResource(
+                            if (isFirstTimeUser) R.string.log_first_body else R.string.log_pick_body
+                        ),
                             icon = Icons.Outlined.FitnessCenter,
                             modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
                         )
@@ -245,7 +251,7 @@ fun LoggingScreen(
 
                         if (suggestedExercises.isNotEmpty()) {
                             Text(
-                                text = "Suggested for today",
+                                text = stringResource(R.string.log_suggested_today),
                                 style = MaterialTheme.typography.titleSmall,
                                 color = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.padding(top = 24.dp, bottom = 8.dp)

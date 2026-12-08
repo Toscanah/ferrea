@@ -54,6 +54,8 @@ import com.ghisa.domain.progression.EngineDefaults
 import com.ghisa.domain.progression.WorkoutMathEngine
 import com.ghisa.domain.units.label
 import kotlin.time.Duration.Companion.milliseconds
+import androidx.compose.ui.res.stringResource
+import com.ghisa.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -116,7 +118,7 @@ fun LoggingForm(
         val repsInt = reps.toIntOrNull() ?: 0
         val weightFloat = if (weight.isBlank()) 0f else parseDecimalInput(weight)
         if (weightFloat == null) {
-            Toast.makeText(context, "Enter a valid weight", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, R.string.common_enter_valid_weight, Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -144,7 +146,7 @@ fun LoggingForm(
             focusManager.clearFocus()
             keyboardController?.hide()
             if (cleared) {
-                Toast.makeText(context, "Target cleared", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, R.string.log_target_cleared, Toast.LENGTH_SHORT).show()
             }
             return
         }
@@ -165,7 +167,7 @@ fun LoggingForm(
             focusManager.clearFocus()
             keyboardController?.hide()
             if (targetCleared) {
-                Toast.makeText(context, "Target cleared", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, R.string.log_target_cleared, Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -178,12 +180,12 @@ fun LoggingForm(
                     onDateMillisChange(datePickerState.selectedDateMillis)
                     showDatePicker = false
                 }) {
-                    Text("OK")
+                    Text(stringResource(R.string.common_ok))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDatePicker = false }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.common_cancel))
                 }
             }
         ) {
@@ -314,7 +316,7 @@ fun LoggingForm(
 
                 LoggingInputSection(
                     exerciseId = selectedExerciseId,
-                    exerciseName = exercise?.name ?: if (hasExercise) "" else "Select an exercise",
+                    exerciseName = exercise?.name ?: if (hasExercise) "" else stringResource(R.string.log_select_exercise),
                     onExerciseClick = onExerciseClick,
                     onClearExercise = onClearExercise,
                     reps = reps,
@@ -370,7 +372,7 @@ fun RestTimerAttached(
         ) {
             Icon(
                 imageVector = Icons.Outlined.Timer,
-                contentDescription = "Rest timer",
+                contentDescription = stringResource(R.string.log_rest_timer),
                 tint = MaterialTheme.colorScheme.onSecondaryContainer
             )
             Spacer(modifier = Modifier.width(8.dp))
@@ -402,7 +404,7 @@ fun RestTimerAttached(
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-                text = "since last set",
+                text = stringResource(R.string.log_since_last_set),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AppAlpha.Muted)
             )

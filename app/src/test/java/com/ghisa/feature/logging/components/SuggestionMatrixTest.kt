@@ -1,10 +1,14 @@
 package com.ghisa.feature.logging.components
 
+import com.ghisa.useEnglishText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
 class SuggestionMatrixTest {
+    init {
+        useEnglishText()
+    }
 
     @Test
     fun `centerLabel correctly handles IN_PROGRESS_NOT_REACHED`() {

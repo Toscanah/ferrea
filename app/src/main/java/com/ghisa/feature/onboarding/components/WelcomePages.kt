@@ -16,12 +16,14 @@ import com.ghisa.domain.model.progression.TargetOption
 import com.ghisa.domain.progression.WorkoutMathEngine
 import com.ghisa.domain.units.label
 import com.ghisa.feature.logging.components.ExerciseSuggestion
+import androidx.compose.ui.res.stringResource
+import com.ghisa.R
 
 @Composable
 fun WelcomePageIntro() {
     OnboardingPage(
-        title = "Hit the target, add weight",
-        body = "Each exercise has a rep target. Reach it with your heaviest set and your target weight goes up. Miss it and you stay at the same weight until you get there. Lighter back-off sets never change your target, and neither does a heavy single: it stays in your History and records."
+        title = stringResource(R.string.welcome_intro_title),
+        body = stringResource(R.string.welcome_intro_body)
     )
 }
 
@@ -81,10 +83,10 @@ fun WelcomePageTarget(unitSystem: UnitSystem) {
     }
 
     val bodyText =
-        "Cleared $tStr$unitLabel × $targetReps? The target moves to $hStr$unitLabel. Going again today or next session both work.\n\nBefore your first set, LIGHTER and HEAVIER show equivalent options if the equipment is taken. After it, you get a back-off suggestion instead. Ferrea suggests, you decide."
+        stringResource(R.string.welcome_target_body, "$tStr$unitLabel", targetReps, "$hStr$unitLabel")
 
     OnboardingPage(
-        title = "Reading your target",
+        title = stringResource(R.string.welcome_target_title),
         body = bodyText,
         extraAbove = {
             ExerciseSuggestion(
@@ -101,7 +103,7 @@ fun WelcomePageTarget(unitSystem: UnitSystem) {
 fun WelcomePageSettings() {
     // \n\Ferrea is free, with no ads. Tips are optional and live in the sidebar.
     OnboardingPage(
-        title = "Where things are",
-        body = "Log, History and Stats are the three tabs. The sidebar holds your exercises library and Settings (units, date format).\n\nThere's no start button: sets logged within a few hours of each other count as one session.\n\nYou can reread this guide anytime from 'How Ferrea works' in the sidebar."
+        title = stringResource(R.string.welcome_where_title),
+        body = stringResource(R.string.welcome_where_body)
     )
 }

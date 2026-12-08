@@ -30,6 +30,8 @@ import androidx.compose.ui.unit.dp
 import com.ghisa.core.designsystem.shapes.SegmentedShapes
 import com.ghisa.core.ui.components.IconBubble
 import java.io.OutputStreamWriter
+import androidx.compose.ui.res.stringResource
+import com.ghisa.R
 
 /**
  * Shared export sheet: copy a JSON [report] to the clipboard or save it as [fileName].
@@ -54,9 +56,9 @@ fun JsonExportSheet(
                 context.contentResolver.openOutputStream(destinationUri)?.use { stream ->
                     OutputStreamWriter(stream, Charsets.UTF_8).use { writer -> writer.write(report) }
                 }
-                Toast.makeText(context, "Export saved", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, R.string.export_saved, Toast.LENGTH_SHORT).show()
             } catch (e: Exception) {
-                Toast.makeText(context, "Couldn't save the export file", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, R.string.export_failed, Toast.LENGTH_SHORT).show()
             }
         }
         onDismiss()
@@ -71,21 +73,21 @@ fun JsonExportSheet(
             verticalArrangement = Arrangement.spacedBy(AppSpacing.RowGap)
         ) {
             ExportOptionRow(
-                title = "Copy JSON to clipboard",
-                subtitle = "Copies plain JSON text, ready to paste.",
+                title = stringResource(R.string.export_copy_title),
+                subtitle = stringResource(R.string.export_copy_desc),
                 icon = Icons.Default.ContentCopy,
                 isFirst = true,
                 isLast = false,
                 onClick = {
                     scope.launch { clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("Ferrea JSON", report))) }
-                    Toast.makeText(context, "JSON copied to clipboard", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, R.string.export_copied, Toast.LENGTH_SHORT).show()
                     onDismiss()
                 }
             )
 
             ExportOptionRow(
-                title = "Save as .json file",
-                subtitle = "Saves a .json file to your device storage or cloud.",
+                title = stringResource(R.string.export_file_title),
+                subtitle = stringResource(R.string.export_file_desc),
                 icon = Icons.Default.Description,
                 isFirst = false,
                 isLast = true,

@@ -37,6 +37,8 @@ import com.ghisa.core.validation.parseDecimalInput
 import com.ghisa.domain.model.StepScale
 import com.ghisa.domain.progression.EngineDefaults
 import com.ghisa.domain.progression.WorkoutMathEngine
+import androidx.compose.ui.res.stringResource
+import com.ghisa.R
 
 @Composable
 fun BasePickerRow(
@@ -89,7 +91,7 @@ fun BasePickerRow(
             ) {
                 Icon(
                     Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                    contentDescription = "Decrease",
+                    contentDescription = stringResource(R.string.common_decrease),
                     modifier = Modifier.padding(8.dp)
                 )
             }
@@ -143,7 +145,7 @@ fun BasePickerRow(
             ) {
                 Icon(
                     Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                    contentDescription = "Increase",
+                    contentDescription = stringResource(R.string.common_increase),
                     modifier = Modifier.padding(8.dp)
                 )
             }
@@ -165,7 +167,7 @@ fun RepsPickerRow(
     modifier: Modifier = Modifier
 ) {
     BasePickerRow(
-        label = "REPS",
+        label = stringResource(R.string.stepper_reps),
         value = reps,
         onValueChange = { newValue ->
             if (newValue.isEmpty()) onRepsChange("")
@@ -192,7 +194,7 @@ fun DurationPickerRow(
 ) {
     val step = EngineDefaults.TIMED_STEP_SECONDS.toFloat()
     BasePickerRow(
-        label = "SECONDS",
+        label = stringResource(R.string.stepper_seconds),
         value = seconds,
         onValueChange = { newValue ->
             if (newValue.isEmpty()) onSecondsChange("")
@@ -215,7 +217,7 @@ fun WeightPickerRow(
     unitLabel: String = "kg"
 ) {
     BasePickerRow(
-        label = "WEIGHT (${unitLabel.uppercase()})",
+        label = stringResource(R.string.stepper_weight, unitLabel.uppercase()),
         value = weight,
         onValueChange = { newValue ->
             if (newValue.isEmpty()) onWeightChange("")

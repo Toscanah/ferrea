@@ -14,14 +14,15 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
-import java.util.Locale
+import androidx.core.app.LocaleManagerCompat
 import javax.inject.Inject
 import javax.inject.Singleton
 
 val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
 
-private fun isDeviceImperial(): Boolean {
-    val country = Locale.getDefault().country
+// The phone's region, not the app language: choosing English must not switch anyone's unit.
+private fun isDeviceImperial(context: Context): Boolean {
+    val country = LocaleManagerCompat.getSystemLocales(context)[0]?.country
     return country == "US" || country == "MM" || country == "LR"
 }
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
@@ -84,7 +85,7 @@ class SettingsStore @Inject constructor(
     }
 
     private fun Preferences.toAppSettings(): AppSettings {
-        val defaultUnitSystem = if (isDeviceImperial()) UnitSystem.IMPERIAL else UnitSystem.METRIC
+        val defaultUnitSystem = if (isDeviceImperial(context)) UnitSystem.IMPERIAL else UnitSystem.METRIC
 
         return AppSettings(
             unitSystem = runCatching {

@@ -29,7 +29,7 @@ import com.ghisa.core.designsystem.shapes.SegmentedShapes
 import com.ghisa.core.datetime.LocalAppDateFormatter
 import com.ghisa.core.ui.components.sheets.AppModalSheet
 import com.ghisa.data.local.datastore.AppSettings
-import com.ghisa.domain.mappers.toDisplayMessage
+import com.ghisa.domain.mappers.toStatusCard
 import com.ghisa.domain.model.ExerciseSet
 import com.ghisa.domain.model.progression.ProgressionSuggestion
 import com.ghisa.domain.model.progression.ProgressionSuggestion.BuildVolume
@@ -40,6 +40,9 @@ import com.ghisa.domain.progression.WorkoutSessionEngine
 import com.ghisa.domain.units.fromKg
 import com.ghisa.domain.units.label
 import com.ghisa.feature.trend.TrendCard
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+import com.ghisa.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -52,7 +55,7 @@ fun ExerciseStatus(
     settings: AppSettings = AppSettings()
 ) {
     val isStale = staleSessionsCount >= staleThreshold
-    val (title, message) = progressionSuggestion.toDisplayMessage(settings.unitSystem)
+    val status = progressionSuggestion.toStatusCard(settings.unitSystem)
     var showSheet by remember { mutableStateOf(false) }
 
     Row(
@@ -62,9 +65,9 @@ fun ExerciseStatus(
             .height(IntrinsicSize.Min)
     ) {
         TrendCard(
-            title = "Category",
-            value = title,
-            secondaryText = message,
+            title = status.title,
+            value = status.value,
+            secondaryText = status.note,
             shape = if (isStale) {
                 SegmentedShapes.segmentedShape(
                     exposedTop = true,
@@ -83,9 +86,9 @@ fun ExerciseStatus(
 
         if (isStale) {
             TrendCard(
-                title = "Plateau",
+                title = stringResource(R.string.exstats_plateau),
                 value = "$staleSessionsCount",
-                secondaryText = if (staleSessionsCount == 1) "session without progress" else "sessions without progress",
+                secondaryText = pluralStringResource(R.plurals.sessions_without_progress, staleSessionsCount),
                 modifier = Modifier.weight(1f).fillMaxHeight(),
                 shape = SegmentedShapes.segmentedShape(
                     exposedTop = true,
@@ -173,13 +176,13 @@ private fun StaleSessionsModal(
     val dateFormatter = LocalAppDateFormatter.current
 
     AppModalSheet(
-        title = "Stale sessions (${sheetData.sessions.size})",
+        title = stringResource(R.string.exstats_stale_title, sheetData.sessions.size),
         onDismissRequest = onDismissRequest,
         scrollable = false
     ) {
         if (sheetData.targetReps > 0) {
             Text(
-                text = "Target: ${GhisaGrammarFormatter.formatReps(sheetData.targetReps)}",
+                text = stringResource(R.string.prog_target, GhisaGrammarFormatter.formatReps(sheetData.targetReps)),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AppAlpha.Muted)
             )

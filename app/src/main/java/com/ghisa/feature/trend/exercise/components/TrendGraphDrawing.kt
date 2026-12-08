@@ -24,6 +24,9 @@ import com.ghisa.domain.progression.WorkoutMathEngine
 import com.ghisa.domain.progression.WorkoutMathEngine.formatEstimate
 import com.ghisa.domain.units.UnitSystem
 import kotlin.math.roundToInt
+import com.ghisa.R
+import com.ghisa.core.locale.appString
+import com.ghisa.core.locale.appPlural
 
 internal data class AxisSpec(val bounds: GraphMathHelper.AxisBounds, val unit: String)
 
@@ -221,20 +224,20 @@ internal fun tooltipTextFor(
     metricUnit: MetricUnit = MetricUnit.REPS,
 ): TooltipText {
     val statusSuffix = when (trend.category) {
-        ProgressionCategory.GOAL_REACHED -> " · Target cleared"
-        ProgressionCategory.BUILD_VOLUME -> " · Same target"
+        ProgressionCategory.GOAL_REACHED -> " · " + appString(R.string.graph_cleared)
+        ProgressionCategory.BUILD_VOLUME -> " · " + appString(R.string.graph_same)
         else -> ""
     }
 
     val (title, body) = when (metric) {
         TrendMetric.ONE_RM -> {
             val set = trend.max1RMSet
-            val title = "Est. 1RM: ${formatEstimate(trend.max1RMValue)}$unitLabel"
+            val title = appString(R.string.tooltip_est_1rm, "${formatEstimate(trend.max1RMValue)}$unitLabel")
             if (set != null && set.weight > 0f) {
-                val from = "From ${GhisaGrammarFormatter.formatSetCompact(set.weight, set.reps, unitSystem)}"
-                title to if (trend.max1RMLowRep) "$from · Low-rep set" else from
+                val from = appString(R.string.exstats_from, GhisaGrammarFormatter.formatSetCompact(set.weight, set.reps, unitSystem))
+                title to if (trend.max1RMLowRep) appString(R.string.tooltip_with_low_rep, from) else from
             } else {
-                title to "No valid weighted set"
+                title to appString(R.string.tooltip_no_weighted)
             }
         }
 
@@ -242,26 +245,28 @@ internal fun tooltipTextFor(
             val set = trend.maxWeightSet
             if (set != null && set.weight > 0f) {
                 val low = trend.heaviestLowRepSet
-                "Max: ${GhisaGrammarFormatter.formatSetCompact(set.weight, set.reps, unitSystem)}" to when {
-                    low != null -> "Working sets only · Heaviest: ${GhisaGrammarFormatter.formatSetCompact(low.weight, low.reps, unitSystem)}"
-                    else -> "Heaviest set of the session"
+                appString(R.string.tooltip_max, GhisaGrammarFormatter.formatSetCompact(set.weight, set.reps, unitSystem)) to when {
+                    low != null -> appString(R.string.tooltip_working_only, GhisaGrammarFormatter.formatSetCompact(low.weight, low.reps, unitSystem))
+                    else -> appString(R.string.tooltip_heaviest)
                 }
             } else {
-                "Max weight: 0$unitLabel" to "No valid weighted set"
+                appString(R.string.tooltip_max_weight, "0$unitLabel") to appString(R.string.tooltip_no_weighted)
             }
         }
 
         TrendMetric.VOLUME ->
-            "Vol: ${WorkoutMathEngine.formatWeight(trend.totalVolume)}$unitLabel" to
-                "${GhisaGrammarFormatter.formatReps(trend.totalReps)} across ${GhisaGrammarFormatter.formatCount(trend.setCount, "set")}"
+            appString(R.string.tooltip_volume, "${WorkoutMathEngine.formatWeight(trend.totalVolume)}$unitLabel") to
+                appString(R.string.tooltip_reps_across, GhisaGrammarFormatter.formatReps(trend.totalReps), appPlural(R.plurals.sets, trend.setCount, trend.setCount))
 
         TrendMetric.BEST_REPS ->
-            "Best: ${GhisaGrammarFormatter.formatMetric(trend.bestReps, metricUnit)}" to
-                if (metricUnit == MetricUnit.SECONDS) "Longest hold of the session" else "Most reps in a single set"
+            appString(R.string.tooltip_best, GhisaGrammarFormatter.formatMetric(trend.bestReps, metricUnit)) to
+                appString(
+                    if (metricUnit == MetricUnit.SECONDS) R.string.tooltip_longest_hold else R.string.tooltip_most_reps
+                )
 
         TrendMetric.TOTAL_REPS ->
-            "Total: ${GhisaGrammarFormatter.formatMetric(trend.totalReps, metricUnit)}" to
-                "Across ${GhisaGrammarFormatter.formatCount(trend.setCount, "set")}"
+            appString(R.string.tooltip_total, GhisaGrammarFormatter.formatMetric(trend.totalReps, metricUnit)) to
+                appString(R.string.tooltip_across, appPlural(R.plurals.sets, trend.setCount, trend.setCount))
     }
 
     return TooltipText(date = "$date$statusSuffix", title = title, body = body)

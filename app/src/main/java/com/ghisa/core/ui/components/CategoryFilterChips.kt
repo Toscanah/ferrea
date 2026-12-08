@@ -17,6 +17,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.ghisa.domain.model.Category
 import com.ghisa.domain.model.displayLabel
+import androidx.compose.ui.res.stringResource
+import com.ghisa.R
 
 /** "All" plus one chip per category. Tapping the selected category clears it. */
 @Composable
@@ -34,7 +36,7 @@ fun CategoryFilterChips(
         contentPadding = PaddingValues(horizontal = horizontalPadding, vertical = 8.dp)
     ) {
         item {
-            CategoryChip(label = "All", selected = selected == null, onClick = { onSelected(null) })
+            CategoryChip(label = stringResource(R.string.list_all), selected = selected == null, onClick = { onSelected(null) })
         }
 
         items(categories) { category ->

@@ -5,6 +5,7 @@ import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 import java.text.DecimalFormatSymbols
+import com.ghisa.domain.text.Words
 
 /**
  * Shows the device's decimal separator in a number field. The stored text keeps its dot,
@@ -12,7 +13,7 @@ import java.text.DecimalFormatSymbols
  */
 object DecimalSeparatorTransformation : VisualTransformation {
     override fun filter(text: AnnotatedString): TransformedText {
-        val separator = DecimalFormatSymbols.getInstance().decimalSeparator
+        val separator = DecimalFormatSymbols.getInstance(Words.numberLocale()).decimalSeparator
         return TransformedText(AnnotatedString(text.text.replace('.', separator)), OffsetMapping.Identity)
     }
 }

@@ -43,6 +43,9 @@ import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+import com.ghisa.R
 
 @Composable
 fun DailyHeroCard(
@@ -91,7 +94,7 @@ fun DailyHeroCard(
             }
 
             if (exerciseCount > 0) {
-                val exerciseCountText = if (exerciseCount == 1) "1 exercise" else "$exerciseCount exercises"
+                val exerciseCountText = pluralStringResource(R.plurals.exercises, exerciseCount, exerciseCount)
                 Surface(
                     shape = MaterialTheme.shapes.small,
                     color = MaterialTheme.colorScheme.surfaceContainerHighest,
@@ -127,7 +130,7 @@ fun DailyHeroCard(
                     DashboardStat(
                         modifier = Modifier.weight(1f),
                         value = targetsCleared,
-                        label = "Targets cleared",
+                        label = stringResource(R.string.history_targets_cleared),
                         valueColor = MaterialTheme.colorScheme.primary,
                         icon = Icons.Default.Star
                     )
@@ -144,7 +147,7 @@ fun DailyHeroCard(
                     DashboardStat(
                         modifier = Modifier.weight(1f),
                         value = volumeBuilt,
-                        label = "Same target",
+                        label = stringResource(R.string.history_same_target),
                         valueColor = MaterialTheme.colorScheme.secondary,
                         icon = Icons.AutoMirrored.Filled.TrendingUp
                     )

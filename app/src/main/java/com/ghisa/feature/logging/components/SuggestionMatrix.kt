@@ -25,6 +25,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.ghisa.domain.units.UnitSystem
 import com.ghisa.domain.model.progression.TargetOption
+import com.ghisa.domain.text.Words
+import com.ghisa.domain.text.Phrase
+import androidx.compose.ui.res.stringResource
+import com.ghisa.R
+import com.ghisa.domain.text.Count
 
 enum class DashboardState {
     CALIBRATION,
@@ -81,10 +86,11 @@ fun MatrixDisplayContent(
 
 fun centerLabel(state: DashboardState, targetAheadOfToday: Boolean): String {
     return when (state) {
-        DashboardState.CALIBRATION -> "TARGET"
-        DashboardState.IN_PROGRESS_NOT_REACHED -> if (targetAheadOfToday) "NEXT" else "TARGET"
-        DashboardState.IN_PROGRESS_REACHED -> "NEXT"
-        DashboardState.DONE_NOT_REACHED, DashboardState.DONE_REACHED -> "NEXT SESSION"
+        DashboardState.CALIBRATION -> Words(Phrase.CARD_TARGET)
+        DashboardState.IN_PROGRESS_NOT_REACHED ->
+            Words(if (targetAheadOfToday) Phrase.CARD_NEXT else Phrase.CARD_TARGET)
+        DashboardState.IN_PROGRESS_REACHED -> Words(Phrase.CARD_NEXT)
+        DashboardState.DONE_NOT_REACHED, DashboardState.DONE_REACHED -> Words(Phrase.CARD_NEXT_SESSION)
     }
 }
 
@@ -94,11 +100,11 @@ fun captionFor(
     lighterSessionSkipped: Boolean = false
 ): String? {
     return when (state) {
-        DashboardState.CALIBRATION -> if (lighterSessionSkipped) "Last session was lighter, so the target stays." else null
-        DashboardState.IN_PROGRESS_NOT_REACHED -> if (targetAheadOfToday) "Lighter sets don't change your target." else null
-        DashboardState.IN_PROGRESS_REACHED -> "Target cleared. Advance, repeat, or back-off."
-        DashboardState.DONE_NOT_REACHED -> "Same target next session."
-        DashboardState.DONE_REACHED -> "Target cleared. Next session moves up."
+        DashboardState.CALIBRATION -> if (lighterSessionSkipped) Words(Phrase.CAPTION_LIGHTER_KEPT) else null
+        DashboardState.IN_PROGRESS_NOT_REACHED -> if (targetAheadOfToday) Words(Phrase.CAPTION_LIGHTER_SETS) else null
+        DashboardState.IN_PROGRESS_REACHED -> Words(Phrase.CAPTION_CLEARED_NOW)
+        DashboardState.DONE_NOT_REACHED -> Words(Phrase.CAPTION_SAME_NEXT)
+        DashboardState.DONE_REACHED -> Words(Phrase.CAPTION_MOVES_UP)
     }
 }
 
@@ -141,7 +147,7 @@ fun DashboardLayoutContent(
                 DashboardState.CALIBRATION -> {
                     TargetMatrixColumn(
                         modifier = Modifier.weight(1f),
-                        label = "LIGHTER",
+                        label = stringResource(R.string.card_lighter),
                         weight = displayMatrix[0].weight,
                         reps = displayMatrix[0].reps,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -159,7 +165,7 @@ fun DashboardLayoutContent(
                     )
                     TargetMatrixColumn(
                         modifier = Modifier.weight(1f),
-                        label = "HEAVIER",
+                        label = stringResource(R.string.card_heavier),
                         weight = displayMatrix[2].weight,
                         reps = displayMatrix[2].reps,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -194,14 +200,20 @@ private fun BackOffColumn(
     modifier: Modifier = Modifier
 ) {
     val formattedBackOff = WorkoutMathEngine.formatWeight(backOff.weight)
+    val spoken = stringResource(
+        R.string.card_spoken_backoff,
+        formattedBackOff,
+        unitWord,
+        GhisaGrammarFormatter.formatCount(backOff.reps, Count.REPS_SPOKEN)
+    )
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier.semantics {
-            contentDescription = "Back-off: $formattedBackOff $unitWord for ${GhisaGrammarFormatter.formatReps(backOff.reps)}"
+            contentDescription = spoken
         }
     ) {
         TargetMatrixColumn(
-            label = "BACK-OFF",
+            label = stringResource(R.string.card_backoff),
             weight = backOff.weight,
             reps = backOff.reps,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

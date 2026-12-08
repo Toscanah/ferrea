@@ -1,5 +1,6 @@
 package com.ghisa.domain.progression
 
+import com.ghisa.useEnglishText
 import com.ghisa.data.local.datastore.AppSettings
 import com.ghisa.domain.mappers.toDisplayMessage
 import com.ghisa.domain.model.ExerciseSet
@@ -38,6 +39,9 @@ import org.junit.Test
  * the numbers compare exactly in JavaScript.
  */
 class GoldenFixtureTest {
+    init {
+        useEnglishText()
+    }
 
     private val settings = AppSettings()
     private val day = 24 * 60 * 60 * 1000L

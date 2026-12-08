@@ -34,6 +34,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import androidx.compose.ui.res.stringResource
+import com.ghisa.R
 
 @Composable
 fun AppSidebar(
@@ -90,7 +92,7 @@ fun AppSidebar(
                             modifier = Modifier.size(AppSizes.IconInline)
                         )
                         Text(
-                            text = "Supporter",
+                            text = stringResource(R.string.sidebar_supporter),
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Medium
                         )
@@ -102,12 +104,12 @@ fun AppSidebar(
         Spacer(modifier = Modifier.height(8.dp))
 
         NavigationDrawerItem(
-            label = { Text("Exercises library") },
+            label = { Text(stringResource(R.string.sidebar_library)) },
             selected = false,
             icon = {
                 Icon(
                     Icons.Default.FitnessCenter,
-                    contentDescription = "Exercises library"
+                    contentDescription = stringResource(R.string.sidebar_library)
                 )
             },
             onClick = { navigateAndClose(onExerciseLibraryClick) },
@@ -115,9 +117,9 @@ fun AppSidebar(
         )
 
         NavigationDrawerItem(
-            label = { Text("How Ferrea works") },
+            label = { Text(stringResource(R.string.sidebar_guide)) },
             selected = false,
-            icon = { Icon(Icons.AutoMirrored.Filled.Help, contentDescription = "How Ferrea works") },
+            icon = { Icon(Icons.AutoMirrored.Filled.Help, contentDescription = stringResource(R.string.sidebar_guide)) },
             onClick = {
                 scope.launch { drawerState.close() }
                 onTutorialClick()
@@ -126,9 +128,9 @@ fun AppSidebar(
         )
 
         NavigationDrawerItem(
-            label = { Text("Backup") },
+            label = { Text(stringResource(R.string.sidebar_backup)) },
             selected = false,
-            icon = { Icon(Icons.Default.Backup, contentDescription = "Backup") },
+            icon = { Icon(Icons.Default.Backup, contentDescription = stringResource(R.string.sidebar_backup)) },
             onClick = { navigateAndClose(onBackupClick) },
             modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
         )
@@ -142,7 +144,7 @@ fun AppSidebar(
 
         if (showSupport) {
             NavigationDrawerItem(
-                label = { Text("Support Ferrea") },
+                label = { Text(stringResource(R.string.sidebar_support)) },
                 selected = false,
                 icon = { Icon(Icons.Default.Handshake, contentDescription = null) },
                 onClick = { navigateAndClose(onSupportClick) },
@@ -152,18 +154,18 @@ fun AppSidebar(
         }
 
         NavigationDrawerItem(
-            label = { Text("About") },
+            label = { Text(stringResource(R.string.sidebar_about)) },
             selected = false,
-            icon = { Icon(Icons.Default.Info, contentDescription = "About") },
+            icon = { Icon(Icons.Default.Info, contentDescription = stringResource(R.string.sidebar_about)) },
             onClick = { navigateAndClose(onAboutClick) },
             modifier = Modifier
                 .padding(NavigationDrawerItemDefaults.ItemPadding)
         )
 
         NavigationDrawerItem(
-            label = { Text("Settings") },
+            label = { Text(stringResource(R.string.settings_title)) },
             selected = false,
-            icon = { Icon(Icons.Default.Settings, contentDescription = "Settings") },
+            icon = { Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.settings_title)) },
             onClick = { navigateAndClose(onSettingsClick) },
             modifier = Modifier
                 .padding(NavigationDrawerItemDefaults.ItemPadding)

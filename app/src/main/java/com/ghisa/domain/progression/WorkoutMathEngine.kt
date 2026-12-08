@@ -2,6 +2,7 @@ package com.ghisa.domain.progression
 
 import java.util.*
 import kotlin.math.roundToInt
+import com.ghisa.domain.text.Words
 
 object WorkoutMathEngine {
     fun calculateOneRepMax(weight: Float, reps: Int, formulaModel: OneRepMaxFormula = OneRepMaxFormula.EPLEY): Float {
@@ -31,14 +32,14 @@ object WorkoutMathEngine {
         return rawReps.coerceIn(minReps, maxReps)
     }
 
-    fun formatWeight(w: Float, locale: Locale = Locale.getDefault()): String =
+    fun formatWeight(w: Float, locale: Locale = Words.numberLocale()): String =
         if (w % 1f == 0f) w.toInt().toString()
         else String.format(locale, "%.3f", w).trimEnd('0').trimEnd('.', ',')
 
     /** For editable fields: always a dot, so the text parses in every locale. */
     fun formatWeightInput(w: Float): String = formatWeight(w, Locale.ROOT)
 
-    fun formatEstimate(value: Float, locale: Locale = Locale.getDefault()): String {
+    fun formatEstimate(value: Float, locale: Locale = Words.numberLocale()): String {
         val rounded = (value * 10f).roundToInt() / 10f
         return if (rounded % 1f == 0f) rounded.toInt().toString()
         else String.format(locale, "%.1f", rounded).trimEnd('0').trimEnd('.', ',')

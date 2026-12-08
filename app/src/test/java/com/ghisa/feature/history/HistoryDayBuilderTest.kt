@@ -1,5 +1,6 @@
 package com.ghisa.feature.history
 
+import com.ghisa.useEnglishText
 import com.ghisa.data.local.datastore.AppSettings
 import com.ghisa.domain.progression.WorkoutEngine
 import com.ghisa.domain.units.UnitSystem
@@ -17,6 +18,9 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 
 class HistoryDayBuilderTest {
+    init {
+        useEnglishText()
+    }
 
     private val zone = ZoneId.of("UTC")
 
