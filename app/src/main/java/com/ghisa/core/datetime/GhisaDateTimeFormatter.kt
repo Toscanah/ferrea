@@ -197,7 +197,7 @@ object AppDateTimeFormatter {
         timestamp: Long = System.currentTimeMillis()
     ): String {
         val baseLabel = when (option) {
-            DateFormatOption.SYSTEM -> Words(Phrase.OPTION_SYSTEM_DEFAULT)
+            DateFormatOption.SYSTEM -> Words(Phrase.OPTION_SYSTEM)
             DateFormatOption.DMY -> Words(Phrase.DATE_FORMAT_DMY)
             DateFormatOption.MDY -> Words(Phrase.DATE_FORMAT_MDY)
             DateFormatOption.YMD -> Words(Phrase.DATE_FORMAT_YMD)
@@ -212,7 +212,7 @@ object AppDateTimeFormatter {
         timestamp: Long = System.currentTimeMillis()
     ): String {
         val baseLabel = when (option) {
-            TimeFormatOption.SYSTEM -> Words(Phrase.OPTION_SYSTEM_DEFAULT)
+            TimeFormatOption.SYSTEM -> Words(Phrase.OPTION_SYSTEM)
             TimeFormatOption.H12 -> Words(Phrase.TIME_FORMAT_12)
             TimeFormatOption.H24 -> Words(Phrase.TIME_FORMAT_24)
         }

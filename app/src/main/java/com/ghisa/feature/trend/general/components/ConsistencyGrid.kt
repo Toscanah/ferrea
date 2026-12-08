@@ -80,6 +80,9 @@ private enum class DayState { FUTURE, REST, TRAINED, SOME_CLEARED, MOST_CLEARED 
 /** Days still to come: fainter than the lowest shared level, so they read as empty next to rest days. */
 private const val FutureDayAlpha = 0.03f
 
+/** A trained day with no target cleared: the lowest step of the primary ramp (then half, then full). */
+private const val TrainedDayAlpha = 0.25f
+
 /** Height of the month label row, which the weekday labels skip so the rows line up. */
 private val MonthRowHeight = 14.dp
 private val MonthRowGap = 4.dp
@@ -88,9 +91,10 @@ private val MonthRowGap = 4.dp
 private val MonthExtraGap = 6.dp
 
 /**
- * Twelve weeks of training days, graded by progress: grey when no target was cleared, light
- * primary when some were, full primary when half or more of the day's exercises cleared one
- * ([TrainingDay.MOST_CLEARED_SHARE]). A run of grey reads as showing up without progressing.
+ * Twelve weeks of training days, graded by progress in one hue: faint primary when no target was
+ * cleared, light primary when some were, full primary when half or more of the day's exercises
+ * cleared one ([TrainingDay.MOST_CLEARED_SHARE]). Rest days stay grey, so a run of faint squares
+ * reads as showing up without progressing.
  * Months are labeled above the columns; tapping a trained day opens it in History.
  */
 @Composable
@@ -421,7 +425,7 @@ private fun DaySquare(state: DayState, size: Dp, onClick: (() -> Unit)? = null) 
     val color = when (state) {
         DayState.FUTURE -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = FutureDayAlpha)
         DayState.REST -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AppAlpha.Tint)
-        DayState.TRAINED -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AppAlpha.Half)
+        DayState.TRAINED -> MaterialTheme.colorScheme.primary.copy(alpha = TrainedDayAlpha)
         DayState.SOME_CLEARED -> MaterialTheme.colorScheme.primary.copy(alpha = AppAlpha.Half)
         DayState.MOST_CLEARED -> MaterialTheme.colorScheme.primary
     }

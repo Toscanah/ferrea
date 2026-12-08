@@ -60,7 +60,7 @@
     <!-- Dates and formats -->
     <string name="day_today">Oggi</string>
     <string name="day_yesterday">Ieri</string>
-    <string name="option_system_default">Predefinito di sistema</string>
+    <string name="option_system">Sistema</string>
     <string name="date_format_dmy">GG/MM/AAAA</string>
     <string name="date_format_mdy">MM/GG/AAAA</string>
     <string name="date_format_ymd">AAAA-MM-GG</string>
@@ -127,7 +127,6 @@
     <string name="language_english">English</string>
     <string name="language_italian">Italiano</string>
     <string name="settings_theme">Tema</string>
-    <string name="theme_system">Sistema</string>
     <string name="theme_light">Chiaro</string>
     <string name="theme_dark">Scuro</string>
     <string name="settings_theme_colors">Colori del tema</string>

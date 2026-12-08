@@ -66,7 +66,7 @@ private fun Phrase.resource(): Int = when (this) {
     Phrase.CAPTION_MOVES_UP -> R.string.caption_moves_up
     Phrase.DAY_TODAY -> R.string.day_today
     Phrase.DAY_YESTERDAY -> R.string.day_yesterday
-    Phrase.OPTION_SYSTEM_DEFAULT -> R.string.option_system_default
+    Phrase.OPTION_SYSTEM -> R.string.option_system
     Phrase.DATE_FORMAT_DMY -> R.string.date_format_dmy
     Phrase.DATE_FORMAT_MDY -> R.string.date_format_mdy
     Phrase.DATE_FORMAT_YMD -> R.string.date_format_ymd

@@ -33,7 +33,7 @@ val settingsCatalog: List<SettingsSection> = listOf(
                 label = { language, ctx ->
                     ctx.context.getString(
                         when (language) {
-                            AppLanguage.SYSTEM -> R.string.option_system_default
+                            AppLanguage.SYSTEM -> R.string.option_system
                             AppLanguage.ENGLISH -> R.string.language_english
                             AppLanguage.ITALIAN -> R.string.language_italian
                         }
@@ -47,7 +47,7 @@ val settingsCatalog: List<SettingsSection> = listOf(
                 label = { mode, ctx ->
                     ctx.context.getString(
                         when (mode) {
-                            ThemeMode.SYSTEM -> R.string.theme_system
+                            ThemeMode.SYSTEM -> R.string.option_system
                             ThemeMode.LIGHT -> R.string.theme_light
                             ThemeMode.DARK -> R.string.theme_dark
                         }
@@ -63,7 +63,7 @@ val settingsCatalog: List<SettingsSection> = listOf(
                 label = { s, ctx ->
                     ctx.context.getString(
                         when {
-                            s.useDynamicColors -> R.string.theme_system
+                            s.useDynamicColors -> R.string.option_system
                             s.themeSeedColor == NEUTRAL_THEME_SEED -> R.string.color_neutral
                             else -> R.string.theme_colors_custom
                         }
