@@ -134,6 +134,15 @@ class AppDateFormatterTest {
     }
 
     @Test
+    fun onlyADateFromAnotherYearSaysItsYear() {
+        val formatter = AppDateFormatter(dateFormat = DateFormatOption.DMY, zoneId = zoneUtc, locale = Locale.US)
+
+        assertEquals("20 Oct", formatter.dateShortOrLong(timestampUtc, java.time.LocalDate.of(2026, 12, 8)))
+        assertEquals("20 Oct 2026", formatter.dateShortOrLong(timestampUtc, java.time.LocalDate.of(2027, 1, 2)))
+        assertEquals("2026", formatter.year(timestampUtc))
+    }
+
+    @Test
     fun testRelativeDayAcrossMidnight() {
         val formatter = AppDateFormatter(dateFormat = DateFormatOption.DMY, zoneId = zoneRome, locale = Locale.ITALY)
 

@@ -1,17 +1,61 @@
 package com.ghisa.feature.trend.general.components
 
+import com.ghisa.core.ui.utils.GraphMathHelper
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.temporal.TemporalAdjusters
 
-/** What a date mark under the Typical lift chart says: a day, a month, or a January with its year. */
+/** What a date mark under the Typical lift chart says: a day, a month, or a January shown as its year. */
 internal enum class TickKind { DAY, MONTH, JANUARY }
 
 internal data class DateTick(val millis: Long, val kind: TickKind)
 
 private const val DAY_MS = 24L * 60 * 60 * 1000
+
+/** From this length the first date of the axis reads as a month and year, not a day. */
+private const val YEAR_LONG_DAYS = 365L
+
+internal fun spansAYear(startMillis: Long, endMillis: Long): Boolean =
+    (endMillis - startMillis) / DAY_MS >= YEAR_LONG_DAYS
+
+/**
+ * Which date labels are drawn, as indexes into [spans] (each label's left and right edge). Januaries take their
+ * room first, because they carry the year; the other dates fill what is left, [gap] apart and inside [room].
+ */
+internal fun fittingLabels(
+    spans: List<ClosedFloatingPointRange<Float>>,
+    kinds: List<TickKind>,
+    room: ClosedFloatingPointRange<Float>,
+    gap: Float
+): List<Int> {
+    val taken = mutableListOf<Int>()
+    spans.indices.sortedBy { if (kinds[it] == TickKind.JANUARY) 0 else 1 }.forEach { index ->
+        val span = spans[index]
+        val inside = span.start >= room.start && span.endInclusive <= room.endInclusive
+        val clear = taken.all {
+            span.start >= spans[it].endInclusive + gap || span.endInclusive + gap <= spans[it].start
+        }
+        if (inside && clear) taken += index
+    }
+    return taken.sorted()
+}
+
+/** The axis always reaches at least this far either side of zero, so a flat curve is not magnified into noise. */
+private const val MIN_AXIS_PERCENT = 3f
+private const val PERCENT_INTERVALS = 5
+
+/**
+ * The vertical axis for [percents]. It aims for finer steps than the other graphs (25% is allowed), because
+ * a curve that dips just under zero would otherwise leave a whole empty step of 50% below it.
+ */
+internal fun strengthAxisBounds(percents: List<Float>): GraphMathHelper.AxisBounds {
+    val points = percents + listOf(-MIN_AXIS_PERCENT, MIN_AXIS_PERCENT)
+    // Under 10% a step stays a whole number, so no label reads "2.5%".
+    val smallSteps = (points.max() - points.min()) / PERCENT_INTERVALS < 10f
+    return GraphMathHelper.calculateAxisBounds(points, isIntegerMode = smallSteps, targetIntervals = PERCENT_INTERVALS)
+}
 
 /**
  * Where the vertical date marks go. They are anchored to the calendar, not to the range, so they stay where

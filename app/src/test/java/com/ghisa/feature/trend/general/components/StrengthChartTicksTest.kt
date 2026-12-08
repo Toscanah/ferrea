@@ -70,6 +70,40 @@ class StrengthChartTicksTest {
     }
 
     @Test
+    fun januariesClaimTheirRoomBeforeOtherMonths() {
+        // October and January overlap, and October comes first.
+        val spans = listOf(10f..30f, 25f..55f, 70f..90f)
+        val kinds = listOf(TickKind.MONTH, TickKind.JANUARY, TickKind.MONTH)
+
+        assertEquals(listOf(1, 2), fittingLabels(spans, kinds, 0f..100f, 5f))
+    }
+
+    @Test
+    fun aLabelOutsideTheRoomIsLeftOut() {
+        val spans = listOf(0f..20f, 40f..60f, 85f..105f)
+        val kinds = List(3) { TickKind.JANUARY }
+
+        assertEquals(listOf(1), fittingLabels(spans, kinds, 25f..80f, 5f))
+    }
+
+    @Test
+    fun aCurveJustUnderZeroGetsNoEmptyHalfOfTheChart() {
+        val bounds = strengthAxisBounds(listOf(-7f, 40f, 82f))
+
+        assertEquals(-20f, bounds.min, 0.001f)
+        assertEquals(100f, bounds.max, 0.001f)
+    }
+
+    @Test
+    fun aFlatCurveKeepsWholeSmallSteps() {
+        val bounds = strengthAxisBounds(listOf(0f, 0.5f))
+
+        assertEquals(2f, bounds.step, 0.001f)
+        assertEquals(-4f, bounds.min, 0.001f)
+        assertEquals(4f, bounds.max, 0.001f)
+    }
+
+    @Test
     fun anEmptyRangeHasNoTicks() {
         assertTrue(dateTicks(millis("2026-05-01"), millis("2026-05-01"), zone).isEmpty())
     }

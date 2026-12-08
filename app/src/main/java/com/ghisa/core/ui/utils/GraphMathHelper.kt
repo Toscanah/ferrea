@@ -71,13 +71,14 @@ object GraphMathHelper {
 
     fun calculateAxisBounds(
         dataPoints: List<Float>,
-        isIntegerMode: Boolean
+        isIntegerMode: Boolean,
+        targetIntervals: Int = 4
     ): AxisBounds {
         val rawMax = dataPoints.maxOrNull() ?: 1f
         val rawMin = dataPoints.minOrNull() ?: 0f
 
         val range = rawMax - rawMin
-        val step = calculateNiceStep(if (range == 0f) 1f else range, 4, isIntegerMode)
+        val step = calculateNiceStep(if (range == 0f) 1f else range, targetIntervals, isIntegerMode)
 
         var axisMin = floor(rawMin / step) * step
         var axisMax = ceil(rawMax / step) * step

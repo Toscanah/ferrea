@@ -71,6 +71,7 @@ import kotlin.math.roundToInt
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
 import com.ghisa.R
+import com.ghisa.core.ui.utils.rememberCurrentDay
 import com.ghisa.core.locale.appPlural
 import com.ghisa.domain.text.Count
 
@@ -207,6 +208,7 @@ private fun LiftRows(
         },
         label = "LiftRows"
     ) { (shown, reversed) ->
+        val today by rememberCurrentDay()
         val rows = curve.liftsIn(shown)
         // The engine lists the largest rise first.
         val compared = rows
@@ -219,7 +221,7 @@ private fun LiftRows(
                 val up = compared.count { shownPercent(it.change ?: 0f) > 0 }
                 val shownWeeks = curve.weeksIn(shown)
                 val weeks = curve.comparedWeeks(shown)
-                val since = LocalAppDateFormatter.current.dateShort(shownWeeks.first().timestamp)
+                val since = LocalAppDateFormatter.current.dateShortOrLong(shownWeeks.first().timestamp, today)
                 MutedText(
                     pluralStringResource(R.plurals.lifts_up, up, up, compared.size, since) + " " +
                         stringResource(R.string.strength_rows_help, weeks),
@@ -259,7 +261,8 @@ private fun LiftRows(
 /** The headline number of the picked range, and what it means for a weight you can picture. */
 @Composable
 private fun Intro(weeks: List<StrengthWeek>, unitSystem: UnitSystem) {
-    val since = LocalAppDateFormatter.current.dateShort(weeks.first().timestamp)
+    val today by rememberCurrentDay()
+    val since = LocalAppDateFormatter.current.dateShortOrLong(weeks.first().timestamp, today)
     val change = weeks.last().change
     val then = if (unitSystem == UnitSystem.METRIC) EXAMPLE_KG else EXAMPLE_LB
     // To the nearest half, which is as fine as an estimate like this can claim.
@@ -357,6 +360,7 @@ private fun ThenToNow(then: String, now: String, modifier: Modifier = Modifier) 
 @Composable
 private fun Method(curve: StrengthCurve) {
     val dateFormatter = LocalAppDateFormatter.current
+    val today by rememberCurrentDay()
 
     Column(
         modifier = Modifier.padding(horizontal = AppSpacing.Lg),
@@ -375,8 +379,8 @@ private fun Method(curve: StrengthCurve) {
             MutedText(
                 stringResource(
                     R.string.strength_method_pause,
-                    dateFormatter.dateShort(pause.lastSetBefore),
-                    dateFormatter.dateShort(pause.firstSetAfter)
+                    dateFormatter.dateShortOrLong(pause.lastSetBefore, today),
+                    dateFormatter.dateShortOrLong(pause.firstSetAfter, today)
                 )
             )
         }

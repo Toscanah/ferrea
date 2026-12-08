@@ -5,6 +5,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import com.ghisa.data.local.datastore.DateFormatOption
 import com.ghisa.data.local.datastore.TimeFormatOption
 import java.time.Instant
+import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZoneOffset
@@ -42,6 +43,7 @@ class AppDateFormatter(
     private val dateShortDtf: DateTimeFormatter = buildDateShortDtf()
     private val monthYearDtf: DateTimeFormatter = buildMonthYearDtf()
     private val monthShortDtf: DateTimeFormatter = DateTimeFormatter.ofPattern("MMM", locale).withZone(zoneId)
+    private val yearDtf: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy", locale).withZone(zoneId)
     private val timeDtf: DateTimeFormatter = buildTimeDtf()
 
     private fun getBestPattern(skeleton: String, fallbackPattern: String, forLocale: Locale = locale): String {
@@ -118,6 +120,13 @@ class AppDateFormatter(
 
     /** The month alone ("Jan"), for chart marks. */
     fun monthShort(millis: Long): String = monthShortDtf.format(Instant.ofEpochMilli(millis))
+
+    /** The year alone ("2024"), for chart marks. */
+    fun year(millis: Long): String = yearDtf.format(Instant.ofEpochMilli(millis))
+
+    /** [dateShort] for a date in [today]'s year, [dateLong] otherwise, so an older date says which year. */
+    fun dateShortOrLong(millis: Long, today: LocalDate): String =
+        if (Instant.ofEpochMilli(millis).atZone(zoneId).year == today.year) dateShort(millis) else dateLong(millis)
 
     fun time(millis: Long): String = timeDtf.format(Instant.ofEpochMilli(millis))
 

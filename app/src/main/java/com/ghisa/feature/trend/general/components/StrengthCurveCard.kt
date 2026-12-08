@@ -68,6 +68,7 @@ import kotlin.math.roundToInt
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
 import com.ghisa.R
+import com.ghisa.core.ui.utils.rememberCurrentDay
 import com.ghisa.core.locale.appString
 
 // The same fixed heights as the By exercise graph.
@@ -77,9 +78,6 @@ private val DATE_LABEL_AREA = 25.dp
 /** Where the date labels start under the plot, and the least room kept between two of them. */
 private val DATE_LABEL_TOP = 6.dp
 private val TICK_LABEL_GAP = 8.dp
-
-/** The axis always reaches at least this far either side of zero, so a flat curve is not magnified into noise. */
-private const val MIN_AXIS_PERCENT = 3f
 
 /** The whole percentage shown for [change]. */
 internal fun shownPercent(change: Float): Int = (change * 100f).roundToInt()
@@ -259,27 +257,26 @@ private fun StrengthChart(weeks: List<StrengthWeek>) {
     val textMeasurer = rememberTextMeasurer()
     val pathMeasure = remember { PathMeasure() }
     val dateFormatter = LocalAppDateFormatter.current
-    val firstDate = dateFormatter.dateShort(weeks.first().timestamp)
-    val lastDate = dateFormatter.dateShort(weeks.last().timestamp)
+    val today by rememberCurrentDay()
+    val firstDate = dateFormatter.dateShortOrLong(weeks.first().timestamp, today)
+    val lastDate = dateFormatter.dateShortOrLong(weeks.last().timestamp, today)
+    // On the axis, a year or more starts with a month and year: shorter, so the year marks keep their room.
+    val axisFirstDate = if (spansAYear(weeks.first().timestamp, weeks.last().timestamp)) {
+        dateFormatter.monthYear(weeks.first().timestamp)
+    } else {
+        dateFormatter.dateShort(weeks.first().timestamp)
+    }
 
     val ticks = remember(weeks) { dateTicks(weeks.first().timestamp, weeks.last().timestamp, ZoneId.systemDefault()) }
     val tickLabel = { tick: DateTick ->
         when (tick.kind) {
             TickKind.DAY -> dateFormatter.dateShort(tick.millis)
             TickKind.MONTH -> dateFormatter.monthShort(tick.millis)
-            TickKind.JANUARY -> dateFormatter.monthYear(tick.millis)
+            TickKind.JANUARY -> dateFormatter.year(tick.millis)
         }
     }
 
-    val bounds = remember(weeks) {
-        GraphMathHelper.calculateAxisBounds(
-            dataPoints = weeks.map { it.change * 100f } + listOf(
-                -MIN_AXIS_PERCENT,
-                MIN_AXIS_PERCENT
-            ),
-            isIntegerMode = true
-        )
-    }
+    val bounds = remember(weeks) { strengthAxisBounds(weeks.map { it.change * 100f }) }
 
     // When another range moves the axis, the old labels fade out while the new ones fade in, as on By exercise.
     val axis = remember(bounds) { AxisSpec(bounds, "%") }
@@ -312,8 +309,8 @@ private fun StrengthChart(weeks: List<StrengthWeek>) {
     val pauses = weeks.mapNotNull { it.pauseBefore }.joinToString("") {
         appString(
             R.string.strength_pause_spoken,
-            dateFormatter.dateShort(it.lastSetBefore),
-            dateFormatter.dateShort(it.firstSetAfter)
+            dateFormatter.dateShortOrLong(it.lastSetBefore, today),
+            dateFormatter.dateShortOrLong(it.firstSetAfter, today)
         )
     }
     val description = stringResource(
@@ -349,7 +346,7 @@ private fun StrengthChart(weeks: List<StrengthWeek>) {
             drawGraphAxis(it, 1f - fade, -slide * fade, area, axisColor, textMeasurer, labelStyle)
         }
         drawGraphAxis(visibleAxis, fade, slide * (1f - fade), area, axisColor, textMeasurer, labelStyle)
-        drawGraphDates(firstDate, lastDate, area, textMeasurer, labelStyle)
+        drawGraphDates(axisFirstDate, lastDate, area, textMeasurer, labelStyle)
 
         // Placed by date, not by position in the list, so a break takes the room it really took.
         val start = weeks.first().timestamp
@@ -360,24 +357,20 @@ private fun StrengthChart(weeks: List<StrengthWeek>) {
         )
 
         // Vertical date marks, anchored to the calendar. Each one that fits gets a faint line and a label.
-        val ends = listOf(
-            area.left to area.left + textMeasurer.measure(firstDate, labelStyle).size.width,
-            size.width - textMeasurer.measure(lastDate, labelStyle).size.width to size.width
-        )
-        var lastLabelEnd = ends.first().second
         val labelGap = TICK_LABEL_GAP.toPx()
-        ticks.forEach { tick ->
-            val x = area.left + (tick.millis - start) / span * area.width
-            val layout = textMeasurer.measure(tickLabel(tick), labelStyle)
+        val room = (area.left + textMeasurer.measure(axisFirstDate, labelStyle).size.width + labelGap)..
+            (size.width - textMeasurer.measure(lastDate, labelStyle).size.width - labelGap)
+        val xs = ticks.map { area.left + (it.millis - start) / span * area.width }
+        val layouts = ticks.map { textMeasurer.measure(tickLabel(it), labelStyle) }
+        val spans = xs.zip(layouts) { x, layout ->
             val labelStart = (x - layout.size.width / 2f).coerceIn(area.left, size.width - layout.size.width)
-            val labelEnd = labelStart + layout.size.width
-            val clearOfEnds = labelStart >= lastLabelEnd + labelGap && labelEnd <= ends.last().first - labelGap
-            if (!clearOfEnds) return@forEach
-            lastLabelEnd = labelEnd
-            drawLine(color = axisColor, start = Offset(x, 0f), end = Offset(x, area.height), strokeWidth = 1.dp.toPx())
+            labelStart..(labelStart + layout.size.width)
+        }
+        fittingLabels(spans, ticks.map { it.kind }, room, labelGap).forEach { i ->
+            drawLine(color = axisColor, start = Offset(xs[i], 0f), end = Offset(xs[i], area.height), strokeWidth = 1.dp.toPx())
             drawText(
-                textLayoutResult = layout,
-                topLeft = Offset(labelStart, area.height + DATE_LABEL_TOP.toPx())
+                textLayoutResult = layouts[i],
+                topLeft = Offset(spans[i].start, area.height + DATE_LABEL_TOP.toPx())
             )
         }
 

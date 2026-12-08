@@ -53,6 +53,7 @@ import com.ghisa.core.datetime.LocalAppDateFormatter
 import com.ghisa.core.ui.components.EmptyStatePlaceholder
 import com.ghisa.core.ui.utils.AppMotion
 import com.ghisa.core.ui.utils.GraphMathHelper
+import com.ghisa.core.ui.utils.rememberCurrentDay
 import com.ghisa.domain.units.UnitSystem
 import com.ghisa.domain.model.progression.MetricUnit
 import com.ghisa.domain.model.progression.ProgressionCategory
@@ -160,8 +161,10 @@ fun ExerciseTrendGraph(
     )
 
     val dateFormatter = LocalAppDateFormatter.current
-    val dateStrings = remember(sessionTrends, dateFormatter) {
-        sessionTrends.map { dateFormatter.dateShort(it.timestamp) }
+    val today by rememberCurrentDay()
+    // The ends of the axis and the tooltip: an exercise last trained in an earlier year says so.
+    val dateStrings = remember(sessionTrends, dateFormatter, today) {
+        sessionTrends.map { dateFormatter.dateShortOrLong(it.timestamp, today) }
     }
 
     val animatable = remember(selectedMetric) { Animatable(0f) }
