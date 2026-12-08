@@ -642,10 +642,6 @@
         <item quantity="one">%d row</item>
         <item quantity="other">%d rows</item>
     </plurals>
-    <plurals name="lifts">
-        <item quantity="one">%d lift</item>
-        <item quantity="other">%d lifts</item>
-    </plurals>
     <plurals name="sets_deleted">
         <item quantity="one">Set deleted</item>
         <item quantity="other">%d sets deleted</item>

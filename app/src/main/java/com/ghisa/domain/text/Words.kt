@@ -29,8 +29,7 @@ enum class Phrase {
 
 /** Plural resources, by the same naming rule as [Phrase]. */
 enum class Count {
-    REPS, REPS_SPOKEN, SECONDS, MINUTES, SETS, SESSIONS, STEPS, EXERCISES, WORKOUTS, TRAINING_DAYS,
-    WEEKS, ROWS, LIFTS
+    REPS, REPS_SPOKEN, SECONDS, MINUTES, SETS, SESSIONS
 }
 
 /** Where the words come from: Android resources in the app, the same XML files in unit tests. */

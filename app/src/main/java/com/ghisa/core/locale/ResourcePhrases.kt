@@ -119,11 +119,4 @@ private fun Count.resource(): Int = when (this) {
     Count.MINUTES -> R.plurals.minutes
     Count.SETS -> R.plurals.sets
     Count.SESSIONS -> R.plurals.sessions
-    Count.STEPS -> R.plurals.steps
-    Count.EXERCISES -> R.plurals.exercises
-    Count.WORKOUTS -> R.plurals.workouts
-    Count.TRAINING_DAYS -> R.plurals.training_days
-    Count.WEEKS -> R.plurals.weeks
-    Count.ROWS -> R.plurals.rows
-    Count.LIFTS -> R.plurals.lifts
 }
