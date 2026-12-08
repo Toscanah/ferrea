@@ -481,6 +481,8 @@
     <string name="stats_sort_list">Sort list</string>
     <string name="stats_sort_lifts">Sort lifts</string>
     <string name="stats_sort">Sort</string>
+    <string name="stats_plateau_count">Plateau · %1$d</string>
+    <string name="stats_other_exercises">Other exercises</string>
     <string name="stats_no_exercises">No exercises</string>
     <string name="stats_ready_empty">Exercises logged in the last %1$d days that reached their target appear here.</string>
     <string name="stats_building_empty">Exercises logged in the last %1$d days that are working toward their target appear here.</string>
@@ -555,7 +557,6 @@
     <string name="status_any_weight">With any weight.</string>
     <string name="status_lighter">Last session was lighter.</string>
     <string name="exstats_plateau">Plateau</string>
-    <string name="exstats_stale_title">Stale sessions (%1$d)</string>
     <string name="exstats_from">From %1$s</string>
     <string name="exstats_est_1rm">Est. 1RM</string>
     <string name="exstats_days_since_pr">Days since last PR</string>

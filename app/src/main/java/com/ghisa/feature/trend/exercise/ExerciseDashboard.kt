@@ -134,8 +134,6 @@ fun ExerciseDashboard(
                 ExerciseStatus(
                     progressionSuggestion = progressionState.progressionSuggestion,
                     staleSessionsCount = progressionState.staleSessionsCount,
-                    allSets = allSets,
-                    exerciseId = selectedExerciseId,
                     staleThreshold = settings.plateauThreshold,
                     settings = settings
                 )

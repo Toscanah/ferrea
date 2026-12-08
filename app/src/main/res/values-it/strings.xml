@@ -480,6 +480,8 @@
     <string name="stats_sort_list">Ordina elenco</string>
     <string name="stats_sort_lifts">Ordina esercizi</string>
     <string name="stats_sort">Ordina</string>
+    <string name="stats_plateau_count">Stallo · %1$d</string>
+    <string name="stats_other_exercises">Altri esercizi</string>
     <string name="stats_no_exercises">Nessun esercizio</string>
     <string name="stats_ready_empty">Qui compaiono gli esercizi degli ultimi %1$d giorni che hanno raggiunto l\'obiettivo.</string>
     <string name="stats_building_empty">Qui compaiono gli esercizi degli ultimi %1$d giorni che non hanno ancora raggiunto l\'obiettivo.</string>
@@ -554,7 +556,6 @@
     <string name="status_any_weight">Con qualsiasi peso.</string>
     <string name="status_lighter">Ultima sessione più leggera.</string>
     <string name="exstats_plateau">Stallo</string>
-    <string name="exstats_stale_title">Sessioni in stallo (%1$d)</string>
     <string name="exstats_from">Da %1$s</string>
     <string name="exstats_est_1rm">1RM stimato</string>
     <string name="exstats_days_since_pr">Giorni dall\'ultimo record</string>

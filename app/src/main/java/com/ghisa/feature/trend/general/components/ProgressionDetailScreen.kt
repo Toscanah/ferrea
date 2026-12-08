@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.ghisa.core.ui.components.ExerciseListItem
 import com.ghisa.core.ui.components.ScreenIntro
+import com.ghisa.core.ui.components.SectionHeader
 import com.ghisa.core.ui.utils.rememberFadeSwap
 import com.ghisa.domain.formatter.GhisaGrammarFormatter
 import com.ghisa.core.ui.components.FullscreenScaffold
@@ -97,6 +98,14 @@ fun ProgressionDetailScreen(
         }
 
         if (fade.shown) sortedList else sortedList.reversed()
+    }
+
+    // On the same target for as many sessions as the plateau setting: listed first, under their own title.
+    val (stalled, others) = remember(categoryExercises, category, settings.plateauThreshold) {
+        categoryExercises.partition {
+            category == ProgressionCategory.BUILD_VOLUME &&
+                it.progression.staleSessionsCount >= settings.plateauThreshold
+        }
     }
 
     val title =
@@ -164,42 +173,61 @@ fun ProgressionDetailScreen(
                         item {
                             ScreenIntro(title = introTitle, description = introDescription)
 
-                            Spacer(modifier = Modifier.height(16.dp))
+                            // A section title brings its own space.
+                            if (stalled.isEmpty()) Spacer(modifier = Modifier.height(16.dp))
                         }
                     }
 
-                    itemsIndexed(categoryExercises) { index, item ->
-                        ExerciseListItem(
-                            modifier = Modifier.graphicsLayer { alpha = fade.alpha },
-                            exercise = item.exercise,
-                            unitSystem = settings.unitSystem,
-                            onClick = { onExerciseClick(item.exercise.id) },
-                            isFirst = index == 0,
-                            isLast = index == categoryExercises.lastIndex,
-                            trailingContent = {
-                                val repsReason = item.repsOnlyReason()
-                                when (category) {
-                                    ProgressionCategory.READY_TO_OVERLOAD -> {
-                                        val (from, to) = repsReason?.toReadyListText(item.metricUnit())
-                                            ?: item.progression.toWeightReadyListText(
-                                                item.exercise.preferredTargetReps, settings.unitSystem
-                                            )
-                                        JumpTrailing(from = from, to = to)
-                                    }
+                    fun rows(list: List<ExerciseProgression>, showSessions: Boolean) {
+                        itemsIndexed(list) { index, item ->
+                            ExerciseListItem(
+                                modifier = Modifier.graphicsLayer { alpha = fade.alpha },
+                                exercise = item.exercise,
+                                unitSystem = settings.unitSystem,
+                                onClick = { onExerciseClick(item.exercise.id) },
+                                isFirst = index == 0,
+                                isLast = index == list.lastIndex,
+                                trailingContent = {
+                                    val repsReason = item.repsOnlyReason()
+                                    when (category) {
+                                        ProgressionCategory.READY_TO_OVERLOAD -> {
+                                            val (from, to) = repsReason?.toReadyListText(item.metricUnit())
+                                                ?: item.progression.toWeightReadyListText(
+                                                    item.exercise.preferredTargetReps, settings.unitSystem
+                                                )
+                                            JumpTrailing(from = from, to = to)
+                                        }
 
-                                    ProgressionCategory.BUILD_VOLUME -> {
-                                        val (left, detail) = repsReason?.toBuildListText(item.metricUnit())
-                                            ?: item.progression.toWeightBuildListText(
-                                                item.exercise.preferredTargetReps, settings.unitSystem
+                                        ProgressionCategory.BUILD_VOLUME -> {
+                                            val (left, detail) = repsReason?.toBuildListText(item.metricUnit())
+                                                ?: item.progression.toWeightBuildListText(
+                                                    item.exercise.preferredTargetReps, settings.unitSystem
+                                                )
+                                            val sessions = item.progression.staleSessionsCount
+                                            ProgressTrailing(
+                                                left = left,
+                                                detail = detail,
+                                                sessions = if (showSessions) {
+                                                    pluralStringResource(R.plurals.sessions, sessions, sessions)
+                                                } else null
                                             )
-                                        ProgressTrailing(left = left, detail = detail)
-                                    }
+                                        }
 
-                                    else -> {}
+                                        else -> {}
+                                    }
                                 }
-                            }
-                        )
+                            )
+                        }
                     }
+
+                    if (stalled.isNotEmpty()) {
+                        item { SectionHeader(stringResource(R.string.stats_plateau_count, stalled.size)) }
+                        rows(stalled, showSessions = true)
+                        if (others.isNotEmpty()) {
+                            item { SectionHeader(stringResource(R.string.stats_other_exercises)) }
+                        }
+                    }
+                    rows(others, showSessions = false)
                 }
                 ListScrollbar(
                     state = listState,
@@ -239,7 +267,7 @@ private fun JumpTrailing(from: String, to: String) {
 }
 
 @Composable
-private fun ProgressTrailing(left: String, detail: String) {
+private fun ProgressTrailing(left: String, detail: String, sessions: String? = null) {
     Column(horizontalAlignment = Alignment.End) {
         Text(
             text = left,
@@ -252,5 +280,12 @@ private fun ProgressTrailing(left: String, detail: String) {
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        if (sessions != null) {
+            Text(
+                text = sessions,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
