@@ -494,6 +494,7 @@
     <string name="tonnage_empty_body">La classifica compare dopo la prima serie.</string>
     <string name="tonnage_lifted">%1$s sollevati finora</string>
     <string name="tonnage_about">Circa %1$s.</string>
+    <string name="tonnage_heaviest_month">Circa %1$s volte il tuo mese più pesante (%2$s).</string>
     <string name="tonnage_suvs">%1$s SUV</string>
     <string name="tonnage_buses">%1$s scuolabus</string>
     <string name="tonnage_trucks">%1$s autoarticolati carichi</string>

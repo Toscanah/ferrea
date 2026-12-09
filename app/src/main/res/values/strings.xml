@@ -495,6 +495,7 @@
     <string name="tonnage_empty_body">The ranking appears after you log a set.</string>
     <string name="tonnage_lifted">%1$s lifted so far</string>
     <string name="tonnage_about">About %1$s.</string>
+    <string name="tonnage_heaviest_month">About %1$s times your heaviest month (%2$s).</string>
     <string name="tonnage_suvs">%1$s standard SUVs</string>
     <string name="tonnage_buses">%1$s school buses</string>
     <string name="tonnage_trucks">%1$s loaded semi-trucks</string>

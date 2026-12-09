@@ -51,6 +51,8 @@ import kotlin.math.roundToInt
 import androidx.compose.ui.res.stringResource
 import com.ghisa.R
 import com.ghisa.core.locale.appString
+import com.ghisa.domain.stats.heaviestMonthComparison
+import java.time.ZoneId
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -83,6 +85,10 @@ fun TonnageDetailScreen(
         filteredSets.sumOf { (it.weight * it.reps).toDouble() }.toFloat()
     }
     val lifetimeTonnage = unit.fromKg(lifetimeTonnageKg).roundToInt()
+    // Compared with the user's own history when there is enough of it; the objects are the fallback.
+    val heaviest = remember(filteredSets) {
+        heaviestMonthComparison(filteredSets, ZoneId.systemDefault(), System.currentTimeMillis())
+    }
 
     val listState = rememberLazyListState()
 
@@ -125,7 +131,14 @@ fun TonnageDetailScreen(
                             ScreenIntro(
                                 title = stringResource(R.string.tonnage_lifted, "${GhisaGrammarFormatter.formatTonnage(lifetimeTonnage)}$unitLabel"),
                                 // The comparisons are weighed in kilograms, whatever unit is shown.
-                                description = stringResource(R.string.tonnage_about, getTonnageComparison(lifetimeTonnageKg.roundToInt()))
+                                description = heaviest?.let {
+                                    stringResource(
+                                        R.string.tonnage_heaviest_month,
+                                        // Whole numbers from 10 up: "33 times" reads easier than "33.1 times".
+                                        GhisaGrammarFormatter.formatTonnageComparison(if (it.times >= 10f) it.times.roundToInt().toFloat() else it.times),
+                                        "${GhisaGrammarFormatter.formatTonnage(unit.fromKg(it.tonnageKg).roundToInt())}$unitLabel"
+                                    )
+                                } ?: stringResource(R.string.tonnage_about, getTonnageComparison(lifetimeTonnageKg.roundToInt()))
                             )
 
                             Spacer(modifier = Modifier.height(16.dp))
