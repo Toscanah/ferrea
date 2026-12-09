@@ -580,7 +580,6 @@
     <string name="graph_spoken">%1$s trend, %2$s, %3$d cleared the target, from %4$s to %5$s %6$s, latest %7$s %6$s</string>
     <string name="graph_empty_title">No data to display</string>
     <string name="graph_empty_none">Log working sets to track progression over time.</string>
-    <string name="graph_empty_low_rep">These sessions have only low-rep sets.</string>
     <string name="graph_cleared">Target cleared</string>
     <string name="graph_same">Same target</string>
     <string name="graph_low_rep">Low-rep set</string>

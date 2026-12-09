@@ -188,20 +188,19 @@ internal fun DrawScope.drawMonthMarks(
 /**
  * The line through [points], with the segments flagged in [dashed] drawn dashed: those that touch a point of
  * another kind (a diamond), which would otherwise read as a normal step. The draw-in animation reveals it from
- * the left by [progress].
+ * the left, up to [revealX].
  */
 internal fun DrawScope.drawGraphSegments(
     points: List<Offset>,
     dashed: List<Boolean>,
-    progress: Float,
+    revealX: Float,
     color: Color,
 ) {
     if (points.size < 2) return
     val width = 2.dp.toPx()
     val dash = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 5.dp.toPx()))
-    val reveal = points.first().x + (points.last().x - points.first().x) * progress
 
-    clipRect(left = 0f, top = 0f, right = reveal, bottom = size.height) {
+    clipRect(left = 0f, top = 0f, right = revealX, bottom = size.height) {
         var start = 0
         while (start < points.size - 1) {
             var end = start + 1
@@ -221,6 +220,50 @@ internal fun DrawScope.drawGraphSegments(
             )
             start = end
         }
+    }
+}
+
+/**
+ * On Max weight, a hollow diamond above a session's working-set point at the weight of a heavier single logged
+ * that day, so a max attempt shows without the line chasing it. [weights] is per point, null for none.
+ */
+internal fun DrawScope.drawAttemptDiamonds(
+    points: List<Offset>,
+    weights: List<Float?>,
+    bounds: GraphMathHelper.AxisBounds,
+    area: GraphArea,
+    selectedIndex: Int?,
+    progress: Float,
+    colors: GraphColors,
+) {
+    val count = points.size
+    weights.forEachIndexed { index, weight ->
+        if (weight == null || index !in points.indices) return@forEachIndexed
+        val threshold = if (count > 1) (index / (count - 1).toFloat()) * 0.85f else 0f
+        val scale = ((progress - threshold) / 0.15f).coerceIn(0f, 1f)
+        if (scale <= 0f) return@forEachIndexed
+
+        val y = if (bounds.max > bounds.min) {
+            area.height - ((weight - bounds.min) / (bounds.max - bounds.min) * area.height)
+        } else {
+            area.height
+        }
+        val isSelected = selectedIndex == index
+        val reach = (if (isSelected) 6.dp.toPx() else 4.dp.toPx()) * 1.2f * scale
+        val x = points[index].x
+        val diamond = Path().apply {
+            moveTo(x, y - reach)
+            lineTo(x + reach, y)
+            lineTo(x, y + reach)
+            lineTo(x - reach, y)
+            close()
+        }
+        drawPath(diamond, colors.surface)
+        drawPath(
+            diamond,
+            if (isSelected) colors.tooltipBackground else colors.line,
+            style = Stroke(width = 2.dp.toPx() * scale, join = StrokeJoin.Round)
+        )
     }
 }
 
@@ -321,6 +364,7 @@ internal fun tooltipTextFor(
                 val low = trend.heaviestLowRepSet
                 appString(R.string.tooltip_max, GhisaGrammarFormatter.formatSetCompact(set.weight, set.reps, unitSystem)) to when {
                     low != null -> appString(R.string.tooltip_working_only, GhisaGrammarFormatter.formatSetCompact(low.weight, low.reps, unitSystem))
+                    trend.maxWeightLowRep -> appString(R.string.graph_low_rep)
                     else -> appString(R.string.tooltip_heaviest)
                 }
             } else {

@@ -579,7 +579,6 @@
     <string name="graph_spoken">Andamento %1$s, %2$s, obiettivo raggiunto in %3$d, da %4$s a %5$s %6$s, ultimo %7$s %6$s</string>
     <string name="graph_empty_title">Nessun dato da mostrare</string>
     <string name="graph_empty_none">Registra serie allenanti per seguire i progressi nel tempo.</string>
-    <string name="graph_empty_low_rep">Queste sessioni hanno solo serie a basse ripetizioni.</string>
     <string name="graph_cleared">Obiettivo raggiunto</string>
     <string name="graph_same">Stesso obiettivo</string>
     <string name="graph_low_rep">Basse rip.</string>
