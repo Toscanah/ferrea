@@ -204,6 +204,8 @@ object StatsSummaryBuilder {
         val sessions = exSets.sortedByDescending { it.timestamp }
             .groupIntoSessions(EngineDefaults.SESSION_THRESHOLD_MS)
             .filter { it.isNotEmpty() }
+        // Only sessions with a working set count as sessions of this exercise (see countWorkingSessions).
+        val counted = countWorkingSessions(exSets, exercise.preferredTargetReps, isRepsOnly).sessions
         val lastSession = sessions.first()
         // The session's top set is the heaviest working set, as in the engine: a heavy single is not one.
         val workingSetReps = maxOf(exercise.preferredTargetReps / 2, EngineDefaults.QUALITY_FLOOR)
@@ -247,10 +249,10 @@ object StatsSummaryBuilder {
             daysSinceLastPr = java.time.temporal.ChronoUnit.DAYS.between(best.date, dateOf(now)).toInt().coerceAtLeast(0),
             allTimeBest = best.set,
             allTimeBestDate = best.date,
-            totalSessions = sessions.size,
-            avgWorkingSetsPerSession = round1(exSets.size.toFloat() / sessions.size),
+            totalSessions = counted.size,
+            avgWorkingSetsPerSession = if (counted.isEmpty()) 0f else round1(counted.sumOf { it.size }.toFloat() / counted.size),
             sessionsPerWeekLast12Weeks = perWeek(
-                sessions.count { s -> s.minOf { it.timestamp } > now - TREND_WEEKS * 7 * TimeUnits.DAY_MS },
+                counted.count { s -> s.minOf { it.timestamp } > now - TREND_WEEKS * 7 * TimeUnits.DAY_MS },
                 TREND_WEEKS
             ),
             prHistory = prs,

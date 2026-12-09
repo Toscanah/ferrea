@@ -55,7 +55,7 @@ object StatsExportGuide {
         "days_since_last_pr" to "Days from the date the latest record was first set to the date of this export.",
         "all_time_best" to "The latest personal record and the date it was first set.",
         "pr_history" to "Every personal record, oldest first. A tie never counts, so a record keeps its first date.",
-        "total_sessions" to "Sessions of this exercise (or of all exercises, in the overview).",
+        "total_sessions" to "Sessions with at least one working set for this exercise (or sessions of any exercise, in the overview).",
         "avg_working_sets_per_session" to "Working sets (non-warm-up) per session of this exercise.",
         "lifetime_tonnage" to "Sum of weight times reps over every working set, in weight_unit. TIMED and REPS_ONLY sets add 0.",
         "stalled_exercises" to "Active exercises where is_plateau is true.",

@@ -39,7 +39,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathMeasure
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
@@ -64,6 +63,8 @@ import androidx.annotation.StringRes
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
 import com.ghisa.R
+import com.ghisa.feature.trend.general.components.TickKind
+import java.time.ZoneId
 import com.ghisa.core.locale.appString
 
 enum class TrendMetric(@get:StringRes val label: Int) {
@@ -167,6 +168,22 @@ fun ExerciseTrendGraph(
         sessionTrends.map { dateFormatter.dateShortOrLong(it.timestamp, today) }
     }
 
+    // Segments touching a diamond are dashed: a point of another kind should not read as a normal step.
+    val dashedSegments = remember(sessionTrends, selectedMetric) {
+        val low = sessionTrends.map { it.isLowRepFor(selectedMetric) }
+        List(maxOf(low.size - 1, 0)) { low[it] || low[it + 1] }
+    }
+
+    // A few faint lines where a month starts, so the gaps between sessions have a scale.
+    val monthMarks = remember(sessionTrends) {
+        sessionMonthMarks(sessionTrends.map { it.timestamp }, ZoneId.systemDefault())
+    }
+    val monthMarkLabels = remember(monthMarks, dateFormatter) {
+        monthMarks.map {
+            if (it.kind == TickKind.JANUARY) dateFormatter.year(it.millis) else dateFormatter.monthShort(it.millis)
+        }
+    }
+
     val animatable = remember(selectedMetric) { Animatable(0f) }
 
     LaunchedEffect(dataPoints, selectedMetric) {
@@ -223,8 +240,6 @@ fun ExerciseTrendGraph(
         unitSpelledOut,
         formatEstimate(dataPoints.lastOrNull() ?: 0f)
     )
-
-    val pathMeasure = remember { PathMeasure() }
 
     Surface(
         shape = SegmentedShapes.segmentedShape(),
@@ -331,7 +346,18 @@ fun ExerciseTrendGraph(
                             textMeasurer,
                             styles.label
                         )
-                        drawGraphLine(points, progress, colors.line, pathMeasure)
+                        drawMonthMarks(
+                            marks = monthMarks,
+                            labels = monthMarkLabels,
+                            points = points,
+                            area = area,
+                            firstDate = dateStrings.first(),
+                            lastDate = dateStrings.last(),
+                            color = colors.axis,
+                            textMeasurer = textMeasurer,
+                            labelStyle = styles.label
+                        )
+                        drawGraphSegments(points, dashedSegments, progress, colors.line)
                     }
 
                     drawGraphDots(points, sessionTrends, selectedIndex, progress, colors, selectedMetric)

@@ -562,6 +562,8 @@
     <string name="exstats_from">Da %1$s</string>
     <string name="exstats_est_1rm">1RM stimato</string>
     <string name="exstats_days_since_pr">Giorni dall\'ultimo record</string>
+    <string name="exstats_sessions">Sessioni</string>
+    <string name="exstats_since">Dal %1$s</string>
 
     <!-- Progression graph -->
     <string name="metric_1rm">1RM</string>

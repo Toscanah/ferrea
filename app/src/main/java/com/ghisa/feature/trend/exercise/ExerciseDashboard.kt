@@ -31,6 +31,7 @@ import com.ghisa.domain.model.ProgressionMode
 import com.ghisa.feature.trend.exercise.components.BestRecentPerformance
 import com.ghisa.feature.trend.exercise.components.ExerciseStatus
 import com.ghisa.feature.trend.exercise.components.OneRMHighlights
+import com.ghisa.feature.trend.exercise.components.SessionsCard
 import com.ghisa.feature.trend.exercise.components.ExerciseTrendGraph
 import androidx.compose.ui.res.stringResource
 import com.ghisa.R
@@ -125,6 +126,7 @@ fun ExerciseDashboard(
             // Reps-only and timed exercises share the layout: one number to beat and no weight.
             val isRepsOnly = selectedExercise?.progressionMode == ProgressionMode.REPS_ONLY || isTimed
             val metricUnit = if (isTimed) MetricUnit.SECONDS else MetricUnit.REPS
+            val exerciseSets = filteredSets.filter { it.exerciseId == selectedExerciseId }
 
             item {
                 SectionHeader(title = stringResource(R.string.exstats_status))
@@ -172,8 +174,13 @@ fun ExerciseDashboard(
                         filteredSets,
                         selectedExerciseId,
                         unitSystem = settings.unitSystem,
-                        isRepsOnly = true
+                        isRepsOnly = true,
+                        isLast = false
                     )
+                }
+
+                item {
+                    SessionsCard(exerciseSets, selectedExercise?.preferredTargetReps ?: 0, repsOnly = true)
                 }
             } else {
                 item {
@@ -200,8 +207,13 @@ fun ExerciseDashboard(
                         progressionState,
                         filteredSets,
                         selectedExerciseId,
-                        unitSystem = settings.unitSystem
+                        unitSystem = settings.unitSystem,
+                        isLast = false
                     )
+                }
+
+                item {
+                    SessionsCard(exerciseSets, selectedExercise?.preferredTargetReps ?: 0, repsOnly = false)
                 }
             }
         }

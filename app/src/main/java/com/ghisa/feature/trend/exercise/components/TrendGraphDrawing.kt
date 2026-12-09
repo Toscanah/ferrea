@@ -6,10 +6,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.PathMeasure
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
@@ -25,6 +27,7 @@ import com.ghisa.domain.progression.WorkoutMathEngine.formatEstimate
 import com.ghisa.domain.units.UnitSystem
 import kotlin.math.roundToInt
 import com.ghisa.R
+import com.ghisa.feature.trend.general.components.fittingLabels
 import com.ghisa.core.locale.appString
 import com.ghisa.core.locale.appPlural
 
@@ -148,6 +151,77 @@ internal fun DrawScope.drawGraphLine(
         color,
         style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
     )
+}
+
+/**
+ * Faint vertical lines at the month [marks] with their [labels] under the plot, each kept only if its label fits
+ * between the first and last date. See [sessionMonthMarks].
+ */
+internal fun DrawScope.drawMonthMarks(
+    marks: List<MonthMark>,
+    labels: List<String>,
+    points: List<Offset>,
+    area: GraphArea,
+    firstDate: String,
+    lastDate: String,
+    color: Color,
+    textMeasurer: TextMeasurer,
+    labelStyle: TextStyle,
+) {
+    if (marks.isEmpty() || points.size < 2) return
+    val gap = 8.dp.toPx()
+    // Between the last session of one month and the first of the next.
+    val xs = marks.map { (points[it.index - 1].x + points[it.index].x) / 2f }
+    val layouts = labels.map { textMeasurer.measure(it, labelStyle) }
+    val spans = xs.zip(layouts) { x, layout ->
+        val start = (x - layout.size.width / 2f).coerceIn(area.left, size.width - layout.size.width)
+        start..(start + layout.size.width)
+    }
+    val room = (area.left + textMeasurer.measure(firstDate, labelStyle).size.width + gap)..
+        (size.width - textMeasurer.measure(lastDate, labelStyle).size.width - gap)
+    fittingLabels(spans, marks.map { it.kind }, room, gap).forEach { i ->
+        drawLine(color = color, start = Offset(xs[i], 0f), end = Offset(xs[i], area.height), strokeWidth = 1.dp.toPx())
+        drawText(textLayoutResult = layouts[i], topLeft = Offset(spans[i].start, area.height + 6.dp.toPx()))
+    }
+}
+
+/**
+ * The line through [points], with the segments flagged in [dashed] drawn dashed: those that touch a point of
+ * another kind (a diamond), which would otherwise read as a normal step. The draw-in animation reveals it from
+ * the left by [progress].
+ */
+internal fun DrawScope.drawGraphSegments(
+    points: List<Offset>,
+    dashed: List<Boolean>,
+    progress: Float,
+    color: Color,
+) {
+    if (points.size < 2) return
+    val width = 2.dp.toPx()
+    val dash = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 5.dp.toPx()))
+    val reveal = points.first().x + (points.last().x - points.first().x) * progress
+
+    clipRect(left = 0f, top = 0f, right = reveal, bottom = size.height) {
+        var start = 0
+        while (start < points.size - 1) {
+            var end = start + 1
+            while (end < points.size - 1 && dashed[end] == dashed[start]) end++
+            val path = Path().apply {
+                moveTo(points[start].x, points[start].y)
+                for (i in start + 1..end) lineTo(points[i].x, points[i].y)
+            }
+            drawPath(
+                path,
+                color,
+                style = if (dashed[start]) {
+                    Stroke(width, cap = StrokeCap.Butt, join = StrokeJoin.Round, pathEffect = dash)
+                } else {
+                    Stroke(width, cap = StrokeCap.Round, join = StrokeJoin.Round)
+                }
+            )
+            start = end
+        }
+    }
 }
 
 internal fun DrawScope.drawGraphDots(

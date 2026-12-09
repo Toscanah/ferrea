@@ -37,7 +37,9 @@ fun OneRMHighlights(
     selectedExerciseId: String,
     modifier: Modifier = Modifier,
     unitSystem: UnitSystem = UnitSystem.METRIC,
-    isRepsOnly: Boolean = false
+    isRepsOnly: Boolean = false,
+    /** Whether the row ends the list, so its bottom corners are round; false when a card follows it. */
+    isLast: Boolean = true
 ) {
     val unitLabel = unitSystem.label()
     val dateFormatter = LocalAppDateFormatter.current
@@ -85,7 +87,7 @@ fun OneRMHighlights(
                 modifier = Modifier
                     .weight(1f).fillMaxHeight(),
                 shape = SegmentedShapes.segmentedShape(
-                    exposedBottom = true,
+                    exposedBottom = isLast,
                     exposedLeft = true,
                     exposedRight = false
                 )
@@ -98,7 +100,7 @@ fun OneRMHighlights(
             modifier = Modifier.weight(1f),
             secondaryText = formattedPrDate,
             shape = SegmentedShapes.segmentedShape(
-                exposedBottom = true,
+                exposedBottom = isLast,
                 exposedRight = true,
                 exposedLeft = !hasEstimate
             )
