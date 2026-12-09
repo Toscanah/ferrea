@@ -34,6 +34,22 @@ object ExerciseProgressionCalculator {
         return ofDisplayedSets(exercise, displayed, settings, relativeTime, withTrendCategories)
     }
 
+    /**
+     * How a past session turned out: [sets] are the exercise's own up to its end, weights in kg, judged with
+     * the rep target they were logged with.
+     */
+    fun categoryAsOf(
+        exercise: Exercise,
+        sets: List<ExerciseSet>,
+        settings: AppSettings,
+        evaluationTime: Long
+    ): ProgressionCategory {
+        val target = sets.filter { !it.isWarmup }.targetRepsWhenLogged(exercise.preferredTargetReps)
+        return calculate(
+            exercise.copy(preferredTargetReps = target), sets, settings, evaluationTime, withTrendCategories = false
+        ).category
+    }
+
     /** [sets] as the engines take them: working sets, weights already in the display unit. */
     private fun ofDisplayedSets(
         exercise: Exercise,
@@ -44,7 +60,10 @@ object ExerciseProgressionCalculator {
     ): ProgressionState {
         // The engine hands back some of the sets it was given, so they are not converted a second time.
         val categoryEvaluator: ((List<ExerciseSet>, Long) -> ProgressionCategory)? = if (withTrendCategories) {
-            { upTo, time -> ofDisplayedSets(exercise, upTo, settings, time, false).category }
+            { upTo, time ->
+                val then = exercise.copy(preferredTargetReps = upTo.targetRepsWhenLogged(exercise.preferredTargetReps))
+                ofDisplayedSets(then, upTo, settings, time, false).category
+            }
         } else {
             null
         }

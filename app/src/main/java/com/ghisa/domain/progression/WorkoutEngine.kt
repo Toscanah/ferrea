@@ -191,14 +191,16 @@ object WorkoutEngine {
             0
         }
 
+        // Each past session against the target it was logged with: raising the target is not a plateau.
         var staleSessionsCount = 0
         for (session in usableSessions.drop(skippedSessions)) {
+            val targetThen = session.targetRepsWhenLogged(targetReps)
             val bestInSession = session
-                .filter { it.reps >= (targetReps / 2).coerceAtLeast(qualityFloor) }
+                .filter { it.reps >= (targetThen / 2).coerceAtLeast(qualityFloor) }
                 .ifEmpty { session }
                 .maxWithOrNull(bestSetSelector)
 
-            if (bestInSession != null && bestInSession.reps < targetReps) {
+            if (bestInSession != null && bestInSession.reps < targetThen) {
                 staleSessionsCount++
             } else {
                 break

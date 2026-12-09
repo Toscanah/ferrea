@@ -2,7 +2,9 @@ package com.ghisa.feature.history.components
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import com.ghisa.core.datetime.LocalAppDateFormatter
 import com.ghisa.core.ui.components.sheets.JsonExportSheet
+import com.ghisa.domain.units.label
 import com.ghisa.domain.units.UnitSystem
 import com.ghisa.feature.history.DailyExportGenerator
 import com.ghisa.feature.history.WorkoutSession
@@ -28,6 +30,11 @@ fun ExportOptionsSheet(
 
     JsonExportSheet(
         title = stringResource(R.string.history_export_title),
+        description = stringResource(
+            R.string.history_export_desc,
+            LocalAppDateFormatter.current.dateLong(dateMillis),
+            unitSystem.label()
+        ),
         report = report,
         fileName = "ferrea_export_$date.json",
         onDismiss = onDismiss

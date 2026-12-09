@@ -12,6 +12,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Description
@@ -34,12 +35,13 @@ import androidx.compose.ui.res.stringResource
 import com.ghisa.R
 
 /**
- * Shared export sheet: copy a JSON [report] to the clipboard or save it as [fileName].
- * Used by the History day export and the Stats summary export.
+ * Shared export sheet: copy a JSON [report] to the clipboard or save it as [fileName]. [description] says what
+ * the file holds, in one or two sentences. Used by the History day export and the Stats summary export.
  */
 @Composable
 fun JsonExportSheet(
     title: String,
+    description: String,
     report: String,
     fileName: String,
     onDismiss: () -> Unit
@@ -68,6 +70,14 @@ fun JsonExportSheet(
         title = title,
         onDismissRequest = onDismiss
     ) {
+        Text(
+            text = description,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = SheetDefaults.BlockSpacing)
+        )
         Column(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(AppSpacing.RowGap)

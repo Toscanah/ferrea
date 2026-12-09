@@ -171,7 +171,15 @@ class GoldenFixtureTest {
             else -> lastTime + (1 + rnd.nextInt(0, 40)) * day
         }
         // Sometimes a session is already running: today's sets after the cut.
-        val ordered = sets.sortedBy { it.timestamp }
+        var ordered = sets.sortedBy { it.timestamp }
+        // Sometimes the rep target was changed partway: the older sets remember the previous one. Drawn from
+        // its own generator, so the rest of a case does not move.
+        val change = Random(seed + 10_000)
+        if (!repsOnly && ordered.size > 1 && change.nextInt(3) == 0) {
+            val before = targetReps + listOf(-4, -2, 2, 4)[change.nextInt(4)]
+            val cut = change.nextInt(1, ordered.size)
+            ordered = ordered.mapIndexed { i, s -> s.copy(targetRepsAtLog = if (i < cut) before else targetReps) }
+        }
 
         val state = if (repsOnly) {
             WorkoutEngine.calculateSingleMetricProgression(ordered, ceiling, MetricUnitReps, relativeTime, settings)
@@ -189,7 +197,10 @@ class GoldenFixtureTest {
             put("relativeTime", relativeTime)
             put("sets", buildJsonArray {
                 ordered.forEach {
-                    add(buildJsonObject { put("timestamp", it.timestamp); put("weight", num(it.weight)); put("reps", it.reps) })
+                    add(buildJsonObject {
+                        put("timestamp", it.timestamp); put("weight", num(it.weight)); put("reps", it.reps)
+                        it.targetRepsAtLog?.let { then -> put("targetRepsAtLog", then) }
+                    })
                 }
             })
             put("expected", stateJson(state))

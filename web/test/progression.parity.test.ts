@@ -20,7 +20,7 @@ interface GoldenCase {
   tiers: { from: number; step: number }[]
   ceiling: number
   relativeTime: number
-  sets: { timestamp: number; weight: number; reps: number }[]
+  sets: { timestamp: number; weight: number; reps: number; targetRepsAtLog?: number }[]
   expected: Record<string, unknown> & { displayLabel: string; displayMessage: string }
 }
 

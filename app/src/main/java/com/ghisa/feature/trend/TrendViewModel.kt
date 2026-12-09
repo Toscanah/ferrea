@@ -225,14 +225,15 @@ class TrendViewModel @Inject constructor(
     val trainingDayStatus: StateFlow<Map<LocalDate, TrainingDay>> =
         combine(allSets, allExercises, settings) { sets, exercises, _ ->
             withContext(defaultDispatcher) {
-                val known = exercises.map { it.id }.toSet()
+                val byId = exercises.associateBy { it.id }
                 val weightExercises = exercises.filter { it.singleMetricUnit() == null }.map { it.id }.toSet()
                 trainingDays(
-                    sets = sets.filter { it.exerciseId in known },
+                    sets = sets.filter { it.exerciseId in byId },
                     zone = ZoneId.systemDefault(),
                     windowed = { it in weightExercises }
                 ) { exerciseId, upTo, evaluationTime ->
-                    getExerciseProgression(exerciseId, upTo, evaluationTime, computeTrends = false).category ==
+                    ExerciseProgressionCalculator
+                        .categoryAsOf(byId.getValue(exerciseId), upTo, settings.value, evaluationTime) ==
                         ProgressionCategory.GOAL_REACHED
                 }
             }

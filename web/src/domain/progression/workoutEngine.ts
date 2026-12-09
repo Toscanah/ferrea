@@ -204,10 +204,14 @@ export function calculateProgression(
     ? Math.max(0, ...todaySets.filter((s) => s.weight >= f(effectiveNextWeight - EngineDefaults.WEIGHT_EPSILON)).map((s) => s.reps))
     : 0
 
+  // Each past session against the target it was logged with: raising the target is not a plateau.
   let staleSessionsCount = 0
   for (const session of usable.slice(skipped)) {
-    const best = topSetOf(session)
-    if (best !== undefined && best.reps < targetReps) staleSessionsCount++
+    // A session is newest first.
+    const targetThen = session[0]?.targetRepsAtLog ?? targetReps
+    const working = session.filter((s) => s.reps >= workingFloor(targetThen))
+    const best = maxWith(working.length > 0 ? working : session, byWeightThenReps)
+    if (best !== undefined && best.reps < targetThen) staleSessionsCount++
     else break
   }
 

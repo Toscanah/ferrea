@@ -14,6 +14,7 @@ import com.ghisa.R
 @Composable
 fun ActiveOverloads(
     count: Int,
+    share: String?,
     onAction: (DashboardAction) -> Unit,
     modifier: Modifier = Modifier,
     shape: RoundedCornerShape = SegmentedShapes.segmentedShape(
@@ -24,6 +25,7 @@ fun ActiveOverloads(
 ) {
     BaseProgressionCard(
         count = count,
+        share = share,
         title = stringResource(R.string.stats_new_targets),
         modifier = modifier,
         shape = shape,
@@ -34,6 +36,7 @@ fun ActiveOverloads(
 @Composable
 fun NeedVolume(
     count: Int,
+    share: String?,
     onAction: (DashboardAction) -> Unit,
     modifier: Modifier = Modifier,
     shape: RoundedCornerShape = SegmentedShapes.segmentedShape(
@@ -44,6 +47,7 @@ fun NeedVolume(
 ) {
     BaseProgressionCard(
         count = count,
+        share = share,
         title = stringResource(R.string.stats_same_target),
         modifier = modifier,
         shape = shape,
@@ -54,6 +58,7 @@ fun NeedVolume(
 @Composable
 private fun BaseProgressionCard(
     count: Int,
+    share: String?,
     title: String,
     modifier: Modifier,
     shape: RoundedCornerShape,
@@ -62,6 +67,7 @@ private fun BaseProgressionCard(
     TrendCard(
         title = title,
         value = count.toString(),
+        secondaryText = share,
         modifier = modifier.fillMaxWidth(),
         shape = shape,
         onClick = onClick

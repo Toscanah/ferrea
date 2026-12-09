@@ -210,6 +210,7 @@ fun TrendScreen(
     statsReport?.let { report ->
         JsonExportSheet(
             title = stringResource(R.string.stats_export),
+            description = stringResource(R.string.stats_export_desc),
             report = report,
             fileName = "ferrea_stats_${LocalDate.now()}.json",
             onDismiss = { statsReport = null }

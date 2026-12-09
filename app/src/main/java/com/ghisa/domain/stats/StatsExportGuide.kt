@@ -24,7 +24,7 @@ object StatsExportGuide {
         "A session at least ${percent(EngineDefaults.LIGHTER_SESSION_DROP)}% lighter than the last normal session, within ${EngineDefaults.LIGHTER_SESSION_WINDOW_MS / TimeUnits.DAY_MS} days of it, is skipped as the reference, so a deload or a light day does not move a target.",
         "progression_mode is WEIGHT_REPS (weight and reps), REPS_ONLY (no weight; the target rises to the session's best reps plus 1 when a session reaches it and stays when it misses, up to a ceiling; after ${EngineDefaults.REBASE_AFTER_MISSED_SESSIONS} sessions in a row below it, it resets to the best of those sessions plus 1) or TIMED (a hold such as a plank: no weight and no reps, the numbers are duration_seconds; the target rises to the longest hold plus ${EngineDefaults.TIMED_STEP_SECONDS} seconds when reached and stays when missed, up to a ceiling).",
         "Warm-up sets are excluded from every number in this file.",
-        "sessions_without_progress counts consecutive recent sessions that missed the target; is_plateau means it reached plateau_threshold_sessions (see settings).",
+        "sessions_without_progress counts consecutive recent sessions that missed the target they were logged with, so changing target_reps does not turn past sessions into misses; is_plateau means it reached plateau_threshold_sessions (see settings).",
         "A personal record is a heavier weight, more reps at the heaviest weight so far, or a higher estimated 1RM (more reps for REPS_ONLY, a longer hold for TIMED). all_time_best is the latest record, and days_since_last_pr counts from the first time it was set.",
         "est_1rm_change_pct_4_weeks and est_1rm_change_pct_12_weeks are the change over the last 4 or 12 weeks along a trend line through the lift's session-best estimated 1RMs (working sets of a reliable rep range only; the line is the median slope over every pair of sessions, so one odd session cannot move it). They are null when the window holds fewer than ${EngineDefaults.TREND_MIN_SESSIONS} sessions or they span less than ${EngineDefaults.TREND_MIN_SPAN_DAYS} days. weekly_tonnage_last_12_weeks covers 12 Monday-based weeks, the last one partial. working_sets_per_week_by_muscle_group averages the last 4 weeks. Nothing before first_training_date is known, and the history may be partial (imported or backfilled).",
     )
@@ -50,7 +50,7 @@ object StatsExportGuide {
         "current_target" to "What Ferrea shows the user to aim for next: {weight, reps}, or {duration_seconds} for TIMED. Null when there is no target yet.",
         "last_session" to "The latest session of the exercise and its top set, as defined above.",
         "est_1rm_now" to "Estimated one-rep max of the latest session, using settings.one_rep_max_formula. Null for REPS_ONLY and TIMED.",
-        "sessions_without_progress" to "Consecutive recent sessions that missed the target.",
+        "sessions_without_progress" to "Consecutive recent sessions that missed the target of their time.",
         "is_plateau" to "True when sessions_without_progress reached settings.plateau_threshold_sessions.",
         "days_since_last_pr" to "Days from the date the latest record was first set to the date of this export.",
         "all_time_best" to "The latest personal record and the date it was first set.",

@@ -36,6 +36,7 @@ import com.ghisa.feature.trend.general.components.StrengthPendingCard
 import com.ghisa.core.ui.components.EmptyStatePlaceholder
 import com.ghisa.core.ui.utils.rememberCurrentDay
 import com.ghisa.domain.stats.isListedInProgress
+import com.ghisa.domain.stats.targetShares
 import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Arrangement
@@ -199,6 +200,9 @@ fun GeneralDashboard(
         }
 
         item {
+            val newCount = categoryCounts[ProgressionCategory.READY_TO_OVERLOAD] ?: 0
+            val sameCount = categoryCounts[ProgressionCategory.BUILD_VOLUME] ?: 0
+            val shares = targetShares(newCount, sameCount)
             Row(
                 horizontalArrangement = Arrangement.spacedBy(AppSpacing.RowGap),
                 modifier = Modifier
@@ -206,7 +210,8 @@ fun GeneralDashboard(
                     .height(IntrinsicSize.Max)
             ) {
                 ActiveOverloads(
-                    count = categoryCounts[ProgressionCategory.READY_TO_OVERLOAD] ?: 0,
+                    count = newCount,
+                    share = shares?.let { stringResource(R.string.stats_target_share, it.newPercent, it.total) },
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight(),
@@ -218,7 +223,8 @@ fun GeneralDashboard(
                 )
 
                 NeedVolume(
-                    count = categoryCounts[ProgressionCategory.BUILD_VOLUME] ?: 0,
+                    count = sameCount,
+                    share = shares?.let { stringResource(R.string.stats_target_share, it.samePercent, it.total) },
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight(),

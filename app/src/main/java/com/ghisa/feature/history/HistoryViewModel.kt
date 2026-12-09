@@ -20,6 +20,7 @@ import com.ghisa.domain.model.progression.ProgressionCategory
 import com.ghisa.domain.model.progression.ProgressionState
 import com.ghisa.domain.model.progression.ProgressionSuggestion
 import com.ghisa.domain.progression.WorkoutEngine
+import com.ghisa.domain.progression.targetRepsWhenLogged
 import com.ghisa.domain.repository.ExerciseRepository
 import com.ghisa.domain.repository.SetRepository
 import com.ghisa.domain.units.fromKg
@@ -178,9 +179,10 @@ class HistoryViewModel @Inject constructor(
         val unit = settings.value.unitSystem
         val convertedSets = rawSets.map { it.copy(weight = unit.fromKg(it.weight)) }
 
+        // History only looks back, so each day is judged with the target it was logged with.
         return WorkoutEngine.calculateProgressionOfExercise(
             convertedSets,
-            exercise.preferredTargetReps,
+            rawSets.targetRepsWhenLogged(exercise.preferredTargetReps),
             exercise.stepScaleFor(unit),
             relativeTime,
             settings = settings.value,

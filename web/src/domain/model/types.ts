@@ -29,6 +29,8 @@ export interface EngineSet {
   timestamp: number
   weight: number
   reps: number
+  /** The rep target when the set was logged; missing means unknown. */
+  targetRepsAtLog?: number | null
 }
 
 export interface ExerciseSet extends EngineSet {
@@ -36,7 +38,6 @@ export interface ExerciseSet extends EngineSet {
   exerciseId: string
   note: string
   isWarmup: boolean
-  targetRepsAtLog?: number | null
   stepKgAtLog?: number | null
   stepLbAtLog?: number | null
   plannedSetsAtLog?: number | null

@@ -291,6 +291,7 @@
     <string name="history_targets_cleared">Targets cleared</string>
     <string name="history_same_target">Same target</string>
     <string name="history_export_title">Export workout session</string>
+    <string name="history_export_desc">All sets logged on %1$s, with each exercise\'s target, result and next weight. Weights are in %2$s.</string>
     <string name="history_today_overview">TODAY\'S OVERVIEW</string>
     <string name="history_session_overview">SESSION OVERVIEW</string>
     <string name="history_session_number">SESSION %1$d</string>
@@ -463,6 +464,7 @@
 
     <!-- Stats -->
     <string name="stats_export">Export stats</string>
+    <string name="stats_export_desc">Summarises your training: targets and records for each exercise, weekly volume and consistency. Individual sets stay in your backup.</string>
     <string name="stats_overview">Overview</string>
     <string name="stats_by_exercise">By exercise</string>
     <string name="stats_empty_title">No stats yet</string>
@@ -474,6 +476,7 @@
     <string name="stats_consistency">Consistency</string>
     <string name="stats_new_targets">New targets</string>
     <string name="stats_same_target">Same target</string>
+    <string name="stats_target_share">%1$d%% of %2$d</string>
     <string name="stats_tonnage">Lifetime tonnage</string>
     <string name="stats_ready_intro">Ready for a new target.</string>
     <string name="stats_more_reps_intro">More reps needed before the next target.</string>
