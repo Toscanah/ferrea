@@ -58,7 +58,9 @@ function countHeldDrop(
   if (!newestTop || !previousTop) return 0
   const isLower = newestTop.weight < f(previousTop.weight - EngineDefaults.WEIGHT_EPSILON)
   const gap = Math.min(...newest.map((s) => s.timestamp)) - Math.max(...previous.map((s) => s.timestamp))
-  return isLower && newestTop.reps < targetReps && gap <= EngineDefaults.LIGHTER_SESSION_WINDOW_MS ? 1 : 0
+  // Missed the target it was logged with, not necessarily today's.
+  const targetThen = newest[0]?.targetRepsAtLog ?? targetReps
+  return isLower && newestTop.reps < targetThen && gap <= EngineDefaults.LIGHTER_SESSION_WINDOW_MS ? 1 : 0
 }
 
 const sameWeight =(a: number, b: number): boolean => Math.abs(f(a - b)) <= EngineDefaults.WEIGHT_EPSILON
@@ -115,6 +117,8 @@ export function calculateProgression(
 ): ProgressionState {
   const formula = FIXED_SETTINGS.formula
   const floor = workingFloor(targetReps)
+  // The floor of a past session: judged with the target it was logged with (a session is newest first).
+  const floorOf = (session: EngineSet[]): number => workingFloor(session[0]?.targetRepsAtLog ?? targetReps)
 
   // 1. Group sets into sessions (newest first).
   const sortedSets = [...sets].sort((a, b) => b.timestamp - a.timestamp)
@@ -127,7 +131,7 @@ export function calculateProgression(
   const completed = isSessionActive ? sessions.slice(1) : sessions
 
   const topSetOf = (session: EngineSet[]): EngineSet | undefined => {
-    const working = session.filter((s) => s.reps >= floor)
+    const working = session.filter((s) => s.reps >= floorOf(session))
     return maxWith(working.length > 0 ? working : session, byWeightThenReps)
   }
 
@@ -138,7 +142,7 @@ export function calculateProgression(
   const usable = [...completed]
     .reverse()
     .filter((session) => {
-      const working = session.filter((s) => s.reps >= floor)
+      const working = session.filter((s) => s.reps >= floorOf(session))
       if (working.length > 0) {
         lastWorkingWeight = Math.max(...working.map((s) => s.weight))
         return true

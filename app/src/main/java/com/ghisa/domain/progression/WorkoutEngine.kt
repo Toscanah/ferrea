@@ -23,7 +23,6 @@ object WorkoutEngine {
         relativeTime: Long
     ): ExerciseSet? {
         val windowStartMillis = relativeTime - (EngineDefaults.RECENT_WINDOW_DAYS * TimeUnits.DAY_MS)
-        val validReps = maxOf(targetReps / 2, qualityFloor)
 
         val heaviestWeightSelector = Comparator<ExerciseSet> { a, b ->
             val wCmp = a.weight.compareTo(b.weight)
@@ -32,7 +31,10 @@ object WorkoutEngine {
 
         return sessions.take(recentMemory)
             .flatten()
-            .filter { it.timestamp >= windowStartMillis && it.reps >= validReps }
+            // Each set against the target it was logged with, so raising the target does not drop old working sets.
+            .filter {
+                it.timestamp >= windowStartMillis && it.reps >= maxOf((it.targetRepsAtLog ?: targetReps) / 2, qualityFloor)
+            }
             .maxWithOrNull(heaviestWeightSelector)
     }
 
@@ -40,11 +42,14 @@ object WorkoutEngine {
      * Stands in when nothing is recent: the top set of the last session that had a working set, or of the
      * last session at all.
      */
-    private fun findEarlierBest(sessions: List<List<ExerciseSet>>, workingSetReps: Int): ExerciseSet? {
-        val session = sessions.firstOrNull { own -> own.any { it.reps >= workingSetReps } }
+    private fun findEarlierBest(
+        sessions: List<List<ExerciseSet>>,
+        floorOf: (List<ExerciseSet>) -> Int
+    ): ExerciseSet? {
+        val session = sessions.firstOrNull { own -> own.any { it.reps >= floorOf(own) } }
             ?: sessions.firstOrNull()
             ?: return null
-        return session.filter { it.reps >= workingSetReps }
+        return session.filter { it.reps >= floorOf(session) }
             .ifEmpty { session }
             .maxWithOrNull(compareBy<ExerciseSet>({ it.weight }, { it.reps }))
     }
@@ -98,18 +103,22 @@ object WorkoutEngine {
         val todaySets = if (isSessionActive) sessions.getOrNull(0) ?: emptyList() else emptyList()
         val completedSessions = if (isSessionActive) sessions.drop(1) else sessions
 
+        // The reps a set needs to be a working set, for a past session: judged with the target it was logged
+        // with, so raising the target later does not turn old working sets into low-rep ones. What to lift next
+        // is still decided against the current target.
+        fun floorOf(session: List<ExerciseSet>) = maxOf(session.targetRepsWhenLogged(targetReps) / 2, qualityFloor)
+
         fun topSetOf(session: List<ExerciseSet>): ExerciseSet? = session
-            .filter { it.reps >= (targetReps / 2).coerceAtLeast(qualityFloor) }
+            .filter { it.reps >= floorOf(session) }
             .ifEmpty { session }
             .maxWithOrNull(bestSetSelector)
 
-        val workingSetFloor = (targetReps / 2).coerceAtLeast(qualityFloor)
         // A session with no working set whose heaviest set is above the last session that had one (a max
         // test of heavy singles) says nothing about the working weight, so it is not used as the reference.
         // A bad day at or below that weight still counts: it keeps the target where it is.
         var lastWorkingWeight: Float? = null
         val usableSessions = completedSessions.asReversed().filter { session ->
-            val working = session.filter { it.reps >= workingSetFloor }
+            val working = session.filter { it.reps >= floorOf(session) }
             if (working.isNotEmpty()) {
                 lastWorkingWeight = working.maxOf { it.weight }
                 true
@@ -226,7 +235,6 @@ object WorkoutEngine {
 
         // 6. Historical Data
         // The same floor progression uses: a heavy single is real, but it is not a working set.
-        val workingSetReps = maxOf(targetReps / 2, qualityFloor)
         // Only the latest graphDepth sessions are kept, so only those are built (newest first, then reversed).
         val sessionTrends = sessions.filter { it.isNotEmpty() }.take(settings.graphDepth).map { session ->
             val max1RMSet = session.maxByOrNull {
@@ -237,6 +245,7 @@ object WorkoutEngine {
             } ?: 0f
             // Max weight follows working sets, so a 90 x 1 does not turn a following 80 x 8 into a drop.
             // The 1RM line keeps every set; the single stays visible there and in the records.
+            val workingSetReps = floorOf(session)
             val workingSets = session.filter { it.reps >= workingSetReps }
             // Heaviest weight, ties by reps, like the top set everywhere else: 80 x 8 and 80 x 6 read as 80 x 8.
             val heaviestFirst = compareBy<ExerciseSet>({ it.weight }, { it.reps })
@@ -283,7 +292,7 @@ object WorkoutEngine {
             qualityFloor = EngineDefaults.QUALITY_FLOOR,
             relativeTime = relativeTime
         )
-        val earlierBestSet = if (recentBestSet != null) null else findEarlierBest(sessions, workingSetReps)
+        val earlierBestSet = if (recentBestSet != null) null else findEarlierBest(sessions, ::floorOf)
         val shownBestSet = recentBestSet ?: earlierBestSet
 
         val matrix = TargetMatrixCalculator.calculateMatrix(
@@ -438,7 +447,9 @@ object WorkoutEngine {
         val previousTop = topSetOf(previous) ?: return 0
         val isLower = newestTop.weight < previousTop.weight - EngineDefaults.WEIGHT_EPSILON
         val gap = newest.minOf { it.timestamp } - previous.maxOf { it.timestamp }
-        return if (isLower && newestTop.reps < targetReps && gap <= EngineDefaults.LIGHTER_SESSION_WINDOW_MS) 1 else 0
+        // Missed the target it was logged with, not necessarily today's.
+        val missed = newestTop.reps < newest.targetRepsWhenLogged(targetReps)
+        return if (isLower && missed && gap <= EngineDefaults.LIGHTER_SESSION_WINDOW_MS) 1 else 0
     }
 
     private fun sameWeight(a: Float, b: Float): Boolean = abs(a - b) <= EngineDefaults.WEIGHT_EPSILON

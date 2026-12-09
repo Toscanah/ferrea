@@ -17,6 +17,7 @@ import com.ghisa.domain.progression.TrendEngine
 import com.ghisa.domain.progression.WorkoutEngine
 import com.ghisa.domain.progression.WorkoutMathEngine
 import com.ghisa.domain.progression.groupIntoSessions
+import com.ghisa.domain.progression.targetRepsWhenLogged
 import com.ghisa.domain.units.UnitSystem
 import com.ghisa.domain.units.fromKg
 import java.time.DayOfWeek
@@ -208,7 +209,7 @@ object StatsSummaryBuilder {
         val counted = countWorkingSessions(exSets, exercise.preferredTargetReps, isRepsOnly).sessions
         val lastSession = sessions.first()
         // The session's top set is the heaviest working set, as in the engine: a heavy single is not one.
-        val workingSetReps = maxOf(exercise.preferredTargetReps / 2, EngineDefaults.QUALITY_FLOOR)
+        val workingSetReps = maxOf(lastSession.targetRepsWhenLogged(exercise.preferredTargetReps) / 2, EngineDefaults.QUALITY_FLOOR)
         val topCandidates = if (isRepsOnly) lastSession else lastSession.filter { it.reps >= workingSetReps }.ifEmpty { lastSession }
         val lastTop = topCandidates.maxWith(bestOrder)
         // The latest record, dated the first time it was set, so it always matches pr_history.

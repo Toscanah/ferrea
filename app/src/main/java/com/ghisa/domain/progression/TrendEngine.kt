@@ -122,11 +122,12 @@ object TrendEngine {
 
     /**
      * Whether a set can say something about strength: it has a weight and its reps run from a working
-     * set of the exercise (half of [targetReps], at least [EngineDefaults.TREND_MIN_REPS]) up to
-     * [EngineDefaults.TREND_MAX_REPS], or up to the floor itself when that is higher.
+     * set of the exercise (half of its target, at least [EngineDefaults.TREND_MIN_REPS]) up to
+     * [EngineDefaults.TREND_MAX_REPS], or up to the floor itself when that is higher. The target is the one the
+     * set was logged with; [targetReps] (today's) stands in for a set that did not record one.
      */
     fun isUsable(set: ExerciseSet, targetReps: Int?): Boolean {
-        val floor = maxOf((targetReps ?: 0) / 2, EngineDefaults.TREND_MIN_REPS)
+        val floor = maxOf((set.targetRepsAtLog ?: targetReps ?: 0) / 2, EngineDefaults.TREND_MIN_REPS)
         return set.weight > 0f && set.reps in floor..maxOf(floor, EngineDefaults.TREND_MAX_REPS)
     }
 

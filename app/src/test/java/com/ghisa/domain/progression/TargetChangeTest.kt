@@ -88,4 +88,56 @@ class TargetChangeTest {
 
         assertEquals(ProgressionCategory.GOAL_REACHED, state.sessionTrends.last().category)
     }
+
+    @Test
+    fun aSetThatWasAWorkingSetIsNotALowRepDiamondAfterRaisingTheTarget() {
+        // 12kg x 6 was a working set at target 12 (floor 6); at target 14 the floor is 7.
+        val state = calculate(listOf(set(12f, 6, 20, 12), set(10f, 8, 20, 12)), target = 14)
+
+        val trend = state.sessionTrends.single()
+        assertEquals(false, trend.max1RMLowRep)
+        assertEquals(false, trend.maxWeightLowRep)
+        assertEquals(12f, trend.maxWeightValue, 0.001f)
+    }
+
+    @Test
+    fun aSetBelowTheFloorItWasLoggedWithStillIsALowRepDiamond() {
+        val state = calculate(listOf(set(12f, 6, 20, 14), set(10f, 6, 20, 14)), target = 12)
+
+        assertEquals(true, state.sessionTrends.single().max1RMLowRep)
+    }
+
+    @Test
+    fun aHeavierSessionThatWasWorkingAtItsTargetIsNotSkippedAsAMaxTest() {
+        // 14 x 6 was a working set at target 12. After raising it to 14 it must stay the reference, not be
+        // taken for a day of heavy singles and skipped.
+        val state = calculate(listOf(set(10f, 8, 30, 12), set(14f, 6, 20, 12)), target = 14)
+
+        assertEquals(14f, state.nextWeight, 0.001f)
+    }
+
+    @Test
+    fun aLowerSessionThatClearedItsOwnTargetIsNotHeld() {
+        // 45 x 9 cleared its own target of 8. Judged by today's 12 it would look like one bad day and be held.
+        val state = calculate(listOf(set(50f, 12, 16, 8), set(45f, 9, 9, 8)), target = 12)
+
+        assertEquals(45f, state.nextWeight, 0.001f)
+    }
+
+    @Test
+    fun bestRecentKeepsAWorkingSetOfItsOwnTarget() {
+        val state = calculate(listOf(set(12f, 6, 20, 12)), target = 14)
+
+        assertEquals(12f, state.bestWeight, 0.001f)
+    }
+
+    @Test
+    fun theTrendUsesTheTargetASetWasLoggedWith() {
+        val loggedAt12 = set(12f, 6, 20, 12)
+        val noSnapshot = set(12f, 6, 20, null)
+
+        // Today's target is 14, so the floor is 7: only the set that remembers its own 12 still counts.
+        assertEquals(true, TrendEngine.isUsable(loggedAt12, 14))
+        assertEquals(false, TrendEngine.isUsable(noSnapshot, 14))
+    }
 }
