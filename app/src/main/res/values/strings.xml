@@ -528,14 +528,18 @@
     <string name="strength_not_enough_body">The curve needs %1$d weeks and %2$d lifts.</string>
     <string name="strength_lifts">Lifts</string>
     <string name="strength_how">How it is estimated</string>
-    <string name="strength_rows_help">Each row goes from your best set in the first %1$d weeks to your best in the latest %1$d. The current week joins when it ends.</string>
+    <string name="strength_rows_help">Each row goes from your best set in the lift\'s first %1$d weeks to your best in the latest %1$d. The current week joins when it ends.</string>
     <string name="strength_since">%1$s since %2$s</string>
     <string name="strength_same_weight">For the same reps, the weight is about the same as then.</string>
     <string name="strength_example">For the same reps, %1$s then is about %2$s now.</string>
     <string name="strength_from_to">from %1$s to %2$s</string>
     <string name="strength_method_sessions">Each session counts as its best set, as an estimated 1RM. Each lift is compared only with itself, and unusual sessions count less.</string>
-    <string name="strength_method_points">One point for each finished week since your first sets. After a change of nearly every exercise, the line starts again from there.</string>
+    <string name="strength_method_points">One point for each finished week since your first sets.</string>
+    <string name="strength_method_start">In All, the first %1$d weeks together are the starting point.</string>
     <string name="strength_method_range">A shorter range is the same line, counted from its first week.</string>
+    <string name="strength_no_row_title">Lifts without a row</string>
+    <string name="strength_rows_vs_headline">Each lift is compared with its own start, so the rows and the headline are related but not the same number.</string>
+    <string name="strength_no_row_neither">Too new to compare, or not logged in the latest weeks</string>
     <string name="strength_method_pause">No sets were logged between %1$s and %2$s.</string>
 
     <!-- By exercise -->
@@ -563,8 +567,9 @@
     <string name="exstats_from">From %1$s</string>
     <string name="exstats_est_1rm">Est. 1RM</string>
     <string name="exstats_days_since_pr">Days since last PR</string>
+    <string name="exstats_days_since_pr_first">Counts from your second session.</string>
     <string name="exstats_sessions">Sessions</string>
-    <string name="exstats_since">Since %1$s</string>
+    <string name="exstats_since_sets">Since %1$s · %2$s</string>
 
     <!-- Progression graph -->
     <string name="metric_1rm">1RM</string>
@@ -652,16 +657,20 @@
         <item quantity="other">%d sets deleted</item>
     </plurals>
     <plurals name="lifts_up">
-        <item quantity="one">%1$d of %2$d is up since %3$s.</item>
-        <item quantity="other">%1$d of %2$d are up since %3$s.</item>
+        <item quantity="one">%1$d of %2$d is up.</item>
+        <item quantity="other">%1$d of %2$d are up.</item>
+    </plurals>
+    <plurals name="strength_pauses_earlier">
+        <item quantity="one">And %d earlier break.</item>
+        <item quantity="other">And %d earlier breaks.</item>
     </plurals>
     <plurals name="other_lifts_none">
-        <item quantity="one">%d lift counts toward the curve. None were logged in both periods.</item>
-        <item quantity="other">%d lifts count toward the curve. None were logged in both periods.</item>
+        <item quantity="one">The one lift that counts toward the curve is too new to compare or was not logged in the latest weeks, so it has no row.</item>
+        <item quantity="other">None of the %d lifts that count toward the curve can be compared yet, so there are no rows.</item>
     </plurals>
     <plurals name="other_lifts_more">
-        <item quantity="one">%d more counts toward the curve but was not logged in both periods.</item>
-        <item quantity="other">%d more count toward the curve but were not logged in both periods.</item>
+        <item quantity="one">%d more lift counts toward the curve but has no row, because it is too new to compare or was not logged in the latest weeks.</item>
+        <item quantity="other">%d more lifts count toward the curve but have no row, because they are too new to compare or were not logged in the latest weeks.</item>
     </plurals>
     <plurals name="sessions_without_progress">
         <item quantity="one">session without progress</item>

@@ -31,7 +31,8 @@ enum class TimeFormatOption { SYSTEM, H12, H24 }
 
 object SettingsLimits {
     val plateauThreshold = 1..12
-    val matrixSpread = 0..5
+    // 0 would make Lighter and Heavier the same weight as the target, so the options would be useless.
+    val matrixSpread = 1..5
     val graphDepth = 1..100
     val suggestedLimit = 1..20
 }

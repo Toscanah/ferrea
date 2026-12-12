@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.ghisa.R
 import com.ghisa.core.datetime.LocalAppDateFormatter
@@ -15,7 +16,8 @@ import com.ghisa.domain.stats.countWorkingSessions
 import com.ghisa.feature.trend.TrendCard
 
 /**
- * How many sessions of this exercise there are, counting only those with a working set, and since when.
+ * How many sessions of this exercise there are, counting only those with a working set, since when, and the
+ * sets in them.
  * [sets] are the exercise's sets without warm-ups.
  */
 @Composable
@@ -28,7 +30,12 @@ fun SessionsCard(sets: List<ExerciseSet>, targetReps: Int, repsOnly: Boolean) {
         title = stringResource(R.string.exstats_sessions),
         value = counted.count.toString(),
         secondaryText = counted.firstStartedAt?.let {
-            stringResource(R.string.exstats_since, dateFormatter.dateShortOrLong(it, today))
+            val setCount = counted.sessions.sumOf { session -> session.size }
+            stringResource(
+                R.string.exstats_since_sets,
+                dateFormatter.dateShortOrLong(it, today),
+                pluralStringResource(R.plurals.sets, setCount, setCount)
+            )
         },
         modifier = Modifier.fillMaxWidth(),
         shape = SegmentedShapes.segmentedShape(exposedBottom = true, exposedLeft = true, exposedRight = true)

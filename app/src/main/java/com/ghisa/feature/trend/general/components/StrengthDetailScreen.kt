@@ -30,7 +30,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import com.ghisa.core.ui.components.sheets.AppModalSheet
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -78,6 +80,9 @@ import com.ghisa.domain.text.Count
 /** The weight the example under the headline starts from, in the display unit. */
 private const val EXAMPLE_KG = 50f
 private const val EXAMPLE_LB = 100f
+
+/** Breaks named under "How it is estimated"; a longer history only counts the older ones. */
+private const val MAX_LISTED_PAUSES = 2
 
 /** What the "Typical lift" percentage means, each lift's best set then and now, and how it is estimated. */
 @Composable
@@ -180,7 +185,7 @@ fun StrengthDetailScreen(
 
                     item { SectionHeader(title = stringResource(R.string.strength_how)) }
 
-                    item { Method(curve) }
+                    item { Method(curve, curve.shownRange(range)) }
                 }
                 ListScrollbar(state = listState, contentPadding = PaddingValues(bottom = padding.calculateBottomPadding()))
             }
@@ -216,42 +221,73 @@ private fun LiftRows(
             .let { if (reversed) it.asReversed() else it }
         val others = rows.count { it.change == null }
 
-        Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.RowGap)) {
-            if (compared.isNotEmpty()) {
-                val up = compared.count { shownPercent(it.change ?: 0f) > 0 }
-                val shownWeeks = curve.weeksIn(shown)
-                val weeks = curve.comparedWeeks(shown)
-                val since = LocalAppDateFormatter.current.dateShortOrLong(shownWeeks.first().timestamp, today)
-                MutedText(
-                    pluralStringResource(R.plurals.lifts_up, up, up, compared.size, since) + " " +
-                        stringResource(R.string.strength_rows_help, weeks),
-                    Modifier.padding(
-                        start = AppSpacing.Lg,
-                        end = AppSpacing.Lg,
-                        bottom = AppSpacing.Sm - AppSpacing.RowGap
+        // One card: the fact line, the rows (on the card's own color) and what is left out.
+        Surface(
+            shape = SegmentedShapes.segmentedShape(allExposed = true),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(modifier = Modifier.padding(vertical = AppSpacing.Sm)) {
+                if (compared.isNotEmpty()) {
+                    val up = compared.count { shownPercent(it.change ?: 0f) > 0 }
+                    MutedText(
+                        pluralStringResource(R.plurals.lifts_up, up, up, compared.size),
+                        Modifier.padding(horizontal = AppSpacing.Lg, vertical = AppSpacing.Sm)
                     )
-                )
 
-                compared.forEachIndexed { index, lift ->
-                    ComparedLift(
-                        lift = lift,
-                        exercise = exercisesById.getValue(lift.exerciseId),
-                        unitSystem = unitSystem,
-                        isFirst = index == 0,
-                        isLast = index == compared.lastIndex,
-                        onClick = { onExerciseClick(lift.exerciseId) }
+                    compared.forEach { lift ->
+                        ComparedLift(
+                            lift = lift,
+                            exercise = exercisesById.getValue(lift.exerciseId),
+                            unitSystem = unitSystem,
+                            onClick = { onExerciseClick(lift.exerciseId) }
+                        )
+                    }
+                }
+
+                if (others > 0) {
+                    MutedText(
+                        otherLiftsText(others, anyCompared = compared.isNotEmpty()),
+                        Modifier.padding(horizontal = AppSpacing.Lg, vertical = AppSpacing.Sm)
                     )
                 }
             }
+        }
+    }
+}
 
-            if (others > 0) {
-                MutedText(
-                    otherLiftsText(others, anyCompared = compared.isNotEmpty()),
-                    Modifier.padding(
-                        start = AppSpacing.Lg,
-                        end = AppSpacing.Lg,
-                        top = AppSpacing.Sm - AppSpacing.RowGap
-                    )
+/**
+ * The lifts that count toward the curve but have no row, each with the end of the range it lacks.
+ * Built but not reachable for now: the line under the rows is plain text again (one more level was too much).
+ */
+@Suppress("unused")
+@Composable
+private fun UncomparedLiftsSheet(
+    lifts: List<StrengthLift>,
+    exercisesById: Map<String, Exercise>,
+    unitSystem: UnitSystem,
+    onExerciseClick: (String) -> Unit,
+    onDismiss: () -> Unit
+) {
+    AppModalSheet(onDismissRequest = onDismiss, title = stringResource(R.string.strength_no_row_title)) {
+        Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.RowGap)) {
+            lifts.forEachIndexed { index, lift ->
+                ExerciseListItem(
+                    exercise = exercisesById.getValue(lift.exerciseId),
+                    unitSystem = unitSystem,
+                    onClick = { onExerciseClick(lift.exerciseId) },
+                    isFirst = index == 0,
+                    isLast = index == lifts.lastIndex,
+                    showChevron = true,
+                    supportingContent = {
+                        Text(
+                            text = stringResource(
+                                R.string.strength_no_row_neither
+                            ),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 )
             }
         }
@@ -286,8 +322,6 @@ private fun ComparedLift(
     lift: StrengthLift,
     exercise: Exercise,
     unitSystem: UnitSystem,
-    isFirst: Boolean,
-    isLast: Boolean,
     onClick: () -> Unit
 ) {
     val then = lift.then ?: return
@@ -310,8 +344,8 @@ private fun ComparedLift(
         exercise = exercise,
         unitSystem = unitSystem,
         onClick = onClick,
-        isFirst = isFirst,
-        isLast = isLast,
+        // The rows sit on the card around them.
+        containerColor = Color.Transparent,
         supportingContent = {
             ThenToNow(
                 then = written(then),
@@ -358,31 +392,44 @@ private fun ThenToNow(then: String, now: String, modifier: Modifier = Modifier) 
 }
 
 @Composable
-private fun Method(curve: StrengthCurve) {
+private fun Method(curve: StrengthCurve, range: StrengthRange) {
     val dateFormatter = LocalAppDateFormatter.current
     val today by rememberCurrentDay()
 
-    Column(
-        modifier = Modifier.padding(horizontal = AppSpacing.Lg),
-        verticalArrangement = Arrangement.spacedBy(AppSpacing.Sm)
+    Surface(
+        shape = SegmentedShapes.segmentedShape(allExposed = true),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        modifier = Modifier.fillMaxWidth()
     ) {
-        MutedText(
-            stringResource(R.string.strength_method_sessions)
-        )
-        MutedText(
-            stringResource(R.string.strength_method_points)
-        )
-        if (curve.ranges.size > 1) {
-            MutedText(stringResource(R.string.strength_method_range))
-        }
-        curve.weeks.mapNotNull { it.pauseBefore }.forEach { pause ->
-            MutedText(
-                stringResource(
-                    R.string.strength_method_pause,
-                    dateFormatter.dateShortOrLong(pause.lastSetBefore, today),
-                    dateFormatter.dateShortOrLong(pause.firstSetAfter, today)
+        Column(
+            modifier = Modifier.padding(AppSpacing.Lg),
+            verticalArrangement = Arrangement.spacedBy(AppSpacing.Sm)
+        ) {
+            MutedText(stringResource(R.string.strength_method_sessions))
+            MutedText(stringResource(R.string.strength_method_points))
+            MutedText(stringResource(R.string.strength_method_start, EngineDefaults.STRENGTH_BASELINE_WEEKS))
+            if (curve.ranges.size > 1) {
+                MutedText(stringResource(R.string.strength_method_range))
+            }
+            if (curve.comparedWeeks(range) > 0) {
+                MutedText(stringResource(R.string.strength_rows_help, curve.comparedWeeks(range)))
+                MutedText(stringResource(R.string.strength_rows_vs_headline))
+            }
+            val pauses = curve.weeks.mapNotNull { it.pauseBefore }
+            // The latest two are listed; the older ones are only counted.
+            if (pauses.size > MAX_LISTED_PAUSES) {
+                val earlier = pauses.size - MAX_LISTED_PAUSES
+                MutedText(pluralStringResource(R.plurals.strength_pauses_earlier, earlier, earlier))
+            }
+            pauses.takeLast(MAX_LISTED_PAUSES).forEach { pause ->
+                MutedText(
+                    stringResource(
+                        R.string.strength_method_pause,
+                        dateFormatter.dateShortOrLong(pause.lastSetBefore, today),
+                        dateFormatter.dateShortOrLong(pause.firstSetAfter, today)
+                    )
                 )
-            )
+            }
         }
     }
 }

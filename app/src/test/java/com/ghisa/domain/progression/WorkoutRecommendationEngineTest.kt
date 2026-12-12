@@ -88,4 +88,48 @@ class WorkoutRecommendationEngineTest {
         }
         assertEquals("b", suggest(sets, all).first())
     }
+
+    // An exercise with no history counts as one step of unknown content: the suggestions look one further.
+
+    private val gym = listOf("shrugs", "close", "wide", "pushdown", "fly", "squat", "abs").map { exercise(it) }
+
+    /** Three arm days, and more frequent leg days that would win on counts alone. */
+    private fun habit(): List<ExerciseSet> =
+        (1..3).flatMap { session(it * 7, "shrugs", "close", "pushdown", "fly") } +
+            (1..6).flatMap { session(it, "squat", "abs") }
+
+    /** The session in progress: its last set was a few minutes ago. */
+    private fun today(vararg ids: String): List<ExerciseSet> = ids.mapIndexed { i, id ->
+        ExerciseSet(id = nextId++, exerciseId = id, reps = 8, weight = 50f, note = "",
+            timestamp = now - (ids.size - i) * 10 * 60_000L)
+    }
+
+    @Test
+    fun afterANewExerciseTheOneTwoStepsOnComesFirst() {
+        val result = suggest(habit() + today("shrugs", "wide"), gym)
+
+        // The usual one for the skipped step stays second.
+        assertEquals(listOf("pushdown", "close"), result.take(2))
+    }
+
+    @Test
+    fun theKindOfTheNewExerciseDoesNotMatter() {
+        val legs = gym.map { if (it.id == "wide") it.copy(category = Category.LEGS) else it }
+
+        assertEquals("pushdown", suggest(habit() + today("shrugs", "wide"), legs).first())
+    }
+
+    @Test
+    fun theSessionGoesOnMatchingAfterTheNewExercise() {
+        val result = suggest(habit() + today("shrugs", "wide", "pushdown"), gym)
+
+        assertEquals("fly", result.first())
+    }
+
+    @Test
+    fun aNewExerciseThatOpensASessionLooksAtWhatCameSecond() {
+        val sets = (1..3).flatMap { session(it * 7, "close", "pushdown") } + today("wide")
+
+        assertEquals(listOf("pushdown", "close"), suggest(sets, gym).take(2))
+    }
 }

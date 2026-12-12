@@ -34,8 +34,9 @@ data class StrengthPause(val lastSetBefore: Long, val firstSetAfter: Long)
 
 /**
  * A lift the curve is built from. [then] and [now] are its best sets (highest estimated 1RM, weights in kg)
- * in the curve's first and latest weeks, and [change] is the difference between those two estimates. All three
- * are null when the lift was not logged in both periods. They are the plain facts beside the fitted curve.
+ * in its own first weeks and in the stretch's latest weeks, and [change] is the difference between those two
+ * estimates. All three are null when the lift is too new to compare or was not logged in the latest weeks.
+ * They are the plain facts beside the fitted curve, not a breakdown of it: each lift runs from its own start.
  */
 data class StrengthLift(
     val exerciseId: String,
@@ -81,11 +82,12 @@ data class StrengthCurve(
 
     /**
      * The weeks of [range], counted from its first one, which reads 0. This is the same line seen from a
-     * later start, not a new fit. A range that is not offered gives every week.
+     * later start, not a new fit. All of it, or a range that is not offered, opens with the starting point:
+     * see [fromStart].
      */
     fun weeksIn(range: StrengthRange): List<StrengthWeek> {
         val back = range.weeksBack
-        if (back == null || range !in ranges) return weeks
+        if (back == null || range !in ranges) return fromStart
         val inside = since(back)
         val zero = 1f + inside.first().change
         return inside.mapIndexed { index, week ->
@@ -97,6 +99,16 @@ data class StrengthCurve(
             )
         }
     }
+
+    /**
+     * Every week, with the first [EngineDefaults.STRENGTH_BASELINE_WEEKS] as one point at 0. Zero is their
+     * average, so drawn one by one the first of them sat well below it (-6% on real history) and the line
+     * began under zero. Zero at the first week alone was rejected: it counted the weeks spent finding
+     * weights as strength gained (+41% against +33%).
+     */
+    private val fromStart: List<StrengthWeek>
+        get() = listOf(weeks.first().copy(change = 0f, followsGap = false, pauseBefore = null)) +
+            weeks.drop(EngineDefaults.STRENGTH_BASELINE_WEEKS)
 
     /** The lifts of [range], each from its best set in the range's first weeks to its best in the latest. */
     fun liftsIn(range: StrengthRange): List<StrengthLift> = liftsByRange[range] ?: lifts
@@ -187,19 +199,25 @@ object StrengthCurveEngine {
             usable[exerciseId].orEmpty().filter { weekOf(it.timestamp) in span }.maxByOrNull(::oneRepMax)
 
         /**
-         * The lifts logged from [firstWeek] on, each from its best set in the first weeks of the stretch to its
-         * best in the latest. The same calendar span at both ends, so right after a break "now" holds nothing
-         * from before it.
+         * The lifts logged from [firstWeek] on, each from its best set in its own first weeks (from the week it
+         * first appears in the stretch) to its best in the stretch's latest. The same number of calendar weeks at
+         * both ends, so right after a break "now" holds nothing from before it. A lift whose first weeks would
+         * reach into the latest ones is too new to compare and has no change; neither has one that was not
+         * logged in the latest weeks. Comparing every lift with the stretch's first weeks left out the ones
+         * started a little later, such as a bench first logged on day 20.
          */
         fun liftsFrom(firstWeek: LocalDate, lastWeek: LocalDate): List<StrengthLift> {
             val edge = comparedWeeksBetween(firstWeek, lastWeek) - 1L
-            val thenWeeks = firstWeek..firstWeek.plusWeeks(edge)
             val nowWeeks = lastWeek.minusWeeks(edge)..lastWeek
             return lifts
                 .mapNotNull { (exerciseId, own) ->
-                    val sessionsInside = own.count { it.week >= firstWeek }
+                    val inside = own.filter { it.week >= firstWeek }
+                    val sessionsInside = inside.size
                     if (sessionsInside == 0) return@mapNotNull null
-                    val then = bestIn(exerciseId, thenWeeks)
+                    val ownFirst = inside.minOf { it.week }
+                    val thenWeeks = ownFirst..ownFirst.plusWeeks(edge)
+                    val separate = thenWeeks.endInclusive < nowWeeks.start
+                    val then = if (separate) bestIn(exerciseId, thenWeeks) else null
                     val now = bestIn(exerciseId, nowWeeks)
                     if (then == null || now == null) {
                         StrengthLift(exerciseId, sessionsInside)

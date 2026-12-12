@@ -20,6 +20,8 @@ import com.ghisa.core.ui.utils.rememberCurrentDay
 import com.ghisa.domain.units.UnitSystem
 import com.ghisa.domain.model.ExerciseSet
 import com.ghisa.domain.model.progression.ProgressionState
+import com.ghisa.domain.progression.EngineDefaults
+import com.ghisa.domain.progression.groupIntoSessions
 import com.ghisa.domain.progression.WorkoutMathEngine.formatWeight
 import com.ghisa.domain.progression.WorkoutMathEngine.formatEstimate
 import com.ghisa.domain.units.fromKg
@@ -45,10 +47,18 @@ fun OneRMHighlights(
     val dateFormatter = LocalAppDateFormatter.current
     val bestSessionMillis = progressionState.lastPrSet?.timestamp
 
+    // In a first session every set is a record with nothing to beat, so the count waits for the second.
+    val isFirstSession = remember(allSets, selectedExerciseId) {
+        allSets.filter { it.exerciseId == selectedExerciseId && !it.isWarmup }
+            .sortedByDescending { it.timestamp }
+            .groupIntoSessions(EngineDefaults.SESSION_THRESHOLD_MS)
+            .size == 1
+    }
+
     // Counted from the current day, which moves on at midnight.
     val today by rememberCurrentDay()
-    val daysSincePr = remember(bestSessionMillis, today) {
-        if (bestSessionMillis == null) "-"
+    val daysSincePr = remember(bestSessionMillis, today, isFirstSession) {
+        if (bestSessionMillis == null || isFirstSession) "-"
         else DateUtils.daysBetween(
             bestSessionMillis,
             today.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
@@ -57,9 +67,13 @@ fun OneRMHighlights(
     // A history without weight, or only very high reps, has nothing to estimate from.
     val hasEstimate = !isRepsOnly && progressionState.allTimeBest1RM > 0f
 
-    val formattedPrDate = remember(bestSessionMillis, dateFormatter) {
-        if (bestSessionMillis == null) ""
-        else dateFormatter.dateLong(bestSessionMillis)
+    val firstSessionNote = stringResource(R.string.exstats_days_since_pr_first)
+    val formattedPrDate = remember(bestSessionMillis, dateFormatter, isFirstSession) {
+        when {
+            bestSessionMillis == null -> ""
+            isFirstSession -> firstSessionNote
+            else -> dateFormatter.dateLong(bestSessionMillis)
+        }
     }
 
     val peakSourceText = remember(progressionState.allTimeBestSet, unitSystem) {

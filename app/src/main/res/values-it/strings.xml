@@ -527,14 +527,18 @@
     <string name="strength_not_enough_body">La curva richiede %1$d settimane e %2$d esercizi.</string>
     <string name="strength_lifts">Esercizi</string>
     <string name="strength_how">Come viene stimata</string>
-    <string name="strength_rows_help">Ogni riga va dalla tua serie migliore nelle prime %1$d settimane a quella nelle ultime %1$d. La settimana in corso entra quando finisce.</string>
+    <string name="strength_rows_help">Ogni riga va dalla tua serie migliore nelle prime %1$d settimane dell\'esercizio a quella nelle ultime %1$d. La settimana in corso entra quando finisce.</string>
     <string name="strength_since">%1$s · inizio: %2$s</string>
     <string name="strength_same_weight">A pari ripetizioni, il peso è circa lo stesso di allora.</string>
     <string name="strength_example">A pari ripetizioni, %1$s di allora oggi sono circa %2$s.</string>
     <string name="strength_from_to">da %1$s a %2$s</string>
     <string name="strength_method_sessions">Di ogni sessione conta la serie migliore, come 1RM stimato. Ogni esercizio è confrontato solo con sé stesso, e le sessioni anomale pesano meno.</string>
-    <string name="strength_method_points">Un punto per ogni settimana conclusa dalle tue prime serie. Se cambiano quasi tutti gli esercizi, la linea riparte da lì.</string>
+    <string name="strength_method_points">Un punto per ogni settimana conclusa dalle tue prime serie.</string>
+    <string name="strength_method_start">In Tutto, le prime %1$d settimane insieme sono il punto di partenza.</string>
     <string name="strength_method_range">Un intervallo più breve è la stessa linea, contata dalla sua prima settimana.</string>
+    <string name="strength_no_row_title">Esercizi senza riga</string>
+    <string name="strength_rows_vs_headline">Ogni esercizio è confrontato con il proprio inizio, quindi le righe e il numero in alto sono legati ma non coincidono.</string>
+    <string name="strength_no_row_neither">Troppo recente per il confronto, o non registrato nelle ultime settimane</string>
     <string name="strength_method_pause">Nessuna serie registrata tra %1$s e %2$s.</string>
 
     <!-- By exercise -->
@@ -562,8 +566,9 @@
     <string name="exstats_from">Da %1$s</string>
     <string name="exstats_est_1rm">1RM stimato</string>
     <string name="exstats_days_since_pr">Giorni dall\'ultimo record</string>
+    <string name="exstats_days_since_pr_first">Il conteggio parte dalla seconda sessione.</string>
     <string name="exstats_sessions">Sessioni</string>
-    <string name="exstats_since">Dal %1$s</string>
+    <string name="exstats_since_sets">Dal %1$s · %2$s</string>
 
     <!-- Progression graph -->
     <string name="metric_1rm">1RM</string>
@@ -664,19 +669,24 @@
         <item quantity="other">%d serie eliminate</item>
     </plurals>
     <plurals name="lifts_up">
-        <item quantity="one">%1$d su %2$d è salito (inizio: %3$s).</item>
-        <item quantity="many">%1$d su %2$d sono saliti (inizio: %3$s).</item>
+        <item quantity="one">%1$d su %2$d è salito.</item>
+        <item quantity="many">%1$d su %2$d sono saliti.</item>
         <item quantity="other">%1$d su %2$d sono saliti (inizio: %3$s).</item>
     </plurals>
+    <plurals name="strength_pauses_earlier">
+        <item quantity="one">E %d pausa precedente.</item>
+        <item quantity="many">E altre %d pause precedenti.</item>
+        <item quantity="other">E altre %d pause precedenti.</item>
+    </plurals>
     <plurals name="other_lifts_none">
-        <item quantity="one">%d esercizio conta per la curva. Nessuno è stato registrato in entrambi i periodi.</item>
-        <item quantity="many">%d esercizi contano per la curva. Nessuno è stato registrato in entrambi i periodi.</item>
-        <item quantity="other">%d esercizi contano per la curva. Nessuno è stato registrato in entrambi i periodi.</item>
+        <item quantity="one">L\'unico esercizio che conta per la curva è troppo recente per il confronto o non è stato registrato nelle ultime settimane, quindi non ha una riga.</item>
+        <item quantity="many">Nessuno dei %d esercizi che contano per la curva si può ancora confrontare, quindi non ci sono righe.</item>
+        <item quantity="other">Nessuno dei %d esercizi che contano per la curva è stato registrato sia nelle prime sia nelle ultime settimane, quindi non ci sono righe.</item>
     </plurals>
     <plurals name="other_lifts_more">
-        <item quantity="one">%d altro esercizio conta per la curva ma non è stato registrato in entrambi i periodi.</item>
-        <item quantity="many">Altri %d esercizi contano per la curva ma non sono stati registrati in entrambi i periodi.</item>
-        <item quantity="other">Altri %d esercizi contano per la curva ma non sono stati registrati in entrambi i periodi.</item>
+        <item quantity="one">%d altro esercizio conta per la curva ma non ha una riga, perché è troppo recente per il confronto o non è stato registrato nelle ultime settimane.</item>
+        <item quantity="many">Altri %d esercizi contano per la curva ma non hanno una riga, perché sono troppo recenti per il confronto o non sono stati registrati nelle ultime settimane.</item>
+        <item quantity="other">Altri %d esercizi contano per la curva ma non hanno una riga, perché non sono stati registrati sia nelle prime sia nelle ultime settimane.</item>
     </plurals>
     <plurals name="sessions_without_progress">
         <item quantity="one">sessione senza progressi</item>

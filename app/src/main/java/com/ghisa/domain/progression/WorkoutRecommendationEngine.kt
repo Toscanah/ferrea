@@ -35,16 +35,45 @@ object WorkoutRecommendationEngine {
     private fun recencyWeight(pastIndex: Int): Float =
         Math.pow(EngineDefaults.SUGGESTION_RECENCY_DECAY.toDouble(), pastIndex.toDouble()).toFloat()
 
+    /**
+     * What followed the exercises of this session in past ones. An exercise with no past session would match
+     * nothing and leave plain frequency, so it counts as one step of unknown content: it matches whatever was
+     * at its place, and what came after that is suggested (shrugs, a new one, then the pushdowns that followed
+     * shrugs and the usual skull crusher). Only the order is used, never the kind of exercise. Right after
+     * such a step the usual exercise for that place is offered second, in case the new one was an addition.
+     */
     private fun calculateActiveSessionSuggestions(sessions: List<List<ExerciseSet>>): List<String> {
         val currentSession = sessions.firstOrNull() ?: return emptyList()
-        val alreadyLoggedIds = currentSession.map { it.exerciseId }.toSet()
+        val loggedIds = currentSession.map { it.exerciseId }.toSet()
 
         val currentSequence = currentSession.sortedBy { it.timestamp }
             .map { it.exerciseId }
             .distinct()
 
-        val candidateScores = mutableMapOf<String, Float>()
         val pastSessions = sessions.drop(1).take(RECENT_SESSIONS_LIMIT)
+        val knownIds = pastSessions.flatten().mapTo(mutableSetOf()) { it.exerciseId }
+        // Null stands for an exercise with no past session.
+        val steps = currentSequence.map { id -> id.takeIf { it in knownIds } }
+
+        val ranked = rankFollowers(steps, pastSessions, loggedIds)
+        if (steps.lastOrNull() != null) return ranked
+
+        val before = steps.dropLast(1)
+        val usualHere = if (before.isEmpty()) {
+            calculateNewSessionSuggestions(pastSessions).firstOrNull { it !in loggedIds }
+        } else {
+            rankFollowers(before, pastSessions, loggedIds).firstOrNull()
+        } ?: return ranked
+        val others = ranked.filter { it != usualHere }
+        return others.take(1) + usualHere + others.drop(1)
+    }
+
+    private fun rankFollowers(
+        steps: List<String?>,
+        pastSessions: List<List<ExerciseSet>>,
+        excludedIds: Set<String>
+    ): List<String> {
+        val candidateScores = mutableMapOf<String, Float>()
 
         for ((pastIndex, session) in pastSessions.withIndex()) {
             val weight = recencyWeight(pastIndex)
@@ -53,9 +82,9 @@ object WorkoutRecommendationEngine {
                 .distinct()
 
             for ((index, candidateId) in pastSequence.withIndex()) {
-                if (candidateId in alreadyLoggedIds) continue
+                if (candidateId in excludedIds) continue
 
-                val matchLength = calculateMatchLength(currentSequence, pastSequence, index)
+                val matchLength = calculateMatchLength(steps, pastSequence, index)
                 val score = when (matchLength) {
                     0 -> 1f
                     1 -> 5f
@@ -72,23 +101,28 @@ object WorkoutRecommendationEngine {
             .map { it.key }
     }
 
+    /**
+     * How many of the session's exercises, newest first, precede the candidate in the same order. An unknown
+     * step fills its place without counting. A session made only of unknown steps matches a candidate at the
+     * same distance from the start.
+     */
     private fun calculateMatchLength(
-        currentSequence: List<String>,
+        steps: List<String?>,
         pastSequence: List<String>,
         candidateIndex: Int
     ): Int {
-        var matchLength = 0
-        while (matchLength < currentSequence.size && matchLength < candidateIndex) {
-            val pastPrecedingId = pastSequence[candidateIndex - 1 - matchLength]
-            val currentPrecedingId = currentSequence[currentSequence.size - 1 - matchLength]
-
-            if (pastPrecedingId == currentPrecedingId) {
-                matchLength++
-            } else {
-                break
+        var position = 0
+        var matched = 0
+        while (position < steps.size && position < candidateIndex) {
+            val step = steps[steps.size - 1 - position]
+            if (step != null) {
+                if (pastSequence[candidateIndex - 1 - position] != step) break
+                matched++
             }
+            position++
         }
-        return matchLength
+        val sameDistanceFromStart = position == steps.size && candidateIndex == steps.size
+        return if (matched == 0 && sameDistanceFromStart && steps.all { it == null }) 1 else matched
     }
 
     /**

@@ -232,8 +232,21 @@ class StrengthCurveEngineTest {
     fun aRangeThatIsNotOfferedGivesEveryWeek() {
         val curve = build(program(0..19))!!
 
-        assertEquals(curve.weeks, curve.weeksIn(StrengthRange.SIX_MONTHS))
-        assertEquals(curve.weeks, curve.weeksIn(StrengthRange.ALL))
+        assertEquals(curve.weeksIn(StrengthRange.ALL), curve.weeksIn(StrengthRange.SIX_MONTHS))
+        assertEquals(curve.weeks.last(), curve.weeksIn(StrengthRange.ALL).last())
+    }
+
+    @Test
+    fun allStartsAtZeroWithTheFirstThreeWeeksAsOnePoint() {
+        val curve = build(program(0..19) { _, week -> 100f * 1.01f.pow(week) })!!
+        val shown = curve.weeksIn(StrengthRange.ALL)
+
+        assertEquals(curve.weeks.size - 2, shown.size)
+        assertEquals(monday(0), shown.first().weekStart)
+        assertEquals(curve.weeks.first().timestamp, shown.first().timestamp)
+        assertEquals(0f, shown.first().change, 0.0001f)
+        // Everything after it is the same line, still measured against those three weeks.
+        assertEquals(curve.weeks.drop(3), shown.drop(1))
     }
 
     @Test
@@ -289,13 +302,33 @@ class StrengthCurveEngineTest {
     }
 
     @Test
-    fun aLiftMissingAtEitherEndIsCountedWithoutAComparisonAndListedLast() {
-        val sets = program(0..19) + program(10..19, lifts = listOf("late"))
+    fun aLiftTooNewToCompareIsCountedWithoutAComparisonAndListedLast() {
+        val sets = program(0..19) + program(15..19, lifts = listOf("new"))
         val lifts = build(sets)!!.lifts
 
-        assertEquals("late", lifts.last().exerciseId)
+        // Its first three weeks (15 to 17) would overlap the latest three (17 to 19).
+        assertEquals("new", lifts.last().exerciseId)
         assertNull(lifts.last().change)
         assertNull(lifts.last().then)
+    }
+
+    @Test
+    fun aLiftStartedLaterIsComparedFromItsOwnStart() {
+        val sets = program(0..19) + program(10..19, lifts = listOf("late")) { _, week -> 100f + week }
+        val late = build(sets)!!.lifts.single { it.exerciseId == "late" }
+
+        // Its own first three weeks are 10 to 12, so 112 is its best then; now is 119.
+        assertEquals(112f, late.then!!.weight, 0.001f)
+        assertEquals(119f, late.now!!.weight, 0.001f)
+        assertNotNull(late.change)
+    }
+
+    @Test
+    fun aLiftNotLoggedInTheLatestWeeksHasNoComparison() {
+        val sets = program(0..19) + program(2..12, lifts = listOf("dropped"))
+        val dropped = build(sets)!!.lifts.single { it.exerciseId == "dropped" }
+
+        assertNull(dropped.change)
     }
 
     // The lift rows follow the range, comparing its first weeks with its latest.
