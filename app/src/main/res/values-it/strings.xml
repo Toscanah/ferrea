@@ -165,6 +165,14 @@
     <string name="settings_spread_what">Decide quanti incrementi più leggeri e più pesanti compaiono attorno al peso obiettivo nella scheda dell\'esercizio.</string>
     <string name="settings_spread_why">Dopo la prima serie della sessione, la scheda mostra invece un\'opzione di back-off.</string>
     <string name="settings_spread_when">Lascia il valore predefinito, a meno che tu voglia più o meno opzioni.</string>
+    <string name="settings_back_off">Peso del back-off</string>
+    <string name="settings_back_off_desc">Imposta quanto sotto l\'ultima serie si colloca il back-off suggerito.</string>
+    <string name="settings_back_off_what">Controlla quanto è pesante il back-off suggerito dopo una serie di lavoro. Standard propone circa il 90% di ciò che la tua ultima serie implica alle ripetizioni obiettivo, Più leggero circa l\'85% e Più pesante circa il 95%, sempre arrotondato per difetto ai tuoi incrementi di peso.</string>
+    <string name="settings_back_off_why">Cambia solo il peso mostrato nella scheda dell\'esercizio. Obiettivi e progressione non cambiano.</string>
+    <string name="settings_back_off_when">Scegli Più pesante se il back-off ti sembra troppo leggero, o Più leggero se dopo la serie pesante è troppo duro. Il suggerimento è almeno due incrementi sotto l\'ultima serie, o uno con Più pesante.</string>
+    <string name="back_off_lighter">Più leggero</string>
+    <string name="back_off_standard">Standard</string>
+    <string name="back_off_heavier">Più pesante</string>
     <string name="settings_graph_depth">Profondità dei grafici</string>
     <string name="settings_graph_depth_desc">Quanto storico compare in Statistiche.</string>
     <string name="settings_suggested_limit">Limite di esercizi suggeriti</string>
@@ -671,7 +679,7 @@
     <plurals name="lifts_up">
         <item quantity="one">%1$d su %2$d è salito.</item>
         <item quantity="many">%1$d su %2$d sono saliti.</item>
-        <item quantity="other">%1$d su %2$d sono saliti (inizio: %3$s).</item>
+        <item quantity="other">%1$d su %2$d sono saliti.</item>
     </plurals>
     <plurals name="strength_pauses_earlier">
         <item quantity="one">E %d pausa precedente.</item>
@@ -681,12 +689,12 @@
     <plurals name="other_lifts_none">
         <item quantity="one">L\'unico esercizio che conta per la curva è troppo recente per il confronto o non è stato registrato nelle ultime settimane, quindi non ha una riga.</item>
         <item quantity="many">Nessuno dei %d esercizi che contano per la curva si può ancora confrontare, quindi non ci sono righe.</item>
-        <item quantity="other">Nessuno dei %d esercizi che contano per la curva è stato registrato sia nelle prime sia nelle ultime settimane, quindi non ci sono righe.</item>
+        <item quantity="other">Nessuno dei %d esercizi che contano per la curva si può ancora confrontare, quindi non ci sono righe.</item>
     </plurals>
     <plurals name="other_lifts_more">
         <item quantity="one">%d altro esercizio conta per la curva ma non ha una riga, perché è troppo recente per il confronto o non è stato registrato nelle ultime settimane.</item>
         <item quantity="many">Altri %d esercizi contano per la curva ma non hanno una riga, perché sono troppo recenti per il confronto o non sono stati registrati nelle ultime settimane.</item>
-        <item quantity="other">Altri %d esercizi contano per la curva ma non hanno una riga, perché non sono stati registrati sia nelle prime sia nelle ultime settimane.</item>
+        <item quantity="other">Altri %d esercizi contano per la curva ma non hanno una riga, perché sono troppo recenti per il confronto o non sono stati registrati nelle ultime settimane.</item>
     </plurals>
     <plurals name="sessions_without_progress">
         <item quantity="one">sessione senza progressi</item>

@@ -110,7 +110,12 @@ fun SettingExplainedRow(
             description = description,
             trailingContent = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(value, style = MaterialTheme.typography.labelLarge)
+                    // Same color as the menu rows' value button, so both kinds of row read alike.
+                    Text(
+                        value,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary
+                    )
                     Icon(Icons.Default.ChevronRight, contentDescription = stringResource(R.string.settings_open_row, title))
                 }
             }

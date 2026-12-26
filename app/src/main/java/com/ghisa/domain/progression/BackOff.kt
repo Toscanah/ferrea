@@ -7,8 +7,8 @@ import com.ghisa.domain.model.progression.TargetOption
  * The lighter set suggested after a working set. Display only; it never changes progression.
  *
  * It is based on effort, not on weight alone: the weight the last set implies at the target reps
- * (through the 1RM formula), times [EngineDefaults.BACK_OFF_FRACTION], rounded DOWN to the step
- * ladder, and never less than [EngineDefaults.BACK_OFF_MIN_STEPS] steps below the last set.
+ * (through the 1RM formula), times the [BackOffLevel] fraction (90% by default), rounded DOWN to the
+ * step ladder, and never less than [BackOffLevel.minSteps] steps below the last set (two, one for Heavier).
  * So 65kg × 7 at a 10-rep target suggests 52.5kg (2.5kg steps), and a hard 75kg set never
  * suggests 70kg with 5kg steps. Repeating it keeps stepping down, like a drop set.
  */
@@ -18,7 +18,8 @@ object BackOff {
         topReps: Int,
         stepScale: StepScale,
         targetReps: Int,
-        formula: OneRepMaxFormula = OneRepMaxFormula.EPLEY
+        formula: OneRepMaxFormula = OneRepMaxFormula.EPLEY,
+        level: BackOffLevel = BackOffLevel.STANDARD
     ): TargetOption? {
         if (topWeight <= 0f) return null
 
@@ -33,9 +34,9 @@ object BackOff {
         }
         if (ladder.isEmpty()) return null
 
-        val ideal = equivalentWeight(topWeight, topReps, targetReps, formula) * EngineDefaults.BACK_OFF_FRACTION
+        val ideal = equivalentWeight(topWeight, topReps, targetReps, formula) * level.fraction
         // Skip the first steps down; with only one step available, use it.
-        val allowed = ladder.drop(EngineDefaults.BACK_OFF_MIN_STEPS - 1).ifEmpty { ladder }
+        val allowed = ladder.drop(level.minSteps - 1).ifEmpty { ladder }
         val weight = allowed.firstOrNull { it <= ideal + EngineDefaults.WEIGHT_EPSILON } ?: allowed.last()
 
         return TargetOption(weight, targetReps)

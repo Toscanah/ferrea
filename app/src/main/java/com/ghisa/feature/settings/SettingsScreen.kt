@@ -117,6 +117,7 @@ fun SettingsScreen(
                                             formulaModel = defaults.formulaModel,
                                             plateauThreshold = defaults.plateauThreshold,
                                             matrixSpread = defaults.matrixSpread,
+                                            backOffLevel = defaults.backOffLevel,
                                             graphDepth = defaults.graphDepth,
                                             suggestedLimit = defaults.suggestedLimit
                                         )

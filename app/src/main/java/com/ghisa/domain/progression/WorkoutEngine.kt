@@ -329,7 +329,8 @@ object WorkoutEngine {
                 topReps = recentLoggedSet.reps,
                 stepScale = stepScale,
                 targetReps = targetReps,
-                formula = settings.formulaModel
+                formula = settings.formulaModel,
+                level = settings.backOffLevel
             )
         } else {
             null

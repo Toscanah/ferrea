@@ -10,10 +10,10 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.FilterList
@@ -99,13 +99,13 @@ fun StrengthDetailScreen(
     LaunchedEffect(currentDay) { viewModel.refreshToday(currentDay) }
 
     val exercisesById = remember(exercises) { exercises.associateBy { it.id } }
-    val listState = rememberLazyListState()
+    val scrollState = rememberScrollState()
     var smallestFirst by rememberSaveable { mutableStateOf(false) }
 
     FullscreenScaffold(
         title = stringResource(R.string.stats_typical_lift),
         onBack = onBackClick,
-        scrollState = listState,
+        scrollState = scrollState,
         modifier = Modifier.fillMaxSize(),
         // The same sort control as the other lists opened from Stats.
         actions = {
@@ -128,33 +128,31 @@ fun StrengthDetailScreen(
                 bottom = ScreenPadding.ListBottom + bottomInset
             )
             Box(modifier = Modifier.fillMaxSize()) {
-                LazyColumn(
-                    state = listState,
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = padding,
+                // Not a LazyColumn: the lifts are one block, so nothing would be skipped, and with every
+                // height known the scrollbar is exact.
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(scrollState)
+                        .padding(padding),
                     verticalArrangement = Arrangement.spacedBy(AppSpacing.RowGap)
                 ) {
                     if (curve == null) {
-                        item {
-                            EmptyStatePlaceholder(
-                                title = stringResource(R.string.strength_not_enough_title),
-                                subtitle = stringResource(
-                                    R.string.strength_not_enough_body,
-                                    EngineDefaults.STRENGTH_MIN_WEEKS,
-                                    EngineDefaults.TREND_MIN_LIFTS
-                                ),
-                                icon = Icons.Outlined.Analytics,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = ScreenPadding.PlaceholderVertical)
-                            )
-                        }
-                        return@LazyColumn
-                    }
+                        EmptyStatePlaceholder(
+                            title = stringResource(R.string.strength_not_enough_title),
+                            subtitle = stringResource(
+                                R.string.strength_not_enough_body,
+                                EngineDefaults.STRENGTH_MIN_WEEKS,
+                                EngineDefaults.TREND_MIN_LIFTS
+                            ),
+                            icon = Icons.Outlined.Analytics,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = ScreenPadding.PlaceholderVertical)
+                        )
+                    } else {
+                        Intro(curve.weeksIn(range), settings.unitSystem)
 
-                    item { Intro(curve.weeksIn(range), settings.unitSystem) }
-
-                    item {
                         Surface(
                             shape = SegmentedShapes.segmentedShape(allExposed = true),
                             color = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -166,13 +164,11 @@ fun StrengthDetailScreen(
                                 StrengthChartWithRanges(curve, range, viewModel::setStrengthRange)
                             }
                         }
-                    }
 
-                    // The rows follow the range picked above.
-                    item { SectionHeader(title = stringResource(R.string.strength_lifts)) }
+                        // The rows follow the range picked above.
+                        SectionHeader(title = stringResource(R.string.strength_lifts))
 
-                    // One block, so a new range or order can fade in as a whole.
-                    item {
+                        // One block, so a new range or order can fade in as a whole.
                         LiftRows(
                             curve = curve,
                             range = curve.shownRange(range),
@@ -181,13 +177,13 @@ fun StrengthDetailScreen(
                             unitSystem = settings.unitSystem,
                             onExerciseClick = onExerciseClick
                         )
+
+                        SectionHeader(title = stringResource(R.string.strength_how))
+
+                        Method(curve, curve.shownRange(range))
                     }
-
-                    item { SectionHeader(title = stringResource(R.string.strength_how)) }
-
-                    item { Method(curve, curve.shownRange(range)) }
                 }
-                ListScrollbar(state = listState, contentPadding = PaddingValues(bottom = padding.calculateBottomPadding()))
+                ListScrollbar(state = scrollState, contentPadding = PaddingValues(bottom = padding.calculateBottomPadding()))
             }
         }
     }

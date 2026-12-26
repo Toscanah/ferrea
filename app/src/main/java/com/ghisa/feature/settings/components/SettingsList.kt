@@ -88,7 +88,8 @@ fun SettingsList(
                         )
                     }
                     is Setting.ChoiceSetting<*> -> {
-                        if (setting.id == SettingId.ONE_RM_FORMULA) {
+                        // A choice with an explanation opens its sheet (where the text is); a plain one is a menu.
+                        if (setting.explanationBlocks.isNotEmpty()) {
                             @Suppress("UNCHECKED_CAST")
                             SettingExplainedRow(
                                 title = title,

@@ -1,5 +1,6 @@
 package com.ghisa.data.local.datastore
 
+import com.ghisa.domain.progression.BackOffLevel
 import com.ghisa.domain.progression.OneRepMaxFormula
 import com.ghisa.domain.units.UnitSystem
 import android.content.Context
@@ -52,6 +53,7 @@ data class AppSettings(
     val graphDepth: Int = 10,
     val suggestedLimit: Int = 4,
     val formulaModel: OneRepMaxFormula = OneRepMaxFormula.EPLEY,
+    val backOffLevel: BackOffLevel = BackOffLevel.STANDARD,
     val activeSessionNotification: Boolean = true
 )
 
@@ -82,6 +84,7 @@ class SettingsStore @Inject constructor(
         val GRAPH_DEPTH = intPreferencesKey("graph_depth")
         val SUGGESTED_LIMIT = intPreferencesKey("suggested_limit")
         val FORMULA_MODEL = stringPreferencesKey("formula_model")
+        val BACK_OFF_LEVEL = stringPreferencesKey("back_off_level")
         val ACTIVE_SESSION_NOTIFICATION = booleanPreferencesKey("active_session_notification")
     }
 
@@ -116,6 +119,7 @@ class SettingsStore @Inject constructor(
             graphDepth = (this[Keys.GRAPH_DEPTH] ?: DefaultSettings.graphDepth).coerceIn(SettingsLimits.graphDepth),
             suggestedLimit = (this[Keys.SUGGESTED_LIMIT] ?: DefaultSettings.suggestedLimit).coerceIn(SettingsLimits.suggestedLimit),
             formulaModel = OneRepMaxFormula.fromString(this[Keys.FORMULA_MODEL]),
+            backOffLevel = BackOffLevel.fromString(this[Keys.BACK_OFF_LEVEL]),
             activeSessionNotification = this[Keys.ACTIVE_SESSION_NOTIFICATION] ?: true
         ).constrained()
     }
@@ -141,6 +145,7 @@ class SettingsStore @Inject constructor(
             prefs[Keys.GRAPH_DEPTH] = updated.graphDepth
             prefs[Keys.SUGGESTED_LIMIT] = updated.suggestedLimit
             prefs[Keys.FORMULA_MODEL] = updated.formulaModel.name
+            prefs[Keys.BACK_OFF_LEVEL] = updated.backOffLevel.name
             prefs[Keys.ACTIVE_SESSION_NOTIFICATION] = updated.activeSessionNotification
         }
     }

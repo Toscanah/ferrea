@@ -24,7 +24,7 @@ class BackOffTest {
 
     @Test
     fun testFewerRepsThanTarget_GoesLower() {
-        // 65 x 7 at target 10: about 60 for 10 reps, 90% is 52.6 -> 52.5.
+        // 65 x 7 at target 10: about 60 for 10 reps, 90% is 54.1 -> 52.5 (55 is above it).
         val result = BackOff.calculate(topWeight = 65f, topReps = 7, stepScale = StepScale.uniform(2.5f), targetReps = 10)
         assertEquals(52.5f, result!!.weight, 0.001f)
         assertEquals(10, result.reps)
@@ -57,6 +57,44 @@ class BackOffTest {
         val scale = StepScale(base = 2f, tiers = listOf(StepTier(from = 20f, step = 5f)))
         val result = BackOff.calculate(topWeight = 25f, topReps = 8, stepScale = scale, targetReps = 8)
         assertEquals(18f, result!!.weight, 0.001f)
+    }
+
+    @Test
+    fun testLevels_MoveTheIdealAndRoundDown() {
+        // 65 x 7 at target 10: 60.1kg for 10 reps. 85% is 51.1 -> 50, 90% is 54.1 -> 52.5, 95% is 57.1 -> 55.
+        val scale = StepScale.uniform(2.5f)
+        fun at(level: BackOffLevel) =
+            BackOff.calculate(topWeight = 65f, topReps = 7, stepScale = scale, targetReps = 10, level = level)!!.weight
+        assertEquals(50f, at(BackOffLevel.LIGHTER), 0.001f)
+        assertEquals(52.5f, at(BackOffLevel.STANDARD), 0.001f)
+        assertEquals(55f, at(BackOffLevel.HEAVIER), 0.001f)
+    }
+
+    @Test
+    fun testHeavier_AllowsOneStepDown_OthersKeepTwo() {
+        // 50 x 8 at target 8, 5kg steps: 95% of 50 is 47.5, so one step down (45). The other levels need two (40).
+        fun at(level: BackOffLevel) = BackOff.calculate(
+            topWeight = 50f, topReps = 8, stepScale = StepScale.uniform(5f), targetReps = 8, level = level
+        )!!.weight
+        assertEquals(45f, at(BackOffLevel.HEAVIER), 0.001f)
+        assertEquals(40f, at(BackOffLevel.STANDARD), 0.001f)
+        assertEquals(40f, at(BackOffLevel.LIGHTER), 0.001f)
+    }
+
+    @Test
+    fun testHeavier_HardSetStillGoesFurtherThanOneStep() {
+        // 75 x 8 at target 10, 5kg steps: 71.3 for 10 reps * 95% = 67.7 -> 65, though 70 is one step down.
+        val result = BackOff.calculate(
+            topWeight = 75f, topReps = 8, stepScale = StepScale.uniform(5f), targetReps = 10, level = BackOffLevel.HEAVIER
+        )
+        assertEquals(65f, result!!.weight, 0.001f)
+    }
+
+    @Test
+    fun testUnknownStoredLevel_FallsBackToStandard() {
+        assertEquals(BackOffLevel.STANDARD, BackOffLevel.fromString(null))
+        assertEquals(BackOffLevel.STANDARD, BackOffLevel.fromString("nonsense"))
+        assertEquals(BackOffLevel.HEAVIER, BackOffLevel.fromString("heavier"))
     }
 
     @Test

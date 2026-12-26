@@ -2,6 +2,7 @@ package com.ghisa.feature.settings
 
 import com.ghisa.data.local.datastore.AppSettings
 import com.ghisa.data.local.datastore.DateFormatOption
+import com.ghisa.domain.progression.BackOffLevel
 import com.ghisa.domain.progression.OneRepMaxFormula
 import com.ghisa.data.local.datastore.SettingsLimits
 import com.ghisa.data.local.datastore.ThemeMode
@@ -119,6 +120,15 @@ class SettingsCatalogTest {
         val updatedMatrix = matrixSetting.transform(defaultSettings, 3)
         assertEquals(3, matrixSetting.getValue(updatedMatrix))
         assertEquals(defaultSettings.copy(matrixSpread = 3), updatedMatrix)
+
+        // 8b. Back-off weight
+        val backOffSetting = settingsCatalog.flatMap { it.settings }
+            .first { it.id == SettingId.BACK_OFF_LEVEL } as Setting.ChoiceSetting<BackOffLevel>
+        assertEquals(BackOffLevel.entries, backOffSetting.options)
+        assertEquals(BackOffLevel.STANDARD, backOffSetting.getValue(defaultSettings))
+        val updatedBackOff = backOffSetting.transform(defaultSettings, BackOffLevel.HEAVIER)
+        assertEquals(BackOffLevel.HEAVIER, backOffSetting.getValue(updatedBackOff))
+        assertEquals(defaultSettings.copy(backOffLevel = BackOffLevel.HEAVIER), updatedBackOff)
 
         // 9. Graph Depth
         val graphSetting = settingsCatalog.flatMap { it.settings }

@@ -41,6 +41,24 @@ class LanguageTest {
     }
 
     @Test
+    fun `every plural form takes the same values as the English`() {
+        // A form that asks for a value the code does not pass crashes the screen that shows it.
+        val placeholder = Regex("""%(\d+\$)?\d*[sd]""")
+        fun valuesIn(text: String) = placeholder.findAll(text).map { it.value }.sorted().toList()
+        listOf(english, italian).forEach { source ->
+            source.plurals.forEach { (name, forms) ->
+                val expected = valuesIn(english.plurals.getValue(name).getValue("other"))
+                forms.forEach { (quantity, text) ->
+                    val actual = valuesIn(text)
+                    // "The one lift..." may leave the number out, but never ask for another value.
+                    val matches = if (quantity == "one") expected.containsAll(actual) else actual == expected
+                    assertEquals("$name/$quantity takes $actual, not $expected", true, matches)
+                }
+            }
+        }
+    }
+
+    @Test
     fun `every sentence the code builds exists in both languages`() {
         listOf(english, italian).forEach { source ->
             Phrase.entries.forEach { source.strings.getValue(it.name.lowercase()) }

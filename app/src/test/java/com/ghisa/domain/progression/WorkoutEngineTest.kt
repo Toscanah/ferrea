@@ -620,6 +620,29 @@ class WorkoutEngineTest {
     }
 
     @Test
+    fun testEngine_BackOffLevelChangesOnlyTheBackOffWeight() {
+        val sets = listOf(createSet(80f, 6, -thresholdMs - 1000), createSet(80f, 6, 0))
+        fun state(level: BackOffLevel) = WorkoutEngine.calculateProgressionOfExercise(
+            sets = sets,
+            targetReps = 8,
+            weightStep = 2.5f,
+            relativeTime = System.currentTimeMillis(),
+            settings = settings.copy(backOffLevel = level)
+        )
+
+        // Same set as above: 75.8kg for 8 reps is the ideal at 100%.
+        assertEquals(62.5f, state(BackOffLevel.LIGHTER).backOff!!.weight, 0.001f)
+        assertEquals(67.5f, state(BackOffLevel.STANDARD).backOff!!.weight, 0.001f)
+        assertEquals(70f, state(BackOffLevel.HEAVIER).backOff!!.weight, 0.001f)
+
+        val standard = state(BackOffLevel.STANDARD)
+        val heavier = state(BackOffLevel.HEAVIER)
+        assertEquals(standard.category, heavier.category)
+        assertEquals(standard.nextWeight, heavier.nextWeight, 0.001f)
+        assertEquals(standard.targetMatrix.map { it.weight }, heavier.targetMatrix.map { it.weight })
+    }
+
+    @Test
     fun testEngine_After80x6_BackOff65x8() {
         val yesterdaySet = createSet(80f, 6, -thresholdMs - 1000)
         val stateBefore = calculate(listOf(yesterdaySet), targetReps = 8, weightStep = 2.5f)

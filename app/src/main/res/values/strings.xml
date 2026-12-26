@@ -166,6 +166,14 @@
     <string name="settings_spread_what">Controls how many lighter and heavier weight steps are generated around the target weight on the exercise card.</string>
     <string name="settings_spread_why">After your first set of a session, the card shows a back-off option instead.</string>
     <string name="settings_spread_when">Keep the default unless you want more or fewer weight step options.</string>
+    <string name="settings_back_off">Back-off weight</string>
+    <string name="settings_back_off_desc">Sets how far below your last set the suggested back-off sits.</string>
+    <string name="settings_back_off_what">Controls how heavy the back-off suggestion is after a working set. Standard suggests about 90% of what your last set implies at the target reps, Lighter about 85% and Heavier about 95%, always rounded down to your weight steps.</string>
+    <string name="settings_back_off_why">It only changes the weight shown on the exercise card. Targets and progression are not affected.</string>
+    <string name="settings_back_off_when">Choose Heavier if the back-off feels too light, or Lighter if it feels too hard after your top set. The suggestion is at least two steps below your last set, or one step with Heavier.</string>
+    <string name="back_off_lighter">Lighter</string>
+    <string name="back_off_standard">Standard</string>
+    <string name="back_off_heavier">Heavier</string>
     <string name="settings_graph_depth">Graph depth</string>
     <string name="settings_graph_depth_desc">How much workout history appears in Stats.</string>
     <string name="settings_suggested_limit">Suggested exercise limit</string>

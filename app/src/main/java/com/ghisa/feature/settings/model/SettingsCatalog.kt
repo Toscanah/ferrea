@@ -9,6 +9,7 @@ import com.ghisa.data.local.datastore.NEUTRAL_THEME_SEED
 import com.ghisa.data.local.datastore.SettingsLimits
 import com.ghisa.data.local.datastore.ThemeMode
 import com.ghisa.data.local.datastore.TimeFormatOption
+import com.ghisa.domain.progression.BackOffLevel
 import com.ghisa.domain.progression.OneRepMaxFormula
 import com.ghisa.domain.units.UnitSystem
 
@@ -166,6 +167,28 @@ val settingsCatalog: List<SettingsSection> = listOf(
                     R.string.settings_spread_what,
                     R.string.settings_spread_why,
                     whenToChange = R.string.settings_spread_when
+                )
+            ),
+            Setting.ChoiceSetting(
+                id = SettingId.BACK_OFF_LEVEL,
+                title = R.string.settings_back_off,
+                description = R.string.settings_back_off_desc,
+                options = BackOffLevel.entries,
+                label = { level, ctx ->
+                    ctx.context.getString(
+                        when (level) {
+                            BackOffLevel.LIGHTER -> R.string.back_off_lighter
+                            BackOffLevel.STANDARD -> R.string.back_off_standard
+                            BackOffLevel.HEAVIER -> R.string.back_off_heavier
+                        }
+                    )
+                },
+                getValue = { it.backOffLevel },
+                transform = { s, v -> s.copy(backOffLevel = v) },
+                explanationBlocks = blocks(
+                    R.string.settings_back_off_what,
+                    R.string.settings_back_off_why,
+                    whenToChange = R.string.settings_back_off_when
                 )
             ),
             Setting.IntSliderSetting(

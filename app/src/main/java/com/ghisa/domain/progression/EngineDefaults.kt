@@ -7,12 +7,6 @@ object EngineDefaults {
     const val RECENT_MEMORY = 10
 
     /**
-     * Back-off = this fraction (90%) of the weight the latest working set implies at the target
-     * reps. Coaching convention, not user setting.
-     */
-    const val BACK_OFF_FRACTION = 0.9f
-
-    /**
      * No back-off is suggested while every set of the session is below this fraction of the
      * target weight: such a set is almost surely an unflagged warm-up.
      */
@@ -20,6 +14,9 @@ object EngineDefaults {
 
     /** A back-off is at least this many steps below the latest working set. */
     const val BACK_OFF_MIN_STEPS = 2
+
+    /** The same, for the Heavier back-off level. */
+    const val BACK_OFF_MIN_STEPS_HEAVIER = 1
 
     /**
      * A session at least this much lighter than the last normal session is not used as the
