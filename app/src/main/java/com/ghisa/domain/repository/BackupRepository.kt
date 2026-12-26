@@ -1,6 +1,7 @@
 package com.ghisa.domain.repository
 
 import kotlinx.serialization.builtins.ListSerializer
+import com.ghisa.domain.backup.endingTheDayBefore
 import com.ghisa.domain.model.backup.BackupExportDto
 import com.ghisa.domain.model.backup.BackupExerciseDto
 import com.ghisa.domain.model.backup.BackupSetDto
@@ -13,6 +14,8 @@ import com.ghisa.domain.model.ProgressionMode
 import com.ghisa.domain.model.StepTier
 import java.io.InputStream
 import java.io.OutputStream
+import java.time.LocalDate
+import java.time.ZoneId
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.serialization.json.Json
@@ -91,6 +94,19 @@ class BackupRepository @Inject constructor(
         val writer = outputStream.bufferedWriter()
         writer.write(jsonString)
         writer.flush()
+    }
+
+    /** Any query opens the database, which is what adds the default exercises on a first launch. */
+    suspend fun openDatabase() {
+        exerciseRepository.getAllExerciseIds()
+    }
+
+    /** Imports the demo build's invented history, moved so that its last session was yesterday. */
+    suspend fun importDemo(inputStream: InputStream): BackupImportResult {
+        val history = json.decodeFromString(
+            BackupExportDto.serializer(), inputStream.bufferedReader().use { it.readText() }
+        ).endingTheDayBefore(LocalDate.now(), ZoneId.systemDefault())
+        return importData(json.encodeToString(BackupExportDto.serializer(), history).byteInputStream())
     }
 
     suspend fun importData(inputStream: InputStream): BackupImportResult {

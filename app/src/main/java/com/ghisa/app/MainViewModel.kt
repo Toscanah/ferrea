@@ -3,6 +3,7 @@ package com.ghisa.app
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.ghisa.BuildConfig
 import com.ghisa.app.di.IoDispatcher
 import com.ghisa.data.local.datastore.AppState
 import com.ghisa.data.local.datastore.AppStateStore
@@ -10,6 +11,7 @@ import com.ghisa.data.local.datastore.AppSettings
 import com.ghisa.data.local.datastore.SettingsStore
 import com.ghisa.data.billing.BillingManager
 import com.ghisa.domain.repository.BackupRepository
+import com.ghisa.domain.units.UnitSystem
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -18,6 +20,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -52,6 +55,9 @@ class MainViewModel @Inject constructor(
     )
 
     init {
+        if (BuildConfig.DEMO) {
+            viewModelScope.launch(ioDispatcher) { loadDemoHistory() }
+        }
         if (DevFlags.AUTO_LOAD_BACKUP) {
             viewModelScope.launch(ioDispatcher) {
                 try {
@@ -63,6 +69,17 @@ class MainViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    /** Demo build only: fills the app once, before the welcome sheet is closed for the first time. */
+    private suspend fun loadDemoHistory() {
+        // The sets need the default exercises, which are added when the database first opens.
+        backupRepository.openDatabase()
+        val state = appStateStore.state.first { it != null && it.lastSeededVersion > 0 }
+        if (state?.hasCompletedOnboarding == true) return
+        // The history is in round kilograms; a US phone would open it as 181.88lb.
+        settingsStore.updateSettings { it.copy(unitSystem = UnitSystem.METRIC) }
+        context.assets.open("demo_history.json").use { backupRepository.importDemo(it) }
     }
 
     fun updateAppState(transform: (AppState) -> AppState) {

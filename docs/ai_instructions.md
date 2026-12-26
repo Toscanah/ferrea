@@ -118,6 +118,10 @@ Lives in `domain/progression`. Pure Kotlin, stateless: everything is derived fro
 
 - Default exercises target a broad audience: 3 planned sets, and 8, 10, 12 or 15 reps by type. Names go equipment, variation, movement. Assisted machines are left out, because more assistance is easier and the engine treats heavier as harder.
 - The app makes no network requests and says so in the privacy policy. The Play Billing library adds `INTERNET`, `ACCESS_NETWORK_STATE` and `com.android.vending.BILLING` to the merged manifest, so `AndroidManifest.xml` removes all three with `tools:node="remove"`, and `BillingManager` builds its client lazily, only when tips are on. Anything new must not add network use without updating the policy. When tips return, delete those three lines and update the policy.
+- Demo build (`demo` build type, "Ferrea demo", application ID ending in `.demo`): the release app with an invented history, for a reviewer and for the README screenshots.
+  - `scripts/make_demo_history.py` writes `app/src/demo/assets/demo_history.json`, never from real data. It loads once, before the welcome sheet is first closed, in kg because the history is in round kilograms.
+  - `endingTheDayBefore` moves it so the last session was yesterday: a fixed history would leave the New and Same target cards empty after 90 days.
+  - There is no "load sample data" button in the real app, because it would mix invented sets with a user's own.
 
 ## 7. UI standards
 

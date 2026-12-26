@@ -21,6 +21,8 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
+        // Only the demo build type turns this on.
+        buildConfigField("boolean", "DEMO", "false")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -40,6 +42,17 @@ android {
             matchingFallbacks += listOf("release")
             isDebuggable = false
             isProfileable = true
+        }
+
+        // The release app filled with an invented history, for trying Ferrea without a year of logging.
+        // Its own application ID, so it installs beside the real app and never touches its data.
+        create("demo") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("release")
+            applicationIdSuffix = ".demo"
+            versionNameSuffix = "-demo"
+            buildConfigField("boolean", "DEMO", "true")
         }
     }
     androidResources {
