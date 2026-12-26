@@ -75,4 +75,4 @@ npm run dev
 
 ## Name
 
-Ferrea is Italian for "of iron". The code still uses the working name, `com.ghisa`.
+Ferrea is Italian for "of iron".

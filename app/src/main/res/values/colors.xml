@@ -7,8 +7,8 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="ghisa_iron">#FFF4F4F2</color>
-    <color name="ghisa_icon">#FF2A2A2A</color>
+    <color name="ferrea_iron">#FFF4F4F2</color>
+    <color name="ferrea_icon">#FF2A2A2A</color>
     <!-- Splash background; values-night has the dark one. -->
     <color name="splash_background">#FFF4F4F2</color>
 </resources>

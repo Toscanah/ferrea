@@ -11,7 +11,7 @@ ksp {
 }
 
 android {
-    namespace = "com.ghisa"
+    namespace = "com.ferrea"
     compileSdk = 37
 
     defaultConfig {

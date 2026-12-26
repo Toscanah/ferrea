@@ -22,5 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Ghisa"
+rootProject.name = "Ferrea"
 include(":app")

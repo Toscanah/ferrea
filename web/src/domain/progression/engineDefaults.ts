@@ -1,4 +1,4 @@
-// Mirrors com.ghisa.domain.progression.EngineDefaults (only the constants the web app uses).
+// Mirrors com.ferrea.domain.progression.EngineDefaults (only the constants the web app uses).
 // Kotlin uses 32-bit floats for weights, so the fractional constants go through Math.fround.
 const f = Math.fround
 

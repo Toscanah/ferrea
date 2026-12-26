@@ -53,7 +53,7 @@ web/*.tsbuildinfo
 .kotlin/
 
 # Training data: backups are personal and stay on the machine
-ghisa_backup.json
+ferrea_backup.json
 ferrea_backup_*.json
 ferrea_auto_backup_*.json
 

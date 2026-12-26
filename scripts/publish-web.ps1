@@ -1,5 +1,5 @@
-# Copies the web app out of the Ghisa repo into its own folder, ready to be a separate (public) git repo.
-# Ghisa stays the source of truth: run this after a change, then commit and push inside the target folder.
+# Copies the web app out of the Ferrea repo into its own folder, ready to be a separate (public) git repo.
+# Ferrea stays the source of truth: run this after a change, then commit and push inside the target folder.
 # Never edit the copy by hand; the next run overwrites it. The target's .git folder is left alone.
 #
 #   powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\publish-web.ps1

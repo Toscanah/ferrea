@@ -4,14 +4,14 @@ Read this before changing anything. If a request conflicts with this file, say s
 
 ## 1. What Ferrea is
 
-- A "no-BS" Android gym tracker. Kotlin, Jetpack Compose, Material Design 3, Hilt, Room, DataStore. Code package root: `com.ghisa` (internal). Application ID: `com.liftinglog.tracker`, deliberately brand-neutral and permanent once published.
+- A "no-BS" Android gym tracker. Kotlin, Jetpack Compose, Material Design 3, Hilt, Room, DataStore. Code package root: `com.ferrea` (internal). Application ID: `com.liftinglog.tracker`, deliberately brand-neutral and permanent once published.
 - One idea: every exercise has a **rep target** (a single number, not a range). Reach it with your heaviest working set at a weight and the **target weight moves up by one step**. Miss it and you stay at that weight. The app shows the next target; the user decides what to lift.
 - The job: log sets fast, see the next target, see how you are trending.
 - It is NOT a workout planner: no programs, schedules, routines, or start/finish workout buttons. Sessions are detected automatically.
 - Built by one developer for his own training. v1 is completely free: no paywall, no ads, no tips (see Tips under Screens and features).
 - Non-goals: accounts, social features, gamification (streaks, confetti, rewards for effort), ads, a coaching voice, feature paywalls.
 - Name: Ferrea (Italian for "of iron"), replacing the working name Ghisa, which other gym apps use.
-- Internal names (`com.ghisa` code package, `GhisaGrammarFormatter`, `Theme.Ghisa`, `ghisa_database`) stay; users never see them.
+- The code uses the Ferrea name too (package `com.ferrea`). One old name is left: the database file `ghisa_database`. Never rename it: the app would open a new, empty database and leave the user's training behind.
 
 ## 2. How to work
 
@@ -236,7 +236,7 @@ Settings rows: a choice with explanation blocks (1RM formula, back-off weight) o
   - The ladder is in percent per week (`EngineDefaults.TREND_*`): Decreasing at -1.0 or lower, Slight decrease at -0.3, Stable in between, Increasing at +0.3, Strong progress at +1.5, Large increase at +4.0. "Resting" (nothing logged in 7 days) overrides it.
   - A break needs no special case: old sessions leave the window and the return reads as the rise it is.
   - An earlier method (one recent week against an average of the weeks before, `AdaptationEngine`) was replaced and deleted: it set one session against an average of about five, so its labels flipped on session noise, it spoke from a single lift, and it counted heavy singles.
-  - `BannerReplayTest` replays it over `app/src/debug/assets/ghisa_backup.json` into `app/build/banner_replay.txt` when the environment variable `BANNER_REPLAY` is set; use it to tune thresholds against real history.
+  - `BannerReplayTest` replays it over `app/src/debug/assets/ferrea_backup.json` into `app/build/banner_replay.txt` when the environment variable `BANNER_REPLAY` is set; use it to tune thresholds against real history.
   - It was the banner on Stats > Overview until the strength card replaced it. `analyze` is now read only by the score details sheet and the replay, timing and unit tests; its set filter and session points feed the strength curve, and its trend line the Stats export.
 - Personal score details: `AppFeatures.SCORE_DETAILS_ENABLED` (a plain true or false in the file, off since the banner left Stats) shows a small floating icon on Stats > Overview that opens `ScoreDetailsSheet`, the numbers behind the overall trend (window, each lift's sessions and rate, the cap, the weighted median and the ladder). It reads `TrendEngine.analyze`. It is for the developer's own use.
 - Stats has a share icon (same as History's) that exports a summary JSON for personal use or an AI: overview totals and consistency, per-exercise engine state (target, status, plateau, est. 1RM change over 4 and 12 weeks, records), weekly tonnage for 12 weeks, sets per muscle group per week, and stalled exercises. It opens with a short "how Ferrea works" note. Raw sets stay in the backup, and the export gives no advice. It replaced the hidden owner-only overview export.
@@ -275,7 +275,7 @@ Settings rows: a choice with explanation blocks (1RM formula, back-off weight) o
 | Card messages | `domain/mappers/ProgressionCategoryMapper.kt` |
 | Suggested exercises | `WorkoutRecommendationEngine` |
 | Strength curve (Stats > Overview) | `domain/progression/StrengthCurveEngine`; `feature/trend/general/components` (`StrengthCurveCard`, `StrengthDetailScreen`) |
-| Text formatting | `domain/formatter/GhisaGrammarFormatter` |
+| Text formatting | `domain/formatter/FerreaGrammarFormatter` |
 | Languages | `res/values/strings.xml`, `res/values-it/strings.xml`, `domain/text/Words`, `core/locale` (`AppLocale`, `ResourcePhrases`), `res/xml/locales_config.xml` |
 | Models | `domain/model/*` (`Exercise`, `ExerciseSet`, `StepScale`, `progression/*`, `SessionTrend`) |
 | Unit conversion | `domain/units` (`UnitSystem`) |
@@ -283,7 +283,7 @@ Settings rows: a choice with explanation blocks (1RM formula, back-off weight) o
 | Logging screen | `feature/logging` (`ExerciseSuggestion` card, input panel); `feature/workout/WorkoutViewModel` |
 | Notification | `feature/workout` (foreground service, notification manager/controller, Live Update builder with legacy fallback) |
 | Navigation | `app/AppNavHost.kt` (fullscreen routes), `app/HomeShell.kt` (bottom-bar tab routes) |
-| Unit tests | `app/src/test/java/com/ghisa/domain/progression/` (`WorkoutEngineTest`, `WorkoutEngineRepsOnlyTest`, `SingleMetricEngineTimedTest`, `SingleMetricTargetRuleTest`, `LighterSessionTest`, `BackOffTest`, `TrendLowRepTest`, `StrengthCurveEngineTest`); also `domain/search/ExerciseSearchTest`, `domain/importer/StrongImportTest`, `domain/backup/AutoBackupScheduleTest`, `domain/stats/*` |
+| Unit tests | `app/src/test/java/com/ferrea/domain/progression/` (`WorkoutEngineTest`, `WorkoutEngineRepsOnlyTest`, `SingleMetricEngineTimedTest`, `SingleMetricTargetRuleTest`, `LighterSessionTest`, `BackOffTest`, `TrendLowRepTest`, `StrengthCurveEngineTest`); also `domain/search/ExerciseSearchTest`, `domain/importer/StrongImportTest`, `domain/backup/AutoBackupScheduleTest`, `domain/stats/*` |
 | Exercise search | `domain/search/ExerciseSearch` (used by the library, the picker and the archive) |
 | Web app (a very small Ferrea for an iPhone browser) | `web/`, rules in `docs/web_instructions.md`; shared scenarios in `shared/golden/progression.json`, written by `GoldenFixtureTest` |
 | Backup, automatic backup, import | `feature/backup` (`BackupScreen`, `AutoBackupManager`, `StrongImportSheet`), `domain/backup/AutoBackupSchedule`, `domain/importer` (`StrongCsvParser`, `ExerciseNameMatcher`, `StrongImportPlanner`), `domain/repository/BackupRepository` |

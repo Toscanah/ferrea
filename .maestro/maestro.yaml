@@ -104,7 +104,7 @@ appId: "com.liftinglog.tracker"
 # 8. Main Tab: History
 - tapOn: "History"
 - assertVisible: "Pick a date"
-# Open the last day with data in ghisa_backup.json (update this date when the backup changes).
+# Open the last day with data in ferrea_backup.json (update this date when the backup changes).
 # Older days sit to the left of today, so swipe the date strip right until the day shows up.
 - repeat:
     while:

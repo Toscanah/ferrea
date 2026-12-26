@@ -22,7 +22,7 @@ The progression logic in `web/src/domain` is a port of the Kotlin engines. Files
 | `WorkoutEngine.calculateProgressionOfExercise` | `domain/progression/workoutEngine.ts` |
 | `SingleMetricEngine` (reps only) | `domain/progression/singleMetricEngine.ts` |
 | `BackOff`, `TargetMatrixCalculator`, `StepScale`, `WorkoutMathEngine`, `EngineDefaults` | `backOff.ts`, `targetMatrix.ts`, `stepScale.ts`, `math.ts`, `engineDefaults.ts` |
-| `ProgressionCategoryMapper.toDisplayMessage`, `GhisaGrammarFormatter` | `domain/mappers/progressionText.ts`, `domain/formatter/formatter.ts` |
+| `ProgressionCategoryMapper.toDisplayMessage`, `FerreaGrammarFormatter` | `domain/mappers/progressionText.ts`, `domain/formatter/formatter.ts` |
 | the decisions in `ExerciseSuggestion.kt` and `SuggestionMatrix.kt` | `domain/mappers/cardModel.ts` |
 | `ExerciseSearch` | `domain/search/exerciseSearch.ts` |
 

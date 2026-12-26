@@ -1,0 +1,14 @@
+package com.ferrea.data.repository
+
+import androidx.room.withTransaction
+import com.ferrea.data.local.database.AppDatabase
+import com.ferrea.domain.repository.TransactionRunner
+import javax.inject.Inject
+import javax.inject.Singleton
+
+@Singleton
+class RoomTransactionRunner @Inject constructor(
+    private val database: AppDatabase
+) : TransactionRunner {
+    override suspend fun <T> run(block: suspend () -> T): T = database.withTransaction { block() }
+}

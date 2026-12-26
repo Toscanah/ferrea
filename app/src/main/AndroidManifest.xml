@@ -17,7 +17,7 @@
     <uses-permission android:name="com.android.vending.BILLING" tools:node="remove" />
 
     <application
-        android:name="com.ghisa.app.GhisaApplication"
+        android:name="com.ferrea.app.FerreaApplication"
         android:allowBackup="true"
         android:enableOnBackInvokedCallback="true"
 
@@ -28,13 +28,13 @@
         android:localeConfig="@xml/locales_config"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Ghisa">
+        android:theme="@style/Theme.Ferrea">
         <activity
             android:name=".app.MainActivity"
             android:exported="true"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize"
-            android:theme="@style/Theme.Ghisa">
+            android:theme="@style/Theme.Ferrea">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
