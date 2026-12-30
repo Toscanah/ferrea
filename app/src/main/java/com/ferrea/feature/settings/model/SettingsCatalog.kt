@@ -5,7 +5,6 @@ import com.ferrea.R
 import com.ferrea.core.datetime.AppDateTimeFormatter
 import com.ferrea.core.locale.AppLanguage
 import com.ferrea.data.local.datastore.DateFormatOption
-import com.ferrea.data.local.datastore.NEUTRAL_THEME_SEED
 import com.ferrea.data.local.datastore.SettingsLimits
 import com.ferrea.data.local.datastore.ThemeMode
 import com.ferrea.data.local.datastore.TimeFormatOption
@@ -63,11 +62,7 @@ val settingsCatalog: List<SettingsSection> = listOf(
                 description = R.string.settings_theme_colors_desc,
                 label = { s, ctx ->
                     ctx.context.getString(
-                        when {
-                            s.useDynamicColors -> R.string.option_system
-                            s.themeSeedColor == NEUTRAL_THEME_SEED -> R.string.color_neutral
-                            else -> R.string.theme_colors_custom
-                        }
+                        if (s.useDynamicColors) R.string.option_system else themeColorName(s.themeSeedColor)
                     )
                 }
             ),

@@ -1,6 +1,5 @@
 package com.ferrea.feature.settings.components
 
-import androidx.annotation.StringRes
 import com.ferrea.core.ui.components.AppSlider
 import com.ferrea.core.ui.utils.AppMotion
 import androidx.compose.foundation.selection.toggleable
@@ -19,6 +18,16 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.material3.ripple
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -52,24 +61,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.ferrea.core.ui.components.sheets.AppModalSheet
 import com.ferrea.data.local.datastore.AppSettings
-import com.ferrea.data.local.datastore.NEUTRAL_THEME_SEED
+import com.ferrea.core.designsystem.AppSizes
+import com.ferrea.feature.settings.model.THEME_PRESETS
 import androidx.compose.ui.res.stringResource
 import com.ferrea.R
-
-data class ThemePreset(
-    val color: Long,
-    @get:StringRes val name: Int
-)
-
-// Six presets plus the custom swatch fill one row on a phone; Pink made room for Neutral.
-val THEME_PRESETS = listOf(
-    ThemePreset(NEUTRAL_THEME_SEED, R.string.color_neutral),
-    ThemePreset(0xFF2196F3, R.string.color_blue),
-    ThemePreset(0xFF4CAF50, R.string.color_green),
-    ThemePreset(0xFF9C27B0, R.string.color_purple),
-    ThemePreset(0xFFFF9800, R.string.color_orange),
-    ThemePreset(0xFFF44336, R.string.color_red),
-)
 
 private fun colorToHsv(color: Color): FloatArray {
     val hsv = FloatArray(3)
@@ -84,6 +79,43 @@ private fun hsvToColor(hue: Float, saturation: Float, value: Float): Color {
         value.coerceIn(0f, 1f)
     )
     return Color(android.graphics.Color.HSVToColor(hsv))
+}
+
+private val SwatchSize = 42.dp
+
+/**
+ * One color of the row. The swatches share the row's width, and the whole cell takes the touch, so
+ * the target is taller and wider than the circle; the ripple stays inside the circle.
+ */
+@Composable
+private fun RowScope.ColorSwatch(
+    name: String,
+    interactionSource: MutableInteractionSource,
+    touchModifier: Modifier,
+    circleModifier: Modifier,
+    icon: @Composable () -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .weight(1f)
+            .heightIn(min = AppSizes.MinTouchTarget)
+            .then(touchModifier)
+            .semantics { contentDescription = name },
+        contentAlignment = Alignment.Center
+    ) {
+        Box(
+            modifier = Modifier
+                .widthIn(max = SwatchSize)
+                .fillMaxWidth()
+                .aspectRatio(1f)
+                .clip(CircleShape)
+                .then(circleModifier)
+                .indication(interactionSource, ripple()),
+            contentAlignment = Alignment.Center
+        ) {
+            icon()
+        }
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -152,7 +184,6 @@ fun ThemeColorSheet(
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     THEME_PRESETS.forEach { preset ->
@@ -160,24 +191,26 @@ fun ThemeColorSheet(
                         val swatchColor = Color(preset.color)
                         val checkTint = if (swatchColor.luminance() > 0.5f) Color.Black else Color.White
 
-                        Box(
-                            modifier = Modifier
-                                .size(42.dp)
-                                .clip(CircleShape)
-                                .background(swatchColor)
-                                .selectable(
-                                    selected = isSelected,
-                                    onClick = {
-                                        onSettingsChange(settings.copy(themeSeedColor = preset.color))
-                                    },
-                                    role = Role.RadioButton
-                                ),
-                            contentAlignment = Alignment.Center
+                        val interactionSource = remember { MutableInteractionSource() }
+
+                        ColorSwatch(
+                            name = stringResource(preset.name),
+                            interactionSource = interactionSource,
+                            touchModifier = Modifier.selectable(
+                                selected = isSelected,
+                                interactionSource = interactionSource,
+                                indication = null,
+                                role = Role.RadioButton,
+                                onClick = {
+                                    onSettingsChange(settings.copy(themeSeedColor = preset.color))
+                                }
+                            ),
+                            circleModifier = Modifier.background(swatchColor)
                         ) {
                             if (isSelected) {
                                 Icon(
                                     imageVector = Icons.Default.Check,
-                                    contentDescription = stringResource(preset.name),
+                                    contentDescription = null,
                                     tint = checkTint
                                 )
                             }
@@ -188,24 +221,31 @@ fun ThemeColorSheet(
                     val customColor = Color(settings.themeSeedColor)
                     val customIconTint = if (isCustomSelected && customColor.luminance() > 0.5f) Color.Black else Color.White
 
-                    Box(
-                        modifier = Modifier
-                            .size(42.dp)
-                            .clip(CircleShape)
+                    val customInteractionSource = remember { MutableInteractionSource() }
+
+                    ColorSwatch(
+                        name = stringResource(R.string.colors_custom_picker),
+                        interactionSource = customInteractionSource,
+                        touchModifier = Modifier
+                            .clickable(
+                                interactionSource = customInteractionSource,
+                                indication = null,
+                                role = Role.Button
+                            ) {
+                                isCustomPickerExpanded = !isCustomPickerExpanded
+                            }
+                            .semantics { selected = isCustomSelected },
+                        circleModifier = Modifier
                             .background(if (isCustomSelected) customColor else MaterialTheme.colorScheme.surfaceContainerHigh)
                             .border(
                                 width = 1.dp,
                                 color = if (isCustomSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
                                 shape = CircleShape
                             )
-                            .clickable {
-                                isCustomPickerExpanded = !isCustomPickerExpanded
-                            },
-                        contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = if (isCustomSelected) Icons.Default.Check else Icons.Default.Palette,
-                            contentDescription = stringResource(R.string.colors_custom_picker),
+                            contentDescription = null,
                             tint = if (isCustomSelected) customIconTint else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
