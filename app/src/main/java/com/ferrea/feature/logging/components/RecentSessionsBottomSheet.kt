@@ -71,15 +71,7 @@ fun RecentSessionsBottomSheet(
             }
 
             val setDisplayLabels = remember(sets) {
-                var setCount = 0
-                buildMap {
-                    sets.forEach { set ->
-                        if (!set.isWarmup) {
-                            setCount++
-                            put(set.id, appString(R.string.log_set_number, setCount))
-                        }
-                    }
-                }
+                workingSetNumbers(sets).mapValues { appString(R.string.log_set_number, it.value) }
             }
 
             Box(

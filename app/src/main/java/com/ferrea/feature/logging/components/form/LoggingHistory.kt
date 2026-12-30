@@ -57,6 +57,7 @@ import com.ferrea.domain.units.UnitSystem
 import com.ferrea.domain.model.ExerciseSet
 import com.ferrea.domain.model.StepScale
 import com.ferrea.domain.progression.WorkoutEngine
+import com.ferrea.feature.logging.components.workingSetNumbers
 import kotlinx.coroutines.launch
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
@@ -155,15 +156,8 @@ fun LoggingHistoryList(
     }
 
     val setDisplayLabels = remember(setsForDay) {
-        var setCount = 0
-        buildMap {
-            setsForDay.forEach { set ->
-                if (!set.isWarmup) {
-                    setCount++
-                    put(set.id, appString(R.string.log_set_number, setsForDay.size - setCount + 1))
-                }
-            }
-        }
+        // The list runs newest first.
+        workingSetNumbers(setsForDay.asReversed()).mapValues { appString(R.string.log_set_number, it.value) }
     }
 
     val rowHeight = 48.dp
