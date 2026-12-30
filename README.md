@@ -15,14 +15,15 @@ No accounts, no ads, no routines to set up, and no network access.
   <img src="docs/screenshots/consistency.png" width="29%" alt="Consistency: a grid of the last twelve weeks">
 </p>
 
-The training in these pictures is invented.
+The training in these pictures is invented. The app is grey by default, as in the first row. The second row uses the blue theme, and you can pick any other color.
 
 ## What it does
 
-- **Log sets fast.** The target is on top, the controls are at the bottom, and sessions are detected on their own.
-- **Say what is next.** A heavy single, a deload or one bad day does not move your target by accident.
-- **Show how you are doing.** Per-exercise graphs, records, tonnage, consistency, and one "Typical lift" curve across all your lifts.
-- **Keep your data yours.** Everything stays on the phone, with JSON backup, automatic backup to a folder you pick, and import from Strong.
+You log a set in a couple of taps, with the target at the top of the screen and the controls at the bottom. Sessions are detected on their own. After each set the app says what comes next, and a heavy single, a deload or one bad day does not move your target by accident.
+
+There are graphs and records for each exercise, total tonnage, a consistency grid, and a "Typical lift" curve that covers all your lifts at once.
+
+Your data stays on the phone. You can save a JSON backup, have one written automatically to a folder you pick, or import your history from Strong.
 
 ## Why it exists
 
@@ -42,11 +43,17 @@ The rules and decisions are written down in [docs/ai_instructions.md](docs/ai_in
 
 ## Three decisions
 
-**There is no "start workout" button.** Most trackers ask you to start a session, pick a routine and finish it. In Ferrea you only log sets: anything closer than four hours apart is one session, and it belongs to the day it started. There is nothing to forget to press, and training past midnight does not split a workout.
+### There is no "start workout" button
 
-**A forgotten set is added by position, not by clock time.** You rarely remember when you did a set, but you know it came between the second and the third. In History the sets of that day show with a plus between them: tap the gap, and the time follows.
+Most trackers ask you to start a session, pick a routine and finish it. In Ferrea you only log sets: anything closer than four hours apart is one session, and it belongs to the day it started. There is nothing to forget to press, and training past midnight does not split a workout.
 
-**A trend label became a curve.** The first overview said things like "Increasing", which restated a number and only looked at recent weeks. It was replaced by one curve that fits all lifts together, so swapping exercises does not move it. Its percentage reads as "weight for the same reps", which means something at the rack.
+### A forgotten set is added by position, not by clock time
+
+You rarely remember when you did a set, but you know it came between the second and the third. In History the sets of that day show with a plus between them: tap the gap, and the time follows.
+
+### A trend label became a curve
+
+The first overview said things like "Increasing", which restated a number and only looked at recent weeks. It was replaced by one curve that fits all lifts together, so swapping exercises does not move it. Its percentage reads as "weight for the same reps", which means something at the rack.
 
 ## Under the hood
 
