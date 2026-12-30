@@ -4,15 +4,15 @@ An Android gym tracker with one idea: every exercise has a rep target. Reach it 
 
 No accounts, no ads, no routines to set up, and no network access.
 
-<p>
-  <img src="docs/screenshots/log.png" width="32%" alt="Log: a bench press target just cleared, the next one, and today's warm-up and working set">
-  <img src="docs/screenshots/history.png" width="32%" alt="History: one session, with its sets and the targets it cleared">
-  <img src="docs/screenshots/stats.png" width="32%" alt="Stats: the Typical lift curve, tonnage, new targets and same targets">
+<p align="center">
+  <img src="docs/screenshots/log.png" width="29%" alt="Log: a bench press target just cleared, the next one, and today's warm-up and working set">&nbsp;&nbsp;
+  <img src="docs/screenshots/history.png" width="29%" alt="History: one session, with its sets and the targets it cleared">&nbsp;&nbsp;
+  <img src="docs/screenshots/stats.png" width="29%" alt="Stats: the Typical lift curve, tonnage, new targets and same targets">
 </p>
-<p>
-  <img src="docs/screenshots/typical_lift.png" width="32%" alt="Typical lift: the curve, and how far each lift has moved">
-  <img src="docs/screenshots/by_exercise.png" width="32%" alt="By exercise: the next squat target and its graph">
-  <img src="docs/screenshots/consistency.png" width="32%" alt="Consistency: a grid of the last twelve weeks">
+<p align="center">
+  <img src="docs/screenshots/typical_lift.png" width="29%" alt="Typical lift: the curve, and how far each lift has moved">&nbsp;&nbsp;
+  <img src="docs/screenshots/by_exercise.png" width="29%" alt="By exercise: the next squat target and its graph">&nbsp;&nbsp;
+  <img src="docs/screenshots/consistency.png" width="29%" alt="Consistency: a grid of the last twelve weeks">
 </p>
 
 The training in these pictures is invented.
