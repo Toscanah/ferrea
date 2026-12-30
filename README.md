@@ -5,7 +5,7 @@ An Android gym tracker with one idea: every exercise has a rep target. Reach it 
 No accounts, no ads, no routines to set up, and no network access.
 
 <p>
-  <img src="docs/screenshots/log.png" width="32%" alt="Log: the next target for the bench press, above the reps and weight controls">
+  <img src="docs/screenshots/log.png" width="32%" alt="Log: a bench press target just cleared, the next one, and today's warm-up and working set">
   <img src="docs/screenshots/history.png" width="32%" alt="History: one session, with its sets and the targets it cleared">
   <img src="docs/screenshots/stats.png" width="32%" alt="Stats: the Typical lift curve, tonnage, new targets and same targets">
 </p>
