@@ -85,4 +85,6 @@ npm run dev
 
 ## Name
 
-Ferrea is Italian for "of iron".
+*Ferrea* is Italian for "of iron". The weights are the obvious part. The other is *volontà ferrea*, an iron will: the phrase the name reminded me of.
+
+The app can tell you the next weight. Putting it on the bar and working for the reps is still up to you.
