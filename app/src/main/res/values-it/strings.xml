@@ -351,8 +351,8 @@
     <string name="mode_reps_only">Solo rip.</string>
     <string name="mode_timed">A tempo</string>
     <string name="mode_switch_note">Cambiare modalità non modifica le serie registrate.</string>
-    <string name="mode_timed_help">Per le tenute come il plank. Il prossimo obiettivo è il miglior tempo dell\'ultima sessione più %1$d secondi.</string>
-    <string name="mode_reps_help">Per gli esercizi senza peso. Il prossimo obiettivo è il massimo di ripetizioni dell\'ultima sessione più 1.</string>
+    <string name="mode_timed_help">Per le tenute come il plank. Se raggiungi l\'obiettivo, sale al tuo miglior tempo più %1$d secondi. Se lo manchi, resta uguale.</string>
+    <string name="mode_reps_help">Per gli esercizi senza peso. Se raggiungi l\'obiettivo, sale al tuo massimo di ripetizioni più 1. Se lo manchi, resta uguale.</string>
     <string name="mode_weight_help">Per i normali esercizi con peso. Il prossimo peso obiettivo si calcola dalle serie riuscite. Con i manubri registra il peso per mano o totale, sempre allo stesso modo.</string>
     <string name="exercise_name">Nome dell\'esercizio</string>
     <string name="exercise_category">Categoria</string>
@@ -495,6 +495,7 @@
     <string name="stats_no_exercises">Nessun esercizio</string>
     <string name="stats_ready_empty">Qui compaiono gli esercizi degli ultimi %1$d giorni che hanno raggiunto l\'obiettivo.</string>
     <string name="stats_building_empty">Qui compaiono gli esercizi degli ultimi %1$d giorni che non hanno ancora raggiunto l\'obiettivo.</string>
+    <string name="stats_listed_help">Elenca gli esercizi registrati negli ultimi %1$d giorni. Un nuovo esercizio compare quando la sua prima sessione è finita.</string>
 
     <!-- Tonnage ranking -->
     <string name="tonnage_title">Classifica tonnellaggio</string>
@@ -534,18 +535,14 @@
     <string name="strength_not_enough_title">Serie ancora insufficienti</string>
     <string name="strength_not_enough_body">La curva richiede %1$d settimane e %2$d esercizi.</string>
     <string name="strength_lifts">Esercizi</string>
-    <string name="strength_how">Come viene stimata</string>
-    <string name="strength_rows_help">Ogni riga va dalla tua serie migliore nelle prime %1$d settimane dell\'esercizio a quella nelle ultime %1$d. La settimana in corso entra quando finisce.</string>
+    <string name="strength_lifts_up">Esercizi · %1$d su %2$d in crescita</string>
+    <string name="strength_rows_help">Ogni riga va dalla tua serie migliore nelle prime %1$d settimane dell\'esercizio a quella nelle ultime %1$d, quindi può differire dal numero in alto.</string>
     <string name="strength_since">%1$s · inizio: %2$s</string>
     <string name="strength_same_weight">A pari ripetizioni, il peso è circa lo stesso di allora.</string>
     <string name="strength_example">A pari ripetizioni, %1$s di allora oggi sono circa %2$s.</string>
     <string name="strength_from_to">da %1$s a %2$s</string>
-    <string name="strength_method_sessions">Di ogni sessione conta la serie migliore, come 1RM stimato. Ogni esercizio è confrontato solo con sé stesso, e le sessioni anomale pesano meno.</string>
-    <string name="strength_method_points">Un punto per ogni settimana conclusa dalle tue prime serie.</string>
-    <string name="strength_method_start">In Tutto, le prime %1$d settimane insieme sono il punto di partenza.</string>
-    <string name="strength_method_range">Un intervallo più breve è la stessa linea, contata dalla sua prima settimana.</string>
+    <string name="strength_method_sessions">Di ogni sessione conta la serie migliore, come 1RM stimato. Contano solo le settimane concluse.</string>
     <string name="strength_no_row_title">Esercizi senza riga</string>
-    <string name="strength_rows_vs_headline">Ogni esercizio è confrontato con il proprio inizio, quindi le righe e il numero in alto sono legati ma non coincidono.</string>
     <string name="strength_no_row_neither">Troppo recente per il confronto, o non registrato nelle ultime settimane</string>
     <string name="strength_method_pause">Nessuna serie registrata tra %1$s e %2$s.</string>
 
@@ -676,11 +673,6 @@
         <item quantity="many">%d serie eliminate</item>
         <item quantity="other">%d serie eliminate</item>
     </plurals>
-    <plurals name="lifts_up">
-        <item quantity="one">%1$d su %2$d è salito.</item>
-        <item quantity="many">%1$d su %2$d sono saliti.</item>
-        <item quantity="other">%1$d su %2$d sono saliti.</item>
-    </plurals>
     <plurals name="strength_pauses_earlier">
         <item quantity="one">E %d pausa precedente.</item>
         <item quantity="many">E altre %d pause precedenti.</item>
@@ -692,9 +684,9 @@
         <item quantity="other">Nessuno dei %d esercizi che contano per la curva si può ancora confrontare, quindi non ci sono righe.</item>
     </plurals>
     <plurals name="other_lifts_more">
-        <item quantity="one">%d altro esercizio conta per la curva ma non ha una riga, perché è troppo recente per il confronto o non è stato registrato nelle ultime settimane.</item>
-        <item quantity="many">Altri %d esercizi contano per la curva ma non hanno una riga, perché sono troppo recenti per il confronto o non sono stati registrati nelle ultime settimane.</item>
-        <item quantity="other">Altri %d esercizi contano per la curva ma non hanno una riga, perché sono troppo recenti per il confronto o non sono stati registrati nelle ultime settimane.</item>
+        <item quantity="one">%d esercizio non ha una riga, perché è troppo recente per il confronto o non è stato registrato nelle ultime settimane.</item>
+        <item quantity="many">%d esercizi non hanno una riga, perché sono troppo recenti per il confronto o non sono stati registrati nelle ultime settimane.</item>
+        <item quantity="other">%d esercizi non hanno una riga, perché sono troppo recenti per il confronto o non sono stati registrati nelle ultime settimane.</item>
     </plurals>
     <plurals name="sessions_without_progress">
         <item quantity="one">sessione senza progressi</item>

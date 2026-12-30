@@ -1,8 +1,9 @@
 package com.ferrea.feature.exercise.components
 
 import com.ferrea.core.designsystem.AppTextSizes
-import com.ferrea.core.designsystem.AppSizes
+import com.ferrea.core.designsystem.AppSpacing
 import com.ferrea.core.ui.components.AppSegmentedControl
+import com.ferrea.core.ui.components.InfoText
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.ferrea.core.ui.components.getEquipmentIcon
@@ -20,13 +21,9 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -35,7 +32,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.UnfoldMore
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -55,7 +51,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -158,8 +153,6 @@ private fun <T> BottomSheetSelector(
     }
 }
 
-private fun Category.label(): String = name.lowercase().replaceFirstChar { it.uppercase() }
-
 /** Everything the exercise form can ask its screen to do. */
 class ExerciseFormActions(
     val onModeChange: (ProgressionMode) -> Unit,
@@ -224,25 +217,7 @@ fun ExerciseFormContent(
                 stringResource(R.string.mode_weight_help)
             }
 
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.Info,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(AppSizes.IconMedium)
-                )
-                Spacer(Modifier.width(12.dp))
-                Text(
-                    text = explanation,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
+            InfoText(listOf(explanation), Modifier.padding(top = AppSpacing.Md))
         }
 
         OutlinedTextField(
@@ -264,7 +239,7 @@ fun ExerciseFormContent(
 
         BottomSheetSelector(
             stringResource(R.string.exercise_category),
-            Category.entries.map { it to it.label() },
+            Category.entries.map { it to it.displayLabel() },
             form.category,
             actions.onCategoryChange
         )

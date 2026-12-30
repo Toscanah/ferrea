@@ -32,7 +32,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.ferrea.core.ui.components.sheets.AppModalSheet
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -52,6 +51,7 @@ import com.ferrea.core.ui.components.ExerciseListItem
 import com.ferrea.core.ui.components.FullscreenScaffold
 import com.ferrea.core.ui.components.ListScrollbar
 import com.ferrea.core.ui.components.LoadingContent
+import com.ferrea.core.ui.components.ScreenFooter
 import com.ferrea.core.ui.components.ScreenIntro
 import com.ferrea.core.ui.components.SectionHeader
 import com.ferrea.core.ui.utils.AppMotion
@@ -74,14 +74,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
 import com.ferrea.R
 import com.ferrea.core.ui.utils.rememberCurrentDay
-import com.ferrea.core.locale.appPlural
 import com.ferrea.domain.text.Count
 
 /** The weight the example under the headline starts from, in the display unit. */
 private const val EXAMPLE_KG = 50f
 private const val EXAMPLE_LB = 100f
 
-/** Breaks named under "How it is estimated"; a longer history only counts the older ones. */
+/** Breaks named in the footer; a longer history only counts the older ones. */
 private const val MAX_LISTED_PAUSES = 2
 
 /** What the "Typical lift" percentage means, each lift's best set then and now, and how it is estimated. */
@@ -166,21 +165,28 @@ fun StrengthDetailScreen(
                         }
 
                         // The rows follow the range picked above.
-                        SectionHeader(title = stringResource(R.string.strength_lifts))
+                        val shownRange = curve.shownRange(range)
+                        val compared = curve.comparedLifts(shownRange, exercisesById)
+                        SectionHeader(
+                            title = if (compared.isEmpty()) {
+                                stringResource(R.string.strength_lifts)
+                            } else {
+                                val up = compared.count { shownPercent(it.change ?: 0f) > 0 }
+                                stringResource(R.string.strength_lifts_up, up, compared.size)
+                            }
+                        )
 
                         // One block, so a new range or order can fade in as a whole.
                         LiftRows(
                             curve = curve,
-                            range = curve.shownRange(range),
+                            range = shownRange,
                             smallestFirst = smallestFirst,
                             exercisesById = exercisesById,
                             unitSystem = settings.unitSystem,
                             onExerciseClick = onExerciseClick
                         )
 
-                        SectionHeader(title = stringResource(R.string.strength_how))
-
-                        Method(curve, curve.shownRange(range))
+                        ScreenFooter(footerParagraphs(curve, shownRange, anyCompared = compared.isNotEmpty()))
                     }
                 }
                 ListScrollbar(state = scrollState, contentPadding = PaddingValues(bottom = padding.calculateBottomPadding()))
@@ -189,9 +195,13 @@ fun StrengthDetailScreen(
     }
 }
 
+/** The lifts with a best set at both ends of [range], largest rise first. */
+private fun StrengthCurve.comparedLifts(range: StrengthRange, exercisesById: Map<String, Exercise>) =
+    liftsIn(range).filter { it.change != null && it.exerciseId in exercisesById }
+
 /**
- * The caption, the rows and the note on the lifts without a comparison. They cross-fade when the range or the
- * order changes; each side of the fade shows its own range, not the new one.
+ * The rows. They cross-fade when the range or the order changes; each side of the fade shows its own range,
+ * not the new one.
  */
 @Composable
 private fun LiftRows(
@@ -209,42 +219,27 @@ private fun LiftRows(
         },
         label = "LiftRows"
     ) { (shown, reversed) ->
-        val today by rememberCurrentDay()
-        val rows = curve.liftsIn(shown)
-        // The engine lists the largest rise first.
-        val compared = rows
-            .filter { it.change != null && it.exerciseId in exercisesById }
-            .let { if (reversed) it.asReversed() else it }
-        val others = rows.count { it.change == null }
+        val compared = curve.comparedLifts(shown, exercisesById).let { if (reversed) it.asReversed() else it }
 
-        // One card: the fact line, the rows (on the card's own color) and what is left out.
-        Surface(
-            shape = SegmentedShapes.segmentedShape(allExposed = true),
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column(modifier = Modifier.padding(vertical = AppSpacing.Sm)) {
-                if (compared.isNotEmpty()) {
-                    val up = compared.count { shownPercent(it.change ?: 0f) > 0 }
-                    MutedText(
-                        pluralStringResource(R.plurals.lifts_up, up, up, compared.size),
-                        Modifier.padding(horizontal = AppSpacing.Lg, vertical = AppSpacing.Sm)
-                    )
-
-                    compared.forEach { lift ->
-                        ComparedLift(
-                            lift = lift,
-                            exercise = exercisesById.getValue(lift.exerciseId),
-                            unitSystem = unitSystem,
-                            onClick = { onExerciseClick(lift.exerciseId) }
-                        )
-                    }
-                }
-
-                if (others > 0) {
-                    MutedText(
-                        otherLiftsText(others, anyCompared = compared.isNotEmpty()),
-                        Modifier.padding(horizontal = AppSpacing.Lg, vertical = AppSpacing.Sm)
+        if (compared.isEmpty()) {
+            // The section would be a title over nothing, so the reason takes the rows' place.
+            val others = curve.uncomparedCount(shown)
+            Text(
+                text = pluralStringResource(R.plurals.other_lifts_none, others, others),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = AppSpacing.Lg)
+            )
+        } else {
+            Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.RowGap)) {
+                compared.forEachIndexed { index, lift ->
+                    ComparedLift(
+                        lift = lift,
+                        exercise = exercisesById.getValue(lift.exerciseId),
+                        unitSystem = unitSystem,
+                        isFirst = index == 0,
+                        isLast = index == compared.lastIndex,
+                        onClick = { onExerciseClick(lift.exerciseId) }
                     )
                 }
             }
@@ -252,9 +247,12 @@ private fun LiftRows(
     }
 }
 
+/** The lifts behind the curve that have no row, because they lack a set at one end of [range]. */
+private fun StrengthCurve.uncomparedCount(range: StrengthRange) = liftsIn(range).count { it.change == null }
+
 /**
  * The lifts that count toward the curve but have no row, each with the end of the range it lacks.
- * Built but not reachable for now: the line under the rows is plain text again (one more level was too much).
+ * Built but not reachable for now: the footer only counts them (one more level was too much).
  */
 @Suppress("unused")
 @Composable
@@ -318,6 +316,8 @@ private fun ComparedLift(
     lift: StrengthLift,
     exercise: Exercise,
     unitSystem: UnitSystem,
+    isFirst: Boolean,
+    isLast: Boolean,
     onClick: () -> Unit
 ) {
     val then = lift.then ?: return
@@ -340,8 +340,8 @@ private fun ComparedLift(
         exercise = exercise,
         unitSystem = unitSystem,
         onClick = onClick,
-        // The rows sit on the card around them.
-        containerColor = Color.Transparent,
+        isFirst = isFirst,
+        isLast = isLast,
         supportingContent = {
             ThenToNow(
                 then = written(then),
@@ -387,61 +387,30 @@ private fun ThenToNow(then: String, now: String, modifier: Modifier = Modifier) 
     )
 }
 
+/** How to read the screen: what counts, what a row compares, the breaks, and the lifts with no row. */
 @Composable
-private fun Method(curve: StrengthCurve, range: StrengthRange) {
+private fun footerParagraphs(curve: StrengthCurve, range: StrengthRange, anyCompared: Boolean): List<String> {
     val dateFormatter = LocalAppDateFormatter.current
     val today by rememberCurrentDay()
 
-    Surface(
-        shape = SegmentedShapes.segmentedShape(allExposed = true),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(
-            modifier = Modifier.padding(AppSpacing.Lg),
-            verticalArrangement = Arrangement.spacedBy(AppSpacing.Sm)
-        ) {
-            MutedText(stringResource(R.string.strength_method_sessions))
-            MutedText(stringResource(R.string.strength_method_points))
-            MutedText(stringResource(R.string.strength_method_start, EngineDefaults.STRENGTH_BASELINE_WEEKS))
-            if (curve.ranges.size > 1) {
-                MutedText(stringResource(R.string.strength_method_range))
-            }
-            if (curve.comparedWeeks(range) > 0) {
-                MutedText(stringResource(R.string.strength_rows_help, curve.comparedWeeks(range)))
-                MutedText(stringResource(R.string.strength_rows_vs_headline))
-            }
-            val pauses = curve.weeks.mapNotNull { it.pauseBefore }
-            // The latest two are listed; the older ones are only counted.
-            if (pauses.size > MAX_LISTED_PAUSES) {
-                val earlier = pauses.size - MAX_LISTED_PAUSES
-                MutedText(pluralStringResource(R.plurals.strength_pauses_earlier, earlier, earlier))
-            }
-            pauses.takeLast(MAX_LISTED_PAUSES).forEach { pause ->
-                MutedText(
-                    stringResource(
-                        R.string.strength_method_pause,
-                        dateFormatter.dateShortOrLong(pause.lastSetBefore, today),
-                        dateFormatter.dateShortOrLong(pause.firstSetAfter, today)
-                    )
-                )
-            }
-        }
+    return buildList {
+        add(stringResource(R.string.strength_method_sessions))
+        if (anyCompared) add(stringResource(R.string.strength_rows_help, curve.comparedWeeks(range)))
+
+        // One paragraph: the latest breaks are named, the older ones only counted.
+        val pauses = curve.weeks.mapNotNull { it.pauseBefore }
+        val sentences = pauses.takeLast(MAX_LISTED_PAUSES).map { pause ->
+            stringResource(
+                R.string.strength_method_pause,
+                dateFormatter.dateShortOrLong(pause.lastSetBefore, today),
+                dateFormatter.dateShortOrLong(pause.firstSetAfter, today)
+            )
+        }.toMutableList()
+        val earlier = pauses.size - MAX_LISTED_PAUSES
+        if (earlier > 0) sentences += pluralStringResource(R.plurals.strength_pauses_earlier, earlier, earlier)
+        if (sentences.isNotEmpty()) add(sentences.joinToString(" "))
+
+        val others = curve.uncomparedCount(range)
+        if (anyCompared && others > 0) add(pluralStringResource(R.plurals.other_lifts_more, others, others))
     }
-}
-
-/** The lifts behind the curve that have no row, because they lack a set at one end. */
-private fun otherLiftsText(count: Int, anyCompared: Boolean): String = when {
-    !anyCompared -> appPlural(R.plurals.other_lifts_none, count, count)
-    else -> appPlural(R.plurals.other_lifts_more, count, count)
-}
-
-@Composable
-private fun MutedText(text: String, modifier: Modifier = Modifier) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = modifier
-    )
 }

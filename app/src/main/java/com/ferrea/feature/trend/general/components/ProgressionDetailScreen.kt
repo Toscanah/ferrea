@@ -50,6 +50,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.ferrea.core.ui.components.ExerciseListItem
+import com.ferrea.core.ui.components.ScreenFooter
 import com.ferrea.core.ui.components.ScreenIntro
 import com.ferrea.core.ui.components.SectionHeader
 import com.ferrea.core.ui.utils.rememberFadeSwap
@@ -228,6 +229,15 @@ fun ProgressionDetailScreen(
                         }
                     }
                     rows(others, showSessions = false)
+
+                    // An exercise that is missing has a reason; the empty state gives its own.
+                    if (categoryExercises.isNotEmpty()) {
+                        item {
+                            ScreenFooter(
+                                listOf(stringResource(R.string.stats_listed_help, EngineDefaults.RECENT_WINDOW_DAYS))
+                            )
+                        }
+                    }
                 }
                 ListScrollbar(
                     state = listState,
