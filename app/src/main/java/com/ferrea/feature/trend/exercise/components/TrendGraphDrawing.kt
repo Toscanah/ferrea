@@ -1,5 +1,6 @@
 package com.ferrea.feature.trend.exercise.components
 
+import com.ferrea.core.designsystem.AppSpacing
 import com.ferrea.core.designsystem.AppAlpha
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -25,7 +26,6 @@ import com.ferrea.domain.model.progression.SessionTrend
 import com.ferrea.domain.progression.WorkoutMathEngine
 import com.ferrea.domain.progression.WorkoutMathEngine.formatEstimate
 import com.ferrea.domain.units.UnitSystem
-import kotlin.math.roundToInt
 import com.ferrea.R
 import com.ferrea.feature.trend.general.components.fittingLabels
 import com.ferrea.core.locale.appString
@@ -53,15 +53,12 @@ internal data class GraphArea(val left: Float, val width: Float, val height: Flo
 
 internal data class TooltipText(val date: String, val title: String, val body: String)
 
-private fun formatAxisLabel(value: Float, step: Float, unit: String): String =
+/** The value of a grid line as every other weight is written: its decimals kept, with the phone's separator. */
+internal fun formatAxisLabel(value: Float, unit: String): String =
     if (value >= 1000f) {
-        val kValue = value / 1000f
-        val dec = (kValue * 10).toInt() % 10
-        val suffix = if (unit.isEmpty()) "k" else "k $unit"
-        if (dec == 0) "${kValue.toInt()}$suffix" else "${kValue.toInt()}.$dec$suffix"
+        "${WorkoutMathEngine.formatWeight(value / 1000f)}k${if (unit.isEmpty()) "" else " $unit"}"
     } else {
-        if (step >= 1f) "${value.toInt()}$unit"
-        else "${(value * 10).roundToInt() / 10f}$unit"
+        "${WorkoutMathEngine.formatWeight(value)}$unit"
     }
 
 internal fun graphPoints(
@@ -106,12 +103,14 @@ internal fun DrawScope.drawGraphAxis(
             alpha = alpha
         )
 
-        drawText(
-            textMeasurer = textMeasurer,
-            text = formatAxisLabel(value, bounds.step, spec.unit),
-            style = fadedStyle,
-            topLeft = Offset(0f, y - 10.dp.toPx() + slideY)
+        // A long label ("102.5kg" with large text) shrinks to its column instead of running into the lines.
+        val label = formatAxisLabel(value, spec.unit)
+        val labelRoom = area.left - AppSpacing.Xs.toPx()
+        val fullSize = textMeasurer.measure(label, fadedStyle, maxLines = 1)
+        val layout = if (fullSize.size.width <= labelRoom) fullSize else textMeasurer.measure(
+            label, fadedStyle.copy(fontSize = fadedStyle.fontSize * (labelRoom / fullSize.size.width)), maxLines = 1
         )
+        drawText(textLayoutResult = layout, topLeft = Offset(0f, y - 10.dp.toPx() + slideY))
     }
 }
 

@@ -150,7 +150,7 @@
     <string name="settings_formula">Formula 1RM</string>
     <string name="settings_formula_desc">Formula usata per l\'1RM stimato e per i pesi di back-off.</string>
     <string name="settings_formula_what">Sceglie la formula matematica usata in tutta l\'app per stimare l\'1RM, i record e l\'andamento della forza.</string>
-    <string name="settings_formula_why">La formula non cambia il prossimo obiettivo di peso o ripetizioni: decide solo come vengono calcolate le stime di 1RM.</string>
+    <string name="settings_formula_why">La formula non cambia il prossimo obiettivo di peso o ripetizioni: influisce solo sull\'1RM stimato e sul peso del back-off.</string>
     <string name="settings_formula_when">Epley è la scelta predefinita, adatta all\'allenamento in generale. Brzycki è ideale per il powerlifting a basse ripetizioni. Lander segue una curva lineare.</string>
     <string name="formula_epley_details">Formula: Peso × (1 + Rip. / 30)\nIl modello più diffuso. Adatto soprattutto da 1 a 10 ripetizioni.</string>
     <string name="formula_brzycki_details">Formula: Peso × (36 / (37 - Rip.))\nDiffusa nel powerlifting. Stima leggermente più prudente alle ripetizioni alte.</string>
@@ -167,7 +167,7 @@
     <string name="settings_spread_when">Lascia il valore predefinito, a meno che tu voglia più o meno opzioni.</string>
     <string name="settings_back_off">Peso del back-off</string>
     <string name="settings_back_off_desc">Imposta quanto sotto l\'ultima serie si colloca il back-off suggerito.</string>
-    <string name="settings_back_off_what">Controlla quanto è pesante il back-off suggerito dopo una serie di lavoro. Standard propone circa il 90% di ciò che la tua ultima serie implica alle ripetizioni obiettivo, Più leggero circa l\'85% e Più pesante circa il 95%, sempre arrotondato per difetto ai tuoi incrementi di peso.</string>
+    <string name="settings_back_off_what">Controlla quanto è pesante il back-off suggerito dopo una serie allenante. Standard propone circa il 90% di ciò che la tua ultima serie implica alle ripetizioni obiettivo, Più leggero circa l\'85% e Più pesante circa il 95%, sempre arrotondato per difetto ai tuoi incrementi di peso.</string>
     <string name="settings_back_off_why">Cambia solo il peso mostrato nella scheda dell\'esercizio. Obiettivi e progressione non cambiano.</string>
     <string name="settings_back_off_when">Scegli Più pesante se il back-off ti sembra troppo leggero, o Più leggero se dopo la serie pesante è troppo duro. Il suggerimento è almeno due incrementi sotto l\'ultima serie, o uno con Più pesante.</string>
     <string name="back_off_lighter">Più leggero</string>
