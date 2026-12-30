@@ -24,9 +24,19 @@ The training in these pictures is invented.
 - **Show how you are doing.** Per-exercise graphs, records, tonnage, consistency, and one "Typical lift" curve across all your lifts.
 - **Keep your data yours.** Everything stays on the phone, with JSON backup, automatic backup to a folder you pick, and import from Strong.
 
+## Why it exists
+
+I had trained for years without ever tracking it. I knew the theory: add reps, then weight, and repeat. In practice, I kept lifting the same weights.
+
+In spring 2026 I wanted to learn Kotlin, so I made a small app for myself and the gym I went to. The rule took about five minutes to come up with: reach a number of reps, and the app tells you the next weight. That is still the rule today.
+
+I didn't expect much from it, but a line of text telling me what to try next was enough to make me try it. It got me to push my sets harder, and it taught me that one more rep counts as progress and that the weight can't go up every session.
+
+Most of the work since then has gone into the cases that simple rule gets wrong: a bad day, a lighter week, a single heavy lift, a long break.
+
 ## How it was built
 
-I built Ferrea for my own training. The code was written largely by AI coding agents (mostly Claude). What is mine: the product, the interface, the progression rules, the decisions about what to leave out, and the testing, including daily use on my own phone at the gym.
+Ferrea began as a side project to work on in spare moments at university, written almost entirely by AI: first Copilot in Android Studio, then Gemini, now mostly Claude. What is mine: the product, the interface, the progression rules, the decisions about what to leave out, and the testing, including daily use on my own phone at the gym.
 
 The rules and decisions are written down in [docs/ai_instructions.md](docs/ai_instructions.md), the same file the agents work from. It records what was chosen, what was rejected and why.
 
